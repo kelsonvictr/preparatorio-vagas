@@ -1,0 +1,84 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "08-node-micro-frontend",
+  "titulo": "Entrevista simulada · micro front-end",
+  "tema": "Micro front-end",
+  "pergunta": "Quando micro front-end vale a pena?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, a vaga cita micro front-end como diferencial. Quando você acha que vale a pena usar?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Vale sempre! É a arquitetura moderna. Cada componente vira um micro front-end e tudo fica escalável."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Eu colocaria em qualquer projeto novo, até num sistema pequeno."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Ele respondeu com empolgação, mas sem nenhum custo. Pra ele, só existe vantagem."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "E confundiu componente com micro front-end. O corte é por domínio e por time, não por botão."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Vale quando vários times precisam entregar partes da mesma aplicação em ritmos diferentes, cada um com o seu deploy."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, cê ésse ésse vazando, mais coisa pra operar.",
+      "legenda": "Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, CSS vazando, mais coisa pra operar."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Nunca usei em produção, mas montei um estudo com Native Federation: um shell e dois remotes. Foi ali que senti esses custos."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Ele disse quando vale, quando não vale, e foi honesto: estudo, não produção, e o que aprendeu."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Gostei da honestidade. E no seu estudo, como o shell e os remotes conversavam?"
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: diferencial se responde com trade-off. Quando vale, quando não vale e o que você já testou de verdade."
+    }
+  ],
+  "ruim": [
+    "Hype: \"vale sempre\"",
+    "Nenhum custo citado",
+    "Confundiu componente com MFE"
+  ],
+  "boa": [
+    "Quando vale: vários times",
+    "Custo: versões, CSS, operação",
+    "Honesto: estudo, não produção"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Quando vale + <b>quando não vale</b> + o que eu já testei."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "06-microsservicos-mensageria",
+  "titulo": "Entrevista simulada · Kafka ou RabbitMQ",
+  "tema": "Mensageria",
+  "pergunta": "Kafka ou RabbitMQ? Qual você escolheria e por quê?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! Tema: mensageria. A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, a vaga cita Kafka e Rébit ême quê como diferencial. Qual você escolheria, e por quê?",
+      "legenda": "Beto, a vaga cita Kafka e RabbitMQ como diferencial. Qual você escolheria, e por quê?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Kafka, com certeza. Usei muito em produção no meu último projeto. O Rébit é ultrapassado, o Kafka é melhor em tudo.",
+      "legenda": "Kafka, com certeza. Usei muito em produção no meu último projeto. O RabbitMQ é ultrapassado, o Kafka é melhor em tudo."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Lá a gente tinha umas filas no Kafka... e o Rébit guardava os tópicos... hã, era mais ou menos isso.",
+      "legenda": "Lá a gente tinha umas filas no Kafka... e o RabbitMQ guardava os tópicos... hã, era mais ou menos isso."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! O Beto inventou experiência e se enrolou no primeiro detalhe: trocou fila e tópico de lugar."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "E não existe melhor em tudo: cada um resolve um problema. Experiência inventada a entrevistadora descobre em duas perguntas."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Em produção eu ainda não usei. Mas montei um projeto de estudo: um serviço de pedidos avisando estoque e e-mail por mensagem."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Aprendi que depende. Rébit para distribuir tarefas, com roteamento e ack. Kafka quando preciso guardar eventos e reprocessar.",
+      "legenda": "Aprendi que depende. RabbitMQ para distribuir tarefas, com roteamento e ack. Kafka para guardar eventos e reprocessar."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Foi honesto, mostrou que estudou com as mãos e escolheu por um critério, não por torcida."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Gostei da sinceridade. E no seu projeto, como você evitava processar o mesmo pedido duas vezes?"
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: sem experiência, diga a verdade e mostre o que estudou. Na escolha, comece com depende e dê o critério."
+    }
+  ],
+  "ruim": [
+    "Inventou experiência",
+    "Trocou fila e tópico",
+    "Torcida: melhor em tudo"
+  ],
+  "boa": [
+    "Honesto: projeto de estudo",
+    "Critério: tarefa ou histórico",
+    "Trade-off com exemplo"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Verdade + <b>o que eu estudei</b> + critério de escolha."
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "tipo": "pecas",
+  "capitulo": "06-microsservicos-mensageria",
+  "titulo": "Mensageria, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Um pedido numa loja online dispara muita coisa por trás. Vamos montar esse caminho, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo começa na tela da loja, feita em Angular. O cliente clica em finalizar compra."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Quem recebe é o serviço de pedidos, um microsserviço Spring Boot."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ele salva o pedido no banco dele. Só esse serviço mexe nesse banco."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E o estoque, o e-mail e os relatórios? Ele chama um por um e espera cada resposta?"
+    },
+    {
+      "quem": "BETO",
+      "texto": "Eu chamaria todos por REST, um depois do outro. Simples!"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Aí, se o e-mail cair, o pedido falha junto. Em vez disso, ele publica um evento: pedido criado."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O evento vai para o Rébit ême quê. A exchange lê a routing key e entrega uma cópia em cada fila ligada a ela.",
+      "legenda": "O evento vai para o RabbitMQ. A exchange lê a routing key e entrega uma cópia em cada fila ligada a ela."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Uma fila é do estoque, que dá baixa nos produtos."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Outra fila é do e-mail, que avisa o cliente. Cada consumidor confirma com um ack quando termina."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E se o time de dados quiser ler os pedidos da semana passada?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "No Rébit, a mensagem confirmada sai da fila. Para guardar o histórico existe o Kafka: os eventos ficam num tópico.",
+      "legenda": "No RabbitMQ, a mensagem confirmada sai da fila. Para guardar o histórico existe o Kafka: os eventos ficam num tópico."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O analytics lê o tópico no seu ritmo. E pode voltar o offset para reprocessar tudo desde o começo."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se o serviço de e-mail cair agora, no meio do dia?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "A mensagem espera na fila. Quando ele volta, processa. O pedido do cliente nunca ficou travado."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Só tem um porém: a mesma mensagem pode chegar duas vezes. Por isso o consumidor confere o id antes de agir."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Esse é o desenho: um evento, vários consumidores, cada um no seu tempo. Parabéns, você montou a mensageria!"
+    }
+  ],
+  "pecas": [
+    {
+      "id": "tela",
+      "nome": "Loja Angular",
+      "sub": "o cliente compra",
+      "forma": "tela",
+      "cor": "#dd0031",
+      "x": -6,
+      "z": 1,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "pedidos",
+      "nome": "Pedidos",
+      "sub": "microsserviço Spring",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": -2.5,
+      "z": 1,
+      "em": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "banco",
+      "nome": "Banco de Pedidos",
+      "sub": "só o Pedidos mexe",
+      "forma": "cilindro",
+      "cor": "#336791",
+      "x": -2.5,
+      "z": 3.6,
+      "em": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "rabbit",
+      "nome": "RabbitMQ",
+      "sub": "exchange + filas",
+      "forma": "fila",
+      "cor": "#ff6600",
+      "x": 1.5,
+      "z": -1.8,
+      "em": [
+        8,
+        5
+      ]
+    },
+    {
+      "id": "estoque",
+      "nome": "Estoque",
+      "sub": "dá baixa nos produtos",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 5.5,
+      "z": -3.3,
+      "em": [
+        9,
+        4
+      ]
+    },
+    {
+      "id": "email",
+      "nome": "E-mail",
+      "sub": "avisa o cliente",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 5.5,
+      "z": -0.6,
+      "em": [
+        10,
+        4
+      ]
+    },
+    {
+      "id": "kafka",
+      "nome": "Kafka",
+      "sub": "tópico com histórico",
+      "forma": "fila",
+      "cor": "#231f20",
+      "x": 1.5,
+      "z": 2.8,
+      "em": [
+        12,
+        14
+      ]
+    },
+    {
+      "id": "analytics",
+      "nome": "Analytics",
+      "sub": "relatórios",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 5.5,
+      "z": 2.8,
+      "em": [
+        13,
+        1
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "tela",
+      "para": "pedidos",
+      "rotulo": "POST /pedidos",
+      "em": [
+        3,
+        6
+      ]
+    },
+    {
+      "de": "pedidos",
+      "para": "banco",
+      "rotulo": "salva o pedido",
+      "em": [
+        4,
+        1
+      ]
+    },
+    {
+      "de": "pedidos",
+      "para": "rabbit",
+      "rotulo": "pedido.criado",
+      "em": [
+        8,
+        12
+      ]
+    },
+    {
+      "de": "rabbit",
+      "para": "estoque",
+      "rotulo": "fila estoque",
+      "em": [
+        9,
+        1
+      ]
+    },
+    {
+      "de": "rabbit",
+      "para": "email",
+      "rotulo": "fila e-mail",
+      "em": [
+        10,
+        1
+      ]
+    },
+    {
+      "de": "pedidos",
+      "para": "kafka",
+      "rotulo": "tópico pedidos",
+      "em": [
+        12,
+        19
+      ]
+    },
+    {
+      "de": "kafka",
+      "para": "analytics",
+      "rotulo": "groupId analytics",
+      "em": [
+        13,
+        4
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "tela",
+      "para": "pedidos",
+      "texto": "POST /pedidos",
+      "em": [
+        2,
+        11
+      ]
+    },
+    {
+      "de": "pedidos",
+      "para": "rabbit",
+      "texto": "PedidoCriado",
+      "em": [
+        8,
+        1
+      ]
+    },
+    {
+      "de": "rabbit",
+      "para": "estoque",
+      "texto": "PedidoCriado",
+      "em": [
+        9,
+        6
+      ]
+    },
+    {
+      "de": "rabbit",
+      "para": "email",
+      "texto": "PedidoCriado",
+      "em": [
+        10,
+        6
+      ]
+    },
+    {
+      "de": "estoque",
+      "para": "rabbit",
+      "texto": "ack",
+      "em": [
+        10,
+        14
+      ]
+    },
+    {
+      "de": "pedidos",
+      "para": "kafka",
+      "texto": "PedidoCriado",
+      "em": [
+        12,
+        16
+      ]
+    },
+    {
+      "de": "kafka",
+      "para": "analytics",
+      "texto": "offset 0, 1, 2...",
+      "em": [
+        13,
+        12
+      ]
+    },
+    {
+      "de": "rabbit",
+      "para": "email",
+      "texto": "PedidoCriado",
+      "em": [
+        15,
+        5
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "pedidos",
+      "em": [
+        7,
+        13
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "email",
+      "em": [
+        14,
+        6
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "email",
+      "em": [
+        15,
+        7
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "estoque",
+      "em": [
+        16,
+        14
+      ],
+      "tipo": "brilho"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        10,
+        9
+      ],
+      "texto": "Esse é o RabbitMQ",
+      "sub": "exchange, filas e ack"
+    },
+    {
+      "em": [
+        13,
+        14
+      ],
+      "texto": "Esse é o Kafka",
+      "sub": "tópico guardado, cada grupo no seu ritmo"
+    },
+    {
+      "em": [
+        16,
+        13
+      ],
+      "texto": "Consumidor idempotente",
+      "sub": "confere o id antes de agir"
+    },
+    {
+      "em": [
+        17,
+        4
+      ],
+      "texto": "Um evento, vários consumidores",
+      "sub": "cada um no seu tempo"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        7,
+        13
+      ],
+      "arquivo": "PedidoService.java",
+      "codigo": "public Pedido criar(NovoPedido dados) {\n  Pedido p = repo.save(Pedido.de(dados));\n  var evento = PedidoCriado.de(p);\n  rabbit.convertAndSend(\"pedidos.exchange\",\n      \"pedido.criado\", evento);\n  return p;"
+    },
+    {
+      "em": [
+        13,
+        0
+      ],
+      "arquivo": "AnalyticsConsumer.java",
+      "codigo": "@KafkaListener(topics = \"pedidos\",\n               groupId = \"analytics\")\npublic void ler(PedidoCriado evento) {\n  relatorio.registrar(evento);\n}"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "A mensageria, peça por peça"
+  }
+}

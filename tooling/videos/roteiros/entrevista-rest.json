@@ -1,0 +1,24 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "03-spring-boot-apis-rest",
+  "titulo": "Entrevista simulada · PUT, PATCH e idempotência",
+  "tema": "APIs REST",
+  "pergunta": "PUT ou PATCH? E o que é idempotência?",
+  "falas": [
+    {"quem": "LLM", "momento": "abertura", "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."},
+    {"quem": "LIA", "momento": "pergunta", "texto": "Beto, numa API REST, quando você usa PUT e quando usa PATCH? E o que é idempotência?"},
+    {"quem": "BETO", "momento": "ruim", "texto": "Fácil! PUT é pra criar e PATCH é pra atualizar."},
+    {"quem": "BETO", "momento": "ruim", "texto": "E idempotência é a API não guardar estado entre as requisições. Por isso todo REST é idempotente."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Pausa! O Beto respondeu com muita segurança, mas trocou os conceitos."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Quem cria é o POST. E não guardar estado é ser stateless. Idempotência é outra coisa."},
+    {"quem": "BETO", "momento": "boa", "texto": "PUT troca o recurso inteiro; PATCH muda só alguns campos. No meu projeto de estudo, usei PATCH pra mudar só o preço."},
+    {"quem": "BETO", "momento": "boa", "texto": "Idempotente é: repetir a requisição deixa o servidor no mesmo estado. PUT é. POST não: dois cliques criam dois pedidos."},
+    {"quem": "LLM", "momento": "analise_boa", "texto": "Agora sim! Definição certa, um exemplo honesto do projeto dele e a consequência prática do clique duplo."},
+    {"quem": "LIA", "momento": "reacao", "texto": "Boa. E o PATCH, é idempotente?"},
+    {"quem": "BETO", "momento": "reacao", "texto": "Depende. Mudar o preço pra cinquenta é. Somar dez ao estoque não, porque cada repetição soma de novo.", "legenda": "Depende. Mudar o preço para 50 é. Somar 10 ao estoque não, porque cada repetição soma de novo."},
+    {"quem": "LLM", "momento": "regra", "texto": "A regra: na dúvida, defina devagar e dê um exemplo. Confiança com conceito errado derruba mais que um não sei honesto."}
+  ],
+  "ruim": ["Trocou PUT por POST", "Confundiu com stateless", "Certeza sem conferir"],
+  "boa": ["Definição certa e curta", "Exemplo honesto do projeto", "Consequência: clique duplo"],
+  "fim": {"titulo": "MANDOU BEM!", "frase_html": "Definição certa + <b>exemplo seu</b> + consequência prática."}
+}

@@ -1,0 +1,75 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, numa API REST, quando você usa PUT e quando usa PATCH? E o que é idempotência?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Fácil! PUT é pra criar e PATCH é pra atualizar."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "E idempotência é a API não guardar estado entre as requisições. Por isso todo REST é idempotente."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! O Beto respondeu com muita segurança, mas trocou os conceitos."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Quem cria é o POST. E não guardar estado é ser stateless. Idempotência é outra coisa."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "PUT troca o recurso inteiro; PATCH muda só alguns campos. No meu projeto de estudo, usei PATCH pra mudar só o preço."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Idempotente é: repetir a requisição deixa o servidor no mesmo estado. PUT é. POST não: dois cliques criam dois pedidos."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Definição certa, um exemplo honesto do projeto dele e a consequência prática do clique duplo."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Boa. E o PATCH, é idempotente?"
+    }
+  ],
+  "11": [
+    {
+      "role": "BETO",
+      "text": "Depende. Mudar o preço pra cinquenta é. Somar dez ao estoque não, porque cada repetição soma de novo.",
+      "legenda": "Depende. Mudar o preço para 50 é. Somar 10 ao estoque não, porque cada repetição soma de novo."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: na dúvida, defina devagar e dê um exemplo. Confiança com conceito errado derruba mais que um não sei honesto."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, como você usa inteligência artificial no seu dia a dia de desenvolvimento?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Ah, uso pra tudo! Peço o código pronto, colo no projeto e, se compilar, eu subo."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Uma vez colei até o arquivo de configuração inteiro, com as senhas, pra ela achar o erro."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele contou que não lê nem testa o que a í á gera. E ainda vazou senha numa ferramenta de fora.",
+      "legenda": "Pausa! Ele contou que não lê nem testa o que a IA gera. E ainda vazou senha numa ferramenta de fora."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "A Lia ouviu: esse candidato põe no ar código que não entende. Vamos de novo."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Uso como um par de programação. No meu projeto de estudo, peço pra explicar um erro ou sugerir casos de teste.",
+      "legenda": "Uso como um par de programação. No meu projeto de estudo, peço pra explicar um erro ou sugerir casos de teste."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Mas eu leio cada linha, rodo os testes e nunca colo senha nem dado real. Uma vez ela comparou texto errado, e o teste pegou."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Ele mostrou como usa, deu um exemplo concreto e deixou claro quem responde pelo código: ele."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Gostei. E quando a sugestão é algo que você não entende, o que você faz?"
+    }
+  ],
+  "11": [
+    {
+      "role": "BETO",
+      "text": "Não aceito. Peço pra explicar, confiro na documentação e só uso quando consigo explicar pra um colega."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: í á acelera, mas a responsabilidade é sua. Mostre como usa, o cuidado que tem e um exemplo real.",
+      "legenda": "A regra: IA acelera, mas a responsabilidade é sua. Mostre como usa, o cuidado que tem e um exemplo real."
+    }
+  ]
+}

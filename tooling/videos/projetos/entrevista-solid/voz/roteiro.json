@@ -1,0 +1,83 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia é a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, me explica sólid com um exemplo do seu código.",
+      "legenda": "Beto, me explica SOLID com um exemplo do seu código."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Claro! No meu último projeto eram uns vinte microsserviços, e eu apliquei as cinco letras do sólid em todas as classes.",
+      "legenda": "Claro! No meu último projeto eram uns 20 microsserviços, e eu apliquei as cinco letras do SOLID em todas as classes."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Por exemplo, o L... o L é de Liskov, que é sobre... lista? Ah, é quando a classe é leve."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! O Beto aumentou a experiência pra impressionar. Vinte microsserviços, todas as classes."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Na primeira letra que precisou detalhar, se enrolou. Exemplo inventado desmorona na primeira pergunta."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Sólid são cinco princípios pra deixar o código fácil de mudar. Vou falar dos dois que eu apliquei de verdade.",
+      "legenda": "SOLID são cinco princípios pra deixar o código fácil de mudar. Vou falar dos dois que eu apliquei de verdade."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "No meu projeto de estudo, o service de pedidos calculava frete, salvava e mandava e-mail. Separei em três. Esse é o S."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "E ele passou a depender de uma interface de repositório, não do banco. Esse é o D. Assim testei a regra sem subir banco."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Ele foi honesto, escolheu as letras que viveu, mostrou o antes e o depois e fechou com o ganho."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "Gostei. E se amanhã entrar um tipo novo de frete, como o aberto-fechado ajudaria aí?"
+    }
+  ],
+  "12": [
+    {
+      "role": "BETO",
+      "text": "Eu criaria uma interface Frete, com uma classe por tipo. Frete novo vira classe nova, sem mexer no cálculo que já funciona."
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "A regra: não recite as cinco letras. Escolha as que você aplicou, mostre o antes, o depois e o resultado."
+    }
+  ]
+}

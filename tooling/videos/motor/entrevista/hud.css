@@ -1,0 +1,88 @@
+/* HUD do formato "entrevista" 3D (motor de vídeos do Preparatório Vagas). Mesmo visual do formato "pecas". */
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: block; }
+* { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: #efe3cf; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Nunito", sans-serif; }
+#cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* chips presos a pontos 3D */
+#rotulos { position: absolute; inset: 0; pointer-events: none; }
+.chip {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px;
+  padding: 10px 24px; border-radius: 999px; background: #ffffff; color: #1f232b;
+  font-weight: 900; font-size: 34px; letter-spacing: .02em; white-space: nowrap;
+  box-shadow: 0 6px 0 rgba(0,0,0,.18), 0 10px 24px rgba(0,0,0,.18); opacity: 0;
+}
+.chip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #2fd38a; flex: none; }
+.chip.amarelo { background: #ffd23f; }
+.chip.amarelo::before { background: #1f232b; }
+.chip.erro { color: #c42235; }
+.chip.erro::before { background: #ff4d5e; }
+.chip.ok { color: #13804f; }
+.chip.grande { font-size: 46px; padding: 12px 30px; border: 5px solid #1f232b; }
+
+/* a pergunta, no alto */
+#pergunta {
+  position: absolute; left: 50%; top: 36px; max-width: 1780px; display: flex; align-items: center; gap: 22px;
+  padding: 16px 30px; border-radius: 22px; background: #ffffff; box-shadow: 0 8px 0 rgba(0,0,0,.18), 0 14px 30px rgba(0,0,0,.18); opacity: 0;
+}
+#pergunta .tag { flex: none; padding: 8px 16px; border-radius: 12px; background: #ffd23f; color: #1f232b; font-weight: 1000; font-size: 26px; letter-spacing: .06em; }
+#pergunta .txt { color: #1f232b; font-weight: 900; font-size: 42px; line-height: 1.1; white-space: nowrap; }
+
+/* selo de pausa */
+#pausa {
+  position: absolute; left: 48px; top: 170px; display: flex; align-items: center; gap: 10px; padding: 10px 22px 10px 18px;
+  border-radius: 14px; background: #1f232b; color: #5ff2ff; font-weight: 1000; font-size: 28px; letter-spacing: .06em; opacity: 0; white-space: nowrap;
+}
+#pausa i { display: block; width: 10px; height: 28px; border-radius: 3px; background: #5ff2ff; }
+
+/* painel do Tico: os tópicos da análise e a regra */
+#painel { position: absolute; right: 56px; top: 190px; width: max-content; min-width: 560px; max-width: 840px; opacity: 0; }
+.versao { padding: 30px 38px 34px; border-radius: 28px; background: #ffffff; box-shadow: 0 10px 0 rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.2); }
+.versao h3 { display: inline-block; margin-bottom: 26px; padding: 8px 20px; border-radius: 12px; font-weight: 1000; font-size: 32px; letter-spacing: .05em; color: #ffffff; background: #1f232b; }
+.versao.mal h3 { background: #e2364a; }
+.versao.bem h3 { background: #22c07a; }
+.versao.regra h3, .versao.abre h3 { background: #ffd23f; color: #1f232b; }
+.item { display: flex; align-items: center; gap: 20px; margin-top: 18px; color: #1f232b; font-weight: 900; font-size: 42px; line-height: 1.12; opacity: 0; }
+.item > b { flex: none; position: relative; width: 58px; height: 58px; border-radius: 50%; background: #1f232b; }
+.mal .item > b { background: #e2364a; }
+.mal .item > b::before, .mal .item > b::after { content: ""; position: absolute; left: 26px; top: 12px; width: 7px; height: 34px; border-radius: 4px; background: #fff; transform: rotate(45deg); }
+.mal .item > b::after { transform: rotate(-45deg); }
+.bem .item > b { background: #22c07a; }
+.bem .item > b::before { content: ""; position: absolute; left: 21px; top: 10px; width: 13px; height: 26px; border: solid #fff; border-width: 0 7px 7px 0; transform: rotate(45deg); }
+.abre .item > b { background: #ffd23f; width: 22px; height: 22px; }
+.abre .item em, .regra .item b { font-style: normal; }
+.abre .item em { color: #2b59c3; }
+.regra .item > b { display: none; }
+.regra .item { font-size: 52px; line-height: 1.25; white-space: normal; }
+.regra { max-width: 800px; }
+.regra .item span b, .regra .item span strong { color: #1f232b; background: #ffd23f; padding: 0 10px; border-radius: 10px; font-weight: 1000; }
+
+/* rebobinando: listras de fita */
+#vhs { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.0) 0 40px, rgba(255,255,255,.22) 40px 46px, rgba(0,0,0,.0) 46px 120px), rgba(40,60,120,.18); }
+
+/* títulos grandes (amarelos, inclinados, com contorno) */
+#titulo-peca { position: absolute; left: 60px; right: 60px; top: 330px; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: 0; transform-origin: 50% 50%; }
+#titulo-peca span { display: block; color: #ffd23f; font-weight: 1000; transform: skewX(-10deg); -webkit-text-stroke: 12px #1f232b; paint-order: stroke fill;
+  text-shadow: 0 8px 0 rgba(0,0,0,.25); letter-spacing: .01em; text-align: center; white-space: nowrap; }
+#titulo-texto { font-size: 124px; line-height: 1.05; }
+#titulo-sub { font-size: 58px; line-height: 1.1; color: #ffffff !important; -webkit-text-stroke-width: 10px !important; }
+
+/* legenda: quem fala + uma palavra por vez */
+#legenda { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#quem { padding: 4px 18px; border-radius: 999px; font-weight: 1000; font-size: 26px; letter-spacing: .08em; color: #fff; background: #1f232b; opacity: 0; }
+#quem.lia { background: #e2484f; } #quem.beto { background: #2b7fd8; } #quem.tico { background: #1f232b; color: #5ff2ff; }
+#palavra { display: inline-block; color: #ffffff; font-weight: 1000; font-size: 104px; line-height: 1.05; white-space: nowrap;
+  -webkit-text-stroke: 14px #1f232b; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.25); transform-origin: 50% 80%; }
+#palavra.kw { color: #ffd23f; }
+
+/* cartão final */
+#fim { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(250,244,234,.96), rgba(239,227,207,.99)); opacity: 0; }
+#fim img { width: 480px; }
+#fim h1 { color: #ffd23f; font-weight: 1000; font-size: 120px; line-height: 1.05; text-align: center; -webkit-text-stroke: 12px #1f232b; paint-order: stroke fill; }
+#fim .frase { max-width: 1500px; color: #1f232b; font-weight: 900; font-size: 54px; line-height: 1.25; text-align: center; }
+#fim .frase b { background: #ffd23f; padding: 0 10px; border-radius: 10px; }
+#fim .rodape { color: #4a5160; font-weight: 800; font-size: 34px; text-align: center; }

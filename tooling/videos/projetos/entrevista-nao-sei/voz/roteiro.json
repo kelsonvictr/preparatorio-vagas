@@ -1,0 +1,75 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! Hoje a Lia vai perguntar uma coisa que o Beto ainda não domina."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, você já trabalhou com Kafka?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Já, já! Usei bastante. A gente mandava as mensagens pra lá e... funcionava, né."
+    }
+  ],
+  "04": [
+    {
+      "role": "LIA",
+      "text": "Legal! E quantas partições tinha o tópico de vocês?"
+    }
+  ],
+  "05": [
+    {
+      "role": "BETO",
+      "text": "Ah... umas... várias? Depende, né. Era o pessoal da infra que via isso."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele inventou experiência. Bastou uma pergunta de detalhe e a história caiu."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "E agora a Lia desconfia de tudo o que ele disse antes. Inventar custa a entrevista inteira."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Em projeto real, ainda não. Estudei o básico: o produtor publica num tópico, e os consumidores leem no ritmo deles."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "No curso eu usei uma fila com Rabbit ême quê, então a ideia de não esperar a resposta eu já vi. Kafka é o próximo da minha lista.",
+      "legenda": "No curso eu usei uma fila com RabbitMQ, então a ideia de não esperar a resposta eu já vi. Kafka é o próximo da lista."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Honesto na primeira frase, mostrou o que estudou e ligou ao que já fez de verdade."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "Gostei da sinceridade. E como você estudaria Kafka na primeira semana?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: não sei, mas sei isto, e chegaria lá assim. Nunca invente experiência."
+    }
+  ]
+}

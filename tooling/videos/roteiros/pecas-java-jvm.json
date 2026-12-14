@@ -1,0 +1,376 @@
+{
+  "tipo": "pecas",
+  "capitulo": "02-java-moderno",
+  "titulo": "Do .java à JVM, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Todo programa Java faz a mesma viagem: do texto que você digita até a máquina. Vamos montar essa viagem, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "A primeira peça é você, o dev, escrevendo na sua IDE."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Eu escrevi a classe Produto, com nome e preço. Já dá pra rodar?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ainda não. Isso é o código-fonte, o arquivo ponto java. É texto para gente ler. A máquina não entende.",
+      "legenda": "Ainda não. Isso é o código-fonte, o arquivo .java. É texto para gente ler. A máquina não entende."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Então quem traduz esse texto?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O java cê, o compilador que vem no jota dê cá. Ele confere o seu código e só aceita se estiver certinho.",
+      "legenda": "O javac, o compilador que vem no JDK. Ele confere o seu código e só aceita se estiver certinho."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se eu esquecer um ponto e vírgula?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Aí o java cê para e mostra o erro de compilação, com a linha. Nada sai dali até você corrigir.",
+      "legenda": "Aí o javac para e mostra o erro de compilação, com a linha. Nada sai dali até você corrigir."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Corrigiu? Ele gera o bytecode, o arquivo ponto class. Não é código de Windows nem de Linux. É a língua da máquina virtual.",
+      "legenda": "Corrigiu? Ele gera o bytecode, o arquivo .class. Não é código de Windows nem de Linux. É a língua da máquina virtual."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Agora entra a jota vê eme, a máquina virtual Java. Ela carrega o ponto class e executa instrução por instrução.",
+      "legenda": "Agora entra a JVM, a máquina virtual Java. Ela carrega o .class e executa instrução por instrução."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E como o mesmo arquivo roda no Windows e no Linux?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Cada sistema tem a sua jota vê eme. Ela conversa com o sistema, e o JIT transforma em código nativo o trecho que roda muito.",
+      "legenda": "Cada sistema tem a sua JVM. Ela conversa com o sistema, e o JIT transforma em código nativo o trecho que roda muito."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Quando o código faz new Produto, a jota vê eme cria o objeto no heap, a memória onde moram os objetos.",
+      "legenda": "Quando o código faz new Produto, a JVM cria o objeto no heap, a memória onde moram os objetos."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E quem apaga os objetos que eu não uso mais? Eu tenho que limpar na mão?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Não. O Garbage Collector, o coletor de lixo, libera sozinho a memória dos objetos que ninguém mais aponta."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E o jota dê cá e o jota érre é? Onde eles entram?",
+      "legenda": "E o JDK e o JRE? Onde eles entram?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O jota dê cá é a caixa de ferramentas do dev: tem o java cê e tem a jota vê eme. É ele que você instala.",
+      "legenda": "O JDK é a caixa de ferramentas do dev: tem o javac e tem a JVM. É ele que você instala."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O jota érre é era só a parte de rodar: a jota vê eme com as bibliotecas, sem compilador.",
+      "legenda": "O JRE era só a parte de rodar: a JVM com as bibliotecas, sem compilador."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Resumo: ponto java, java cê, bytecode, jota vê eme, heap e coletor. Conte essa viagem em trinta segundos e você começa bem.",
+      "legenda": "Resumo: .java, javac, bytecode, JVM, heap e coletor. Conte essa viagem em 30 segundos e você começa bem."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "dev",
+      "nome": "Você (dev)",
+      "sub": "escreve o código",
+      "forma": "pessoa",
+      "cor": "#f7b731",
+      "x": -6,
+      "z": 2,
+      "em": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "fonte",
+      "nome": "Produto.java",
+      "sub": "código-fonte (texto)",
+      "forma": "placa",
+      "cor": "#f89820",
+      "x": -5.5,
+      "z": -2.5,
+      "em": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "javac",
+      "nome": "javac",
+      "sub": "compilador do JDK",
+      "forma": "engrenagem",
+      "cor": "#6c63ff",
+      "x": -2,
+      "z": -2.5,
+      "em": [
+        6,
+        1
+      ]
+    },
+    {
+      "id": "bytecode",
+      "nome": "Produto.class",
+      "sub": "bytecode",
+      "forma": "placa",
+      "cor": "#45b7d1",
+      "x": 1.5,
+      "z": -2.5,
+      "em": [
+        9,
+        4
+      ]
+    },
+    {
+      "id": "jvm",
+      "nome": "JVM",
+      "sub": "a máquina virtual",
+      "forma": "caixa",
+      "cor": "#f89820",
+      "x": 2,
+      "z": 1,
+      "em": [
+        10,
+        3
+      ]
+    },
+    {
+      "id": "so",
+      "nome": "Windows / Linux",
+      "sub": "o sistema operacional",
+      "forma": "servidor",
+      "cor": "#2496ed",
+      "x": 6,
+      "z": -1.5,
+      "em": [
+        12,
+        1
+      ]
+    },
+    {
+      "id": "heap",
+      "nome": "Heap",
+      "sub": "onde moram os objetos",
+      "forma": "caixa",
+      "cor": "#06d6a0",
+      "x": -1.5,
+      "z": 3,
+      "em": [
+        13,
+        14
+      ]
+    },
+    {
+      "id": "gc",
+      "nome": "Garbage Collector",
+      "sub": "o coletor de lixo",
+      "forma": "engrenagem",
+      "cor": "#8892b0",
+      "x": 5.5,
+      "z": 3,
+      "em": [
+        15,
+        2
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "dev",
+      "para": "fonte",
+      "rotulo": "digita",
+      "em": [
+        4,
+        9
+      ]
+    },
+    {
+      "de": "fonte",
+      "para": "javac",
+      "rotulo": "compila",
+      "em": [
+        6,
+        6
+      ]
+    },
+    {
+      "de": "javac",
+      "para": "bytecode",
+      "rotulo": "gera .class",
+      "em": [
+        9,
+        2
+      ]
+    },
+    {
+      "de": "bytecode",
+      "para": "jvm",
+      "rotulo": "carrega",
+      "em": [
+        10,
+        15
+      ]
+    },
+    {
+      "de": "jvm",
+      "para": "so",
+      "rotulo": "código nativo",
+      "em": [
+        12,
+        15
+      ]
+    },
+    {
+      "de": "jvm",
+      "para": "heap",
+      "rotulo": "new = objeto",
+      "em": [
+        13,
+        15
+      ]
+    },
+    {
+      "de": "heap",
+      "para": "gc",
+      "rotulo": "libera memória",
+      "em": [
+        15,
+        7
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "fonte",
+      "para": "javac",
+      "texto": "Produto.java",
+      "em": [
+        6,
+        10
+      ]
+    },
+    {
+      "de": "bytecode",
+      "para": "jvm",
+      "texto": "Produto.class",
+      "em": [
+        10,
+        16
+      ]
+    },
+    {
+      "de": "jvm",
+      "para": "heap",
+      "texto": "new Produto()",
+      "em": [
+        13,
+        17
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "javac",
+      "em": [
+        8,
+        3
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "javac",
+      "em": [
+        9,
+        0
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "jvm",
+      "em": [
+        12,
+        6
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "gc",
+      "em": [
+        15,
+        8
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        9,
+        10
+      ],
+      "texto": "Esse é o bytecode",
+      "sub": "a língua da JVM, não do Windows"
+    },
+    {
+      "em": [
+        12,
+        0
+      ],
+      "texto": "Um .class, várias máquinas",
+      "sub": "cada sistema tem a sua JVM"
+    },
+    {
+      "em": [
+        17,
+        0
+      ],
+      "texto": "JDK = javac + JVM",
+      "sub": "é o JDK que o dev instala"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        3,
+        0
+      ],
+      "arquivo": "Produto.java",
+      "codigo": "public class Produto {\n    private String nome;\n    private BigDecimal preco;\n}"
+    },
+    {
+      "em": [
+        8,
+        0
+      ],
+      "arquivo": "terminal",
+      "codigo": "$ javac Produto.java\nProduto.java:2: error: ';' expected\n1 error"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "Do .java à JVM, peça por peça"
+  }
+}

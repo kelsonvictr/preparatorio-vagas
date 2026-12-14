@@ -1,0 +1,102 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Uma tela em Angular parece mágica, mas tem poucas peças. Vamos montar uma, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Tudo roda no navegador, que baixa o app uma vez só. Por isso o nome: ésse pê á, aplicação de página única.",
+      "legenda": "Tudo roda no navegador, que baixa o app uma vez só. Por isso o nome: SPA, aplicação de página única."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E quando eu clico em Produtos, quem decide o que aparece na tela?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "O Router. Ele lê o endereço, carrega o componente certo e não recarrega a página."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "O componente é a peça central: uma classe TypeScript que controla um pedaço da tela."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Junto dele vem o template: o HTML com chaves duplas, arroba if e arroba for.",
+      "legenda": "Junto dele vem o template: o HTML com {{ }}, @if e @for."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "E a lista de produtos fica guardada onde? Numa variável comum?"
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Num signal. Quando ele muda, o Angular sabe exatamente que pedaço da tela atualizar."
+    }
+  ],
+  "09": [
+    {
+      "role": "LIA",
+      "text": "E quem busca os produtos? O próprio componente chama a API?"
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Melhor não. Ele pede a um serviço, entregue pelo inject. O serviço pode atender várias telas.",
+      "legenda": "Melhor não. Ele pede a um serviço, entregue pelo inject(). O serviço pode atender várias telas."
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "O serviço usa o HttpClient, que manda o GET para a API Spring e devolve um Observable."
+    }
+  ],
+  "12": [
+    {
+      "role": "BETO",
+      "text": "Eu fiz isso e a tela ficou branca. No console: No provider for HttpClient!"
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "Faltou o provideHttpClient no app config. Sem ele, o Angular não sabe como entregar o HttpClient.",
+      "legenda": "Faltou o provideHttpClient() no app.config. Sem ele, o Angular não sabe como entregar o HttpClient."
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "Agora a API responde com JSON, o serviço entrega, e o componente guarda a lista no signal."
+    }
+  ],
+  "15": [
+    {
+      "role": "LIA",
+      "text": "E a tela se atualiza sozinha, só no pedaço que mudou!"
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Navegador, rota, componente, template, signal, serviço, HttpClient e API: oito peças, uma conversa só."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "01-guia-entrevista",
+  "titulo": "Entrevista simulada · fale sobre você",
+  "tema": "Fale sobre você",
+  "pergunta": "Me fala um pouco sobre você?",
+  "falas": [
+    {"quem": "LLM", "momento": "abertura", "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."},
+    {"quem": "LIA", "momento": "pergunta", "texto": "Beto, pra começar: me fala um pouco sobre você."},
+    {"quem": "BETO", "momento": "ruim", "texto": "Então, desde criança eu gostava de videogame. Aí fiz um técnico em eletrônica, depois trabalhei numa loja de celular..."},
+    {"quem": "BETO", "momento": "ruim", "texto": "Aí entrei na faculdade, tranquei, voltei... e hoje tô meio que estudando Java, vendo o que aparece."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Pausa! Ele começou na infância, foi pulando de assunto e fechou com vendo o que aparece."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "A Lia ainda não sabe o que ele faz hoje, o que já construiu, nem por que quer esta vaga."},
+    {"quem": "BETO", "momento": "boa", "texto": "Hoje eu sou dev em formação, focado em back-end com Java e Spring, e estudo Angular pra entender a ponta toda."},
+    {"quem": "BETO", "momento": "boa", "texto": "No curso eu construí uma API de produtos com testes. E antes trabalhei com atendimento, o que me ensinou a ouvir o cliente."},
+    {"quem": "BETO", "momento": "boa", "texto": "Agora eu quero entrar num time de produto, aprender com gente experiente e crescer em Java. Por isso me candidatei."},
+    {"quem": "LLM", "momento": "analise_boa", "texto": "Agora sim! Presente, passado e futuro, em menos de um minuto. E tudo verdade, sem inflar nada."},
+    {"quem": "LIA", "momento": "reacao", "texto": "Gostei. Me conta mais dessa API de produtos?"},
+    {"quem": "LLM", "momento": "regra", "texto": "A regra: presente, passado, futuro. E termine deixando uma porta aberta para a próxima pergunta."}
+  ],
+  "ruim": ["Começou na infância", "Pulou de assunto, sem fio", "Fechou com 'vendo o que aparece'"],
+  "boa": ["Presente: o que faz hoje", "Passado: o que já construiu", "Futuro: por que esta vaga"],
+  "fim": {"titulo": "MANDOU BEM!", "frase_html": "<b>Presente, passado, futuro</b> em 60 a 90 segundos."}
+}

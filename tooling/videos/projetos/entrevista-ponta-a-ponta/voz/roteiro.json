@@ -1,0 +1,70 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! Agora, a pergunta que mede a sua visão de ponta a ponta."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, me conta um projeto seu, do começo ao fim."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Então, usei Java dezessete, Spring Boot, Angular, Postgres, Docker, JUnit, Mockito, GitHub Actions...",
+      "legenda": "Então, usei Java 17, Spring Boot, Angular, Postgres, Docker, JUnit, Mockito, GitHub Actions..."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "E a gente fez várias telas, várias APIs, deu bastante trabalho, mas ficou bom."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Isso é uma lista de tecnologias. Qual problema o projeto resolvia? E o que o Beto fez?"
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Sem começo, meio e fim, a Lia não enxerga como ele trabalha."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "No curso, fiz uma á pê í de pedidos com tela em Angular. Comecei escrevendo as histórias e os critérios de aceite.",
+      "legenda": "No curso, fiz uma API de pedidos com tela em Angular. Comecei escrevendo as histórias e os critérios de aceite."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Implementei com testes, a pipeline rodava a cada push, e nos logs achei uma consulta lenta que um índice resolveu."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora tem história: problema, etapas, decisões e resultado. E ele disse o que ele fez, não a gente."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Legal! E se isso fosse pra produção de verdade, o que você monitoraria?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "A regra: conte o projeto como uma viagem. O problema, cada etapa, o seu papel e o resultado."
+    }
+  ]
+}

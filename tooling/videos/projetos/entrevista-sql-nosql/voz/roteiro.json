@@ -1,0 +1,71 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia é a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, quando você usaria Mongo dê bê em vez de um banco relacional?",
+      "legenda": "Beto, quando você usaria MongoDB em vez de um banco relacional?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Sempre! Mongo é mais moderno e muito mais rápido. Relacional é coisa de sistema antigo."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Sem tabela, sem esquema, sem join. Eu colocaria tudo no Mongo, até o saldo das contas.",
+      "legenda": "Sem tabela, sem esquema, sem JOIN. Eu colocaria tudo no Mongo, até o saldo das contas."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele falou com muita confiança, mas errou: nenhum banco é sempre mais rápido. Depende de como o dado é lido."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "E saldo de conta pede transação e consistência forte. Ele mostrou que segue a moda, não um critério."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Depende do dado. Se tem muita relação entre as partes e preciso de transação forte, como pedido e pagamento, uso relacional."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Num projeto de estudo, deixei os pedidos no Póstgres e testei o catálogo no Mongo: cada produto tinha campos diferentes.",
+      "legenda": "Num projeto de estudo, deixei os pedidos no PostgreSQL e testei o catálogo no Mongo: cada produto tinha campos diferentes."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Critério claro, um exemplo honesto de projeto de estudo e o lado bom de cada banco."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Gostei. E no Mongo, os itens do pedido ficariam embutidos ou em outra coleção?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "A regra: não existe banco melhor, existe banco certo para o jeito que o dado é usado. Diga o critério e mostre onde aplicou."
+    }
+  ]
+}

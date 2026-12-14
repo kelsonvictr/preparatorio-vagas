@@ -1,0 +1,127 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Todo programa Java faz a mesma viagem: do texto que você digita até a máquina. Vamos montar essa viagem, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "A primeira peça é você, o dev, escrevendo na sua IDE."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Eu escrevi a classe Produto, com nome e preço. Já dá pra rodar?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Ainda não. Isso é o código-fonte, o arquivo ponto java. É texto para gente ler. A máquina não entende.",
+      "legenda": "Ainda não. Isso é o código-fonte, o arquivo .java. É texto para gente ler. A máquina não entende."
+    }
+  ],
+  "05": [
+    {
+      "role": "LIA",
+      "text": "Então quem traduz esse texto?"
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "O java cê, o compilador que vem no jota dê cá. Ele confere o seu código e só aceita se estiver certinho.",
+      "legenda": "O javac, o compilador que vem no JDK. Ele confere o seu código e só aceita se estiver certinho."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "E se eu esquecer um ponto e vírgula?"
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Aí o java cê para e mostra o erro de compilação, com a linha. Nada sai dali até você corrigir.",
+      "legenda": "Aí o javac para e mostra o erro de compilação, com a linha. Nada sai dali até você corrigir."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Corrigiu? Ele gera o bytecode, o arquivo ponto class. Não é código de Windows nem de Linux. É a língua da máquina virtual.",
+      "legenda": "Corrigiu? Ele gera o bytecode, o arquivo .class. Não é código de Windows nem de Linux. É a língua da máquina virtual."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora entra a jota vê eme, a máquina virtual Java. Ela carrega o ponto class e executa instrução por instrução.",
+      "legenda": "Agora entra a JVM, a máquina virtual Java. Ela carrega o .class e executa instrução por instrução."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "E como o mesmo arquivo roda no Windows e no Linux?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "Cada sistema tem a sua jota vê eme. Ela conversa com o sistema, e o JIT transforma em código nativo o trecho que roda muito.",
+      "legenda": "Cada sistema tem a sua JVM. Ela conversa com o sistema, e o JIT transforma em código nativo o trecho que roda muito."
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "Quando o código faz new Produto, a jota vê eme cria o objeto no heap, a memória onde moram os objetos.",
+      "legenda": "Quando o código faz new Produto, a JVM cria o objeto no heap, a memória onde moram os objetos."
+    }
+  ],
+  "14": [
+    {
+      "role": "BETO",
+      "text": "E quem apaga os objetos que eu não uso mais? Eu tenho que limpar na mão?"
+    }
+  ],
+  "15": [
+    {
+      "role": "LLM",
+      "text": "Não. O Garbage Collector, o coletor de lixo, libera sozinho a memória dos objetos que ninguém mais aponta."
+    }
+  ],
+  "16": [
+    {
+      "role": "LIA",
+      "text": "E o jota dê cá e o jota érre é? Onde eles entram?",
+      "legenda": "E o JDK e o JRE? Onde eles entram?"
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "O jota dê cá é a caixa de ferramentas do dev: tem o java cê e tem a jota vê eme. É ele que você instala.",
+      "legenda": "O JDK é a caixa de ferramentas do dev: tem o javac e tem a JVM. É ele que você instala."
+    }
+  ],
+  "18": [
+    {
+      "role": "LLM",
+      "text": "O jota érre é era só a parte de rodar: a jota vê eme com as bibliotecas, sem compilador.",
+      "legenda": "O JRE era só a parte de rodar: a JVM com as bibliotecas, sem compilador."
+    }
+  ],
+  "19": [
+    {
+      "role": "LLM",
+      "text": "Resumo: ponto java, java cê, bytecode, jota vê eme, heap e coletor. Conte essa viagem em trinta segundos e você começa bem.",
+      "legenda": "Resumo: .java, javac, bytecode, JVM, heap e coletor. Conte essa viagem em 30 segundos e você começa bem."
+    }
+  ]
+}

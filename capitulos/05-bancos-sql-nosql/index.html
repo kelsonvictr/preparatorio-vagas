@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bancos relacionais e NoSQL do zero: tabelas, chaves, SQL, JOIN, índices, transações, dialetos de DB2, Oracle, SQL Server e PostgreSQL, MongoDB e JPA, com foco em como falar disso na entrevista.">
+<title>Cap 05 · Bancos de dados: SQL e NoSQL | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas em tudo que é mono (regra do workspace) */
+  pre, code, .filme .ator.linha, .tabela.res td{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  /* destaque do capítulo: azul "banco de dados" */
+  .hero-badge{border-color:rgba(51,103,145,.6);color:#7fb2e5}
+  .sn-db{background:linear-gradient(135deg,#336791,#1f4466)}
+  .sn-mongo{background:linear-gradient(135deg,var(--mongo),#2c6e2b)}
+  .lang-badge.sql{background:rgba(51,103,145,.25);color:#7fb2e5}
+  .lang-badge.mongo{background:rgba(71,162,72,.2);color:#7bd17c}
+
+  /* tabelinha de RESULTADO de consulta */
+  .res-tit{font-size:.74rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);margin:14px 0 -8px}
+  .tabela.res{font-size:.82rem;max-width:560px}
+  .tabela.res td{font-family:'JetBrains Mono',monospace}
+  .tabela.res td.nulo{color:var(--accent2);font-style:italic}
+  .tabela.res tr.some td{opacity:.35;text-decoration:line-through}
+
+  /* filme: linha de tabela compacta */
+  .filme .ator.linha{font-size:.74rem;font-weight:700;font-family:'JetBrains Mono',monospace;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;
+    padding:5px 10px;white-space:nowrap}
+  .filme .ator.linha.brilha{border-color:var(--accent5);background:rgba(247,183,49,.14)}
+  .filme .ator.caixa small{max-width:190px}
+  @media(max-width:640px){.filme .ator.linha{font-size:.62rem;padding:4px 6px}}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🗄️ Cap 05 · SQL e NoSQL</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('relacional')"><span class="dot" style="background:#336791"></span> Tabelas, chaves e relações</a>
+    <a class="sidebar-link" onclick="goTo('sql-basico')"><span class="dot" style="background:var(--accent4)"></span> SQL do dia a dia</a>
+    <a class="sidebar-link" onclick="goTo('joins')"><span class="dot" style="background:var(--accent6)"></span> INNER × LEFT JOIN</a>
+    <a class="sidebar-link" onclick="goTo('indices')"><span class="dot" style="background:var(--accent5)"></span> Índices</a>
+    <a class="sidebar-link" onclick="goTo('transacoes')"><span class="dot" style="background:var(--accent7)"></span> Transações e ACID</a>
+    <a class="sidebar-link" onclick="goTo('dialetos')"><span class="dot" style="background:var(--accent2)"></span> DB2, Oracle, SQL Server, PostgreSQL</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('nosql')"><span class="dot" style="background:var(--mongo)"></span> NoSQL: os quatro tipos</a>
+    <a class="sidebar-link" onclick="goTo('mongodb')"><span class="dot" style="background:var(--mongo)"></span> MongoDB na prática</a>
+    <a class="sidebar-link" onclick="goTo('sql-ou-nosql')"><span class="dot" style="background:var(--accent3)"></span> SQL ou NoSQL?</a>
+    <a class="sidebar-link" onclick="goTo('java-banco')"><span class="dot" style="background:var(--java)"></span> Java no banco: JDBC, JPA e N+1</a>
+    <a class="sidebar-link" onclick="goTo('pecas')"><span class="dot" style="background:var(--accent4)"></span> 🧩 Peça por peça</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent7)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent5)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent6)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🗄️ 🌿 🎤</div>
+  <span class="hero-badge">Cap 05 · Preparatório Vagas</span>
+  <h1>Bancos de dados: SQL e NoSQL</h1>
+  <p class="subtitle">Entenda de verdade onde o dado mora, escreva as consultas que caem em teste e explique com critério quando usar um banco relacional ou o MongoDB.</p>
+  <div class="vaga-pede"><span>SQL</span><span>DB2</span><span>Oracle</span><span>SQL Server</span><span>MongoDB</span><span>JPA / Hibernate</span><span class="dif">Modelagem de dados</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Banco relacional</strong> guarda dados em <strong>tabelas</strong>. A <strong>chave primária (PK)</strong> identifica cada linha; a <strong>chave estrangeira (FK)</strong> aponta para a linha de outra tabela.</li>
+      <li><strong>SQL</strong> é a língua para pedir dados: <code>SELECT</code> … <code>WHERE</code> … <code>ORDER BY</code>. <code>INNER JOIN</code> traz só o que casa; <code>LEFT JOIN</code> mantém todo mundo da tabela da esquerda.</li>
+      <li><strong>Índice</strong> acelera a leitura e encarece a escrita. <strong>Transação</strong> é tudo ou nada (<strong>ACID</strong>): <code>COMMIT</code> confirma, <code>ROLLBACK</code> desfaz.</li>
+      <li><strong>DB2, Oracle, SQL Server e PostgreSQL</strong> falam o mesmo SQL padrão com sotaques diferentes: paginação (<code>LIMIT</code>, <code>TOP</code>, <code>FETCH FIRST</code>) e geração de id (<code>IDENTITY</code>, <code>SEQUENCE</code>).</li>
+      <li><strong>MongoDB</strong> guarda <strong>documentos</strong> parecidos com JSON em <strong>coleções</strong> e consulta com <code>find</code>. Embuta o que se lê junto; referencie o que cresce sem limite.</li>
+      <li>Na entrevista, "SQL ou NoSQL?" quer <strong>critério</strong> (formato do dado, jeito de ler, consistência), não torcida. E no JPA, fique de olho no <strong>problema N+1</strong>.</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════ 0. POR QUE CAI ══════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-yellow">🎯</div>
+      <div>
+        <div class="step-title">Por que isso cai na entrevista</div>
+        <div class="step-sub">todo sistema guarda dados em algum lugar</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Praticamente toda funcionalidade de um sistema termina num banco de dados: o cadastro, o pedido, o pagamento, o histórico. Por isso, em vagas desse perfil, a lista de requisitos costuma trazer nomes como <strong>DB2, Oracle, SQL Server e MongoDB</strong>. Quando o entrevistador puxa esse assunto, ele quer descobrir quatro coisas:</p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">✍️</span><span class="kw-name">Você escreve SQL?</span><span class="kw-desc">sem depender do framework: um SELECT com JOIN e GROUP BY, às vezes no papel ou num editor compartilhado</span></div>
+        <div class="keyword-chip"><span class="emoji">🔍</span><span class="kw-name">Entende o que acontece por baixo?</span><span class="kw-desc">índice, transação, o SQL que o JPA gera, o famoso N+1</span></div>
+        <div class="keyword-chip"><span class="emoji">⚖️</span><span class="kw-name">Tem critério?</span><span class="kw-desc">sabe dizer quando um relacional é melhor e quando um banco de documentos faz mais sentido</span></div>
+        <div class="keyword-chip"><span class="emoji">🤝</span><span class="kw-name">É honesto?</span><span class="kw-desc">nunca usou DB2? Tudo bem. O que pesa é mostrar que conhece o SQL padrão e as diferenças entre os bancos</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Vamos usar <strong>um único exemplo</strong> no capítulo todo: uma lojinha com <strong>clientes</strong>, <strong>pedidos</strong> e <strong>produtos</strong>. Assim você presta atenção no conceito novo, e não num exemplo novo a cada seção.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 1. RELACIONAL DO ZERO ══════════════ -->
+  <section class="step-section" id="relacional">
+    <div class="step-header">
+      <div class="step-number sn-db">1</div>
+      <div>
+        <div class="step-title">Banco relacional do zero: tabelas, chaves e relações</div>
+        <div class="step-sub">onde o dado mora e como as partes se ligam</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: uma planilha com várias abas</div>
+        <p>Pense numa planilha com abas: uma aba <strong>Clientes</strong>, outra <strong>Pedidos</strong>. Em cada aba, o <strong>cabeçalho</strong> diz o que cada coluna guarda (nome, e-mail, total) e <strong>cada linha</strong> é um cliente ou um pedido. Na aba Pedidos, em vez de copiar o nome e o e-mail do cliente em toda linha, você anota só o <strong>número do cliente</strong>, e quem quiser os detalhes vai até a aba Clientes.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>banco de dados relacional</strong> organiza os dados em <strong>tabelas</strong> (as "abas"). Cada <strong>coluna</strong> tem um nome e um <strong>tipo</strong> (texto, número, data) e cada <strong>linha</strong> é um registro. Quem guarda, protege e responde às consultas é o <strong>SGBD</strong> (Sistema Gerenciador de Banco de Dados): Oracle, SQL Server, DB2 e PostgreSQL são SGBDs relacionais.</p>
+        <p><strong>Onde a analogia não é literal:</strong> a planilha aceita qualquer coisa em qualquer célula. O banco <strong>recusa</strong> texto numa coluna de número, recusa linha sem campo obrigatório e recusa um pedido apontando para um cliente que não existe. Ele também aguenta milhares de pessoas lendo e gravando ao mesmo tempo sem bagunçar os dados.</p>
+      </div>
+
+      <h3>Chave primária: o RG de cada linha</h3>
+      <p>Se houver duas clientes chamadas Ana, como saber de qual estamos falando? Cada linha precisa de um identificador que <strong>nunca se repete e nunca fica vazio</strong>: a <strong>chave primária</strong> (<em>primary key</em>, PK). Na maioria dos sistemas ela é um número gerado pelo próprio banco, a coluna <code>id</code>.</p>
+      <p><strong>Chave estrangeira</strong> (<em>foreign key</em>, FK) é uma coluna que <strong>guarda a PK de outra tabela</strong>. Em <code>pedidos</code>, a coluna <code>cliente_id</code> diz "este pedido é do cliente 1". O banco confere: se o cliente 1 não existir, ele recusa. Isso se chama <strong>integridade referencial</strong>.</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">criar-tabelas.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">CREATE TABLE</span> clientes <span class="punc">(</span>
+  id    <span class="tp">INTEGER</span>      <span class="kw">NOT NULL PRIMARY KEY</span><span class="punc">,</span>  <span class="cm">-- o "RG" da linha</span>
+  nome  <span class="tp">VARCHAR</span><span class="punc">(</span><span class="num">100</span><span class="punc">)</span> <span class="kw">NOT NULL</span><span class="punc">,</span>      <span class="cm">-- não pode ficar vazio</span>
+  email <span class="tp">VARCHAR</span><span class="punc">(</span><span class="num">150</span><span class="punc">)</span> <span class="kw">UNIQUE</span>         <span class="cm">-- não pode repetir</span>
+<span class="punc">);</span>
+
+<span class="kw">CREATE TABLE</span> pedidos <span class="punc">(</span>
+  id         <span class="tp">INTEGER</span>       <span class="kw">NOT NULL PRIMARY KEY</span><span class="punc">,</span>
+  cliente_id <span class="tp">INTEGER</span>       <span class="kw">NOT NULL REFERENCES</span> clientes <span class="punc">(</span>id<span class="punc">),</span> <span class="cm">-- a FK</span>
+  total      <span class="tp">DECIMAL</span><span class="punc">(</span><span class="num">10</span><span class="punc">,</span><span class="num">2</span><span class="punc">)</span> <span class="kw">NOT NULL</span><span class="punc">,</span>   <span class="cm">-- dinheiro: nunca float</span>
+  status     <span class="tp">VARCHAR</span><span class="punc">(</span><span class="num">20</span><span class="punc">)</span>   <span class="kw">NOT NULL</span>
+<span class="punc">);</span></pre>
+      </div>
+      <p>Depois de alguns <code>INSERT</code>s (vamos vê-los já já), as duas tabelas da nossa loja ficam assim. Guarde esses dados: eles vão aparecer no capítulo inteiro.</p>
+      <div class="res-tit">tabela clientes</div>
+      <div class="tabela-wrap"><table class="tabela res">
+        <tr><th>id (PK)</th><th>nome</th><th>email</th></tr>
+        <tr><td>1</td><td>Ana</td><td>ana@email.com</td></tr>
+        <tr><td>2</td><td>Beto</td><td>beto@email.com</td></tr>
+        <tr><td>3</td><td>Carla</td><td>carla@email.com</td></tr>
+      </table></div>
+      <div class="res-tit">tabela pedidos</div>
+      <div class="tabela-wrap"><table class="tabela res">
+        <tr><th>id (PK)</th><th>cliente_id (FK)</th><th>total</th><th>status</th></tr>
+        <tr><td>10</td><td>1</td><td>150.00</td><td>PAGO</td></tr>
+        <tr><td>11</td><td>1</td><td>80.00</td><td>PAGO</td></tr>
+        <tr><td>12</td><td>2</td><td>40.00</td><td>CANCELADO</td></tr>
+        <tr><td>13</td><td>2</td><td>220.00</td><td>PAGO</td></tr>
+      </table></div>
+      <p>Repare: a Carla (id 3) existe, mas <strong>não tem nenhum pedido</strong>. Isso vai ser importante na seção de JOIN.</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível:</strong> tentar gravar um pedido para um cliente que não existe. O banco recusa, e cada SGBD escreve a mensagem do seu jeito, mas o motivo é o mesmo: violação da FK.</div></div>
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">psql (PostgreSQL)</span></div>
+        <div class="terminal-body"><span class="prompt">loja=#</span> INSERT INTO pedidos VALUES (14, 99, 50.00, 'PAGO');<br><span class="out">ERROR:  insert or update on table "pedidos" violates foreign key constraint "pedidos_cliente_id_fkey"</span><br><span class="out">DETAIL:  Key (cliente_id)=(99) is not present in table "clientes".</span></div>
+      </div>
+      <p class="text-dim" style="font-size:.88rem">No Oracle a mesma situação aparece como <code>ORA-02291: integrity constraint ... violated - parent key not found</code>; no SQL Server, como <em>"The INSERT statement conflicted with the FOREIGN KEY constraint"</em>. Saber ler essas mensagens economiza horas.</p>
+
+      <h3>Os relacionamentos: 1:N e N:N</h3>
+      <ol class="steps">
+        <li><strong>Um para muitos (1:N):</strong> um cliente tem <em>vários</em> pedidos; cada pedido é de <em>um</em> cliente. A FK fica no lado "muitos": <code>pedidos.cliente_id</code>.</li>
+        <li><strong>Muitos para muitos (N:N):</strong> um pedido tem vários produtos e um produto aparece em vários pedidos. Nenhuma das duas tabelas consegue guardar "a lista" da outra numa coluna, então nasce uma <strong>tabela de ligação</strong>: <code>itens_pedido (pedido_id, produto_id, quantidade, preco_unitario)</code>, com uma FK para cada lado.</li>
+        <li><strong>Um para um (1:1):</strong> mais raro. Ex.: <code>clientes</code> e <code>clientes_documentos</code>, quando se quer separar dados sensíveis. A FK ganha <code>UNIQUE</code>.</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Por que guardar <code>preco_unitario</code> no item, se o produto já tem preço? Porque o preço do produto <strong>muda</strong> amanhã, e o pedido de ontem precisa continuar mostrando quanto o cliente pagou. Esse tipo de detalhe impressiona numa entrevista de modelagem.</div></div>
+
+      <h3>Normalização, em noção</h3>
+      <p>Imagine uma planilha única com <code>pedido | nome_cliente | email_cliente | total</code>. A Ana fez 2 pedidos, então o e-mail dela aparece 2 vezes. Ela troca de e-mail, alguém atualiza só uma das linhas, e agora o sistema tem <strong>dois e-mails diferentes para a mesma pessoa</strong>. <strong>Normalizar</strong> é separar os dados em tabelas para que <strong>cada fato more em um lugar só</strong>, ligando as tabelas por chaves. As "formas normais" (1FN, 2FN, 3FN) são regras graduais para isso; na prática, a ideia central é: <strong>não repita dado que pode mudar</strong>.</p>
+      <p>Às vezes se <strong>desnormaliza de propósito</strong> (copiar um dado para evitar JOINs pesados num relatório, por exemplo). Isso é uma troca consciente: leitura mais rápida, mas você passa a cuidar de manter as cópias iguais.</p>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Um aluno pode se matricular em vários cursos e um curso tem vários alunos. Como modelar no relacional?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Uma coluna <code>cursos</code> na tabela alunos com os nomes separados por vírgula</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Uma FK <code>curso_id</code> na tabela alunos</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Uma tabela de ligação <code>matriculas</code> com <code>aluno_id</code> e <code>curso_id</code></button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="É um N:N. A FK única em alunos só permitiria um curso por aluno, e a lista com vírgulas quebra a 1ª forma normal (não dá para consultar nem garantir integridade). A tabela de ligação resolve, e ainda pode guardar a data da matrícula."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Chave primária identifica cada linha de forma única, e a estrangeira liga uma tabela à outra, com o banco garantindo que a ligação existe. No projeto da loja que fiz no curso, pedido e produto eram muitos-para-muitos, então criei a tabela itens_pedido com as duas FKs e guardei ali o preço do momento da compra, porque o preço do produto muda depois.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> definição em uma frase, um exemplo de modelagem que você fez de verdade e um detalhe de critério (o preço congelado) que mostra que você pensou no negócio, não só na sintaxe.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 2. SQL BÁSICO ══════════════ -->
+  <section class="step-section" id="sql-basico">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">SQL do dia a dia: consultar, agrupar e alterar</div>
+        <div class="step-sub">SELECT, WHERE, ORDER BY, GROUP BY, HAVING, INSERT, UPDATE, DELETE</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o pedido no balcão</div>
+        <p>Na lanchonete você diz <strong>o que quer</strong> ("um suco de laranja sem açúcar"), e não <strong>como fazer</strong> (qual faca usar, em que ordem espremer). Quem decide o jeito de preparar é a cozinha.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 SQL é declarativo</div>
+        <p><strong>SQL</strong> (<em>Structured Query Language</em>, linguagem de consulta estruturada) é a linguagem padrão dos bancos relacionais. Ela é <strong>declarativa</strong>: você descreve o resultado que quer e o banco escolhe o caminho (ler a tabela inteira, usar um índice...). Esse "como" se chama <strong>plano de execução</strong>, e vamos voltar a ele na seção de índices.</p>
+      </div>
+
+      <h3>SELECT, WHERE e ORDER BY</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">consulta-1.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">SELECT</span> id<span class="punc">,</span> total           <span class="cm">-- quais colunas eu quero</span>
+  <span class="kw">FROM</span> pedidos             <span class="cm">-- de qual tabela</span>
+ <span class="kw">WHERE</span> status <span class="op">=</span> <span class="st">'PAGO'</span>     <span class="cm">-- quais linhas entram</span>
+ <span class="kw">ORDER BY</span> total <span class="kw">DESC</span><span class="punc">;</span>      <span class="cm">-- maior total primeiro</span></pre>
+      </div>
+      <div class="res-tit">resultado</div>
+      <div class="tabela-wrap"><table class="tabela res">
+        <tr><th>id</th><th>total</th></tr>
+        <tr><td>13</td><td>220.00</td></tr>
+        <tr><td>10</td><td>150.00</td></tr>
+        <tr><td>11</td><td>80.00</td></tr>
+      </table></div>
+      <p>O pedido 12 ficou de fora porque está <code>CANCELADO</code>. Outros filtros que você vai usar toda hora no <code>WHERE</code>:</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Quero…</th><th>Escrevo</th></tr>
+        <tr><td>diferente de</td><td><code>status &lt;&gt; 'PAGO'</code> (padrão; quase todos aceitam também <code>!=</code>)</td></tr>
+        <tr><td>maior ou igual</td><td><code>total &gt;= 100</code></td></tr>
+        <tr><td>dentro de uma faixa</td><td><code>total BETWEEN 50 AND 200</code> (inclui as pontas)</td></tr>
+        <tr><td>um entre vários valores</td><td><code>status IN ('PAGO', 'ENVIADO')</code></td></tr>
+        <tr><td>começa com</td><td><code>nome LIKE 'An%'</code> (<code>%</code> = qualquer coisa)</td></tr>
+        <tr><td>campo vazio</td><td><code>email IS NULL</code></td></tr>
+      </table></div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro clássico:</strong> <code>WHERE email = NULL</code> não dá erro, mas <strong>nunca traz nada</strong>. <code>NULL</code> significa "valor desconhecido", e comparar qualquer coisa com o desconhecido dá "desconhecido", não verdadeiro. Use sempre <code>IS NULL</code> ou <code>IS NOT NULL</code>.</div></div>
+
+      <h3>GROUP BY e HAVING: perguntas sobre grupos</h3>
+      <p>"Quanto cada cliente gastou?" não é uma pergunta sobre linhas, é sobre <strong>grupos de linhas</strong>. O <code>GROUP BY</code> junta as linhas que têm o mesmo valor numa coluna, e as <strong>funções de agregação</strong> (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>) resumem cada grupo.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">consulta-2.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">SELECT</span> cliente_id<span class="punc">,</span> <span class="fn">COUNT</span><span class="punc">(*)</span> <span class="kw">AS</span> qtd<span class="punc">,</span> <span class="fn">SUM</span><span class="punc">(</span>total<span class="punc">)</span> <span class="kw">AS</span> gasto
+  <span class="kw">FROM</span> pedidos
+ <span class="kw">WHERE</span> status <span class="op">=</span> <span class="st">'PAGO'</span>       <span class="cm">-- 1º filtra LINHAS (antes de agrupar)</span>
+ <span class="kw">GROUP BY</span> cliente_id         <span class="cm">-- 2º um grupo por cliente</span>
+<span class="kw">HAVING</span> <span class="fn">COUNT</span><span class="punc">(*)</span> <span class="op">&gt;=</span> <span class="num">2</span><span class="punc">;</span>       <span class="cm">-- 3º filtra GRUPOS (depois de agrupar)</span></pre>
+      </div>
+      <div class="res-tit">antes do HAVING (só GROUP BY)</div>
+      <div class="tabela-wrap"><table class="tabela res">
+        <tr><th>cliente_id</th><th>qtd</th><th>gasto</th></tr>
+        <tr><td>1</td><td>2</td><td>230.00</td></tr>
+        <tr class="some"><td>2</td><td>1</td><td>220.00</td></tr>
+      </table></div>
+      <p>O HAVING risca o cliente 2, que tem só 1 pedido pago. <strong>Resultado final: uma linha</strong>, cliente 1 com 2 pedidos e 230.00.</p>
+      <div class="concept">
+        <div class="concept-title">📘 A ordem em que o banco executa (cai muito!)</div>
+        <p>Você <em>escreve</em> começando pelo <code>SELECT</code>, mas o banco <em>executa</em> nesta ordem: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>. Por isso o <code>WHERE</code> não enxerga <code>SUM(total)</code> (os grupos ainda não existem) e o <code>HAVING</code> enxerga.</p>
+      </div>
+
+      <h3>INSERT, UPDATE e DELETE: mudando os dados</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">alterar.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">INSERT INTO</span> clientes <span class="punc">(</span>id<span class="punc">,</span> nome<span class="punc">,</span> email<span class="punc">)</span>      <span class="cm">-- cria uma linha nova</span>
+<span class="kw">VALUES</span> <span class="punc">(</span><span class="num">4</span><span class="punc">,</span> <span class="st">'Davi'</span><span class="punc">,</span> <span class="st">'davi@email.com'</span><span class="punc">);</span>
+
+<span class="kw">UPDATE</span> pedidos                          <span class="cm">-- muda linhas existentes</span>
+   <span class="kw">SET</span> status <span class="op">=</span> <span class="st">'CANCELADO'</span>
+ <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">11</span><span class="punc">;</span>                        <span class="cm">-- SEM este WHERE, cancela TODOS</span>
+
+<span class="kw">DELETE FROM</span> pedidos                     <span class="cm">-- apaga linhas</span>
+ <span class="kw">WHERE</span> status <span class="op">=</span> <span class="st">'CANCELADO'</span><span class="punc">;</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro que todo mundo comete uma vez:</strong> rodar <code>UPDATE</code> ou <code>DELETE</code> sem <code>WHERE</code>. O banco obedece e altera a tabela inteira. Hábito de proteção: rode antes um <code>SELECT</code> com o mesmo <code>WHERE</code> para ver quantas linhas vão mudar e, em banco importante, faça a alteração dentro de uma transação (seção 5) para conferir antes do <code>COMMIT</code>.</div></div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Comando</th><th>O que faz</th><th>Volta atrás?</th></tr>
+        <tr><td><code>DELETE FROM t WHERE ...</code></td><td>apaga as linhas escolhidas, uma a uma</td><td>sim, dentro de transação (<code>ROLLBACK</code>)</td></tr>
+        <tr><td><code>TRUNCATE TABLE t</code></td><td>esvazia a tabela inteira de uma vez, bem mais rápido</td><td>depende do banco (no Oracle, não)</td></tr>
+        <tr><td><code>DROP TABLE t</code></td><td>apaga a tabela: estrutura e dados</td><td>não conte com isso</td></tr>
+      </table></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada cláusula ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="O WHERE olha linha por linha, antes de qualquer agrupamento.">WHERE</li>
+          <li data-par="b" data-porque="GROUP BY junta linhas com o mesmo valor para as funções de agregação resumirem.">GROUP BY</li>
+          <li data-par="c" data-porque="HAVING roda depois do GROUP BY, por isso enxerga COUNT e SUM.">HAVING</li>
+          <li data-par="d" data-porque="Sem ORDER BY, o banco não garante ordem nenhuma no resultado.">ORDER BY</li>
+          <li data-par="e" data-porque="JOIN usa a condição do ON (geralmente FK = PK) para casar as linhas.">JOIN</li>
+          <li data-par="f" data-porque="UPDATE altera linhas que já existem; INSERT cria linhas novas.">UPDATE</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">filtra linhas antes de agrupar</li>
+          <li data-par="b">forma um grupo por valor repetido</li>
+          <li data-par="c">filtra os grupos já formados</li>
+          <li data-par="d">define a ordem do resultado</li>
+          <li data-par="e">junta linhas de duas tabelas</li>
+          <li data-par="f">muda valores de linhas existentes</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">WHERE filtra linhas antes do agrupamento e HAVING filtra os grupos depois. Num exercício de relatório que fiz no curso, eu queria os clientes com dois ou mais pedidos pagos: o status = 'PAGO' foi no WHERE, e o COUNT(*) &gt;= 2 no HAVING, porque a contagem só existe depois do GROUP BY.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você explicou a diferença pela <strong>ordem de execução</strong>, que é o porquê de verdade, e mostrou as duas cláusulas trabalhando juntas num caso concreto.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 3. JOINS ══════════════ -->
+  <section class="step-section" id="joins">
+    <div class="step-header">
+      <div class="step-number sn-purple">3</div>
+      <div>
+        <div class="step-title">INNER JOIN × LEFT JOIN</div>
+        <div class="step-sub">juntar tabelas sem perder (ou perdendo de propósito) quem não tem par</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a lista da turma e as notas da prova</div>
+        <p>A professora tem a <strong>lista da turma</strong> e a <strong>pilha de provas corrigidas</strong>. Se ela monta o boletim <strong>só com quem fez a prova</strong>, quem faltou simplesmente não aparece. Se ela monta <strong>com a turma inteira</strong>, quem faltou aparece com a nota <strong>em branco</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>JOIN</strong> junta linhas de duas tabelas usando uma condição, quase sempre <strong>FK = PK</strong>. O <strong>INNER JOIN</strong> traz só as linhas que <strong>têm par</strong> dos dois lados (só quem fez a prova). O <strong>LEFT JOIN</strong> traz <strong>todas</strong> as linhas da tabela da esquerda; quando não há par, as colunas da direita vêm como <code>NULL</code> (a nota em branco).</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">joins.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="cm">-- c e p são apelidos (alias) para escrever menos</span>
+<span class="kw">SELECT</span> c<span class="punc">.</span>nome<span class="punc">,</span> p<span class="punc">.</span>id <span class="kw">AS</span> pedido<span class="punc">,</span> p<span class="punc">.</span>total
+  <span class="kw">FROM</span> clientes c
+ <span class="kw">INNER JOIN</span> pedidos p <span class="kw">ON</span> p<span class="punc">.</span>cliente_id <span class="op">=</span> c<span class="punc">.</span>id<span class="punc">;</span>
+
+<span class="cm">-- mesma coisa, trocando só o tipo de JOIN</span>
+<span class="kw">SELECT</span> c<span class="punc">.</span>nome<span class="punc">,</span> p<span class="punc">.</span>id <span class="kw">AS</span> pedido<span class="punc">,</span> p<span class="punc">.</span>total
+  <span class="kw">FROM</span> clientes c
+  <span class="kw">LEFT JOIN</span> pedidos p <span class="kw">ON</span> p<span class="punc">.</span>cliente_id <span class="op">=</span> c<span class="punc">.</span>id<span class="punc">;</span></pre>
+      </div>
+      <div class="res-tit">resultado do LEFT JOIN (o INNER é igual, sem a última linha)</div>
+      <div class="tabela-wrap"><table class="tabela res">
+        <tr><th>nome</th><th>pedido</th><th>total</th></tr>
+        <tr><td>Ana</td><td>10</td><td>150.00</td></tr>
+        <tr><td>Ana</td><td>11</td><td>80.00</td></tr>
+        <tr><td>Beto</td><td>12</td><td>40.00</td></tr>
+        <tr><td>Beto</td><td>13</td><td>220.00</td></tr>
+        <tr><td>Carla</td><td class="nulo">NULL</td><td class="nulo">NULL</td></tr>
+      </table></div>
+
+      <div class="filme" data-filme data-titulo="🎬 INNER JOIN × LEFT JOIN, linha por linha">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator rotulo" data-x="18" data-y="8">clientes</div>
+          <div class="ator rotulo" data-x="82" data-y="8">pedidos</div>
+          <div class="ator linha" data-x="18" data-y="28" data-brilha="2">1 · Ana</div>
+          <div class="ator linha" data-x="18" data-y="50" data-brilha="2">2 · Beto</div>
+          <div class="ator linha" data-x="18" data-y="72" data-apaga="3-4" data-treme="3" data-brilha="5">3 · Carla</div>
+          <div class="ator linha" data-x="82" data-y="22">10 · cli 1 · 150</div>
+          <div class="ator linha" data-x="82" data-y="38">11 · cli 1 · 80</div>
+          <div class="ator linha" data-x="82" data-y="54">12 · cli 2 · 40</div>
+          <div class="ator linha" data-x="82" data-y="70">13 · cli 2 · 220</div>
+          <div class="ator pacote azul" data-passos="2" data-x="82" data-y="30" data-pos="2:50,34">cliente_id = id</div>
+          <div class="ator pacote vermelho" data-passos="3-4" data-x="50" data-y="72">sem par</div>
+          <div class="ator pacote verde" data-passos="5-6" data-x="18" data-y="72" data-pos="5:50,72">NULL · NULL</div>
+          <div class="ator rotulo" data-x="50" data-y="92" data-troca="2:procurando o par de cada linha;4:INNER: 4 linhas (Carla fora);6:LEFT: 5 linhas (Carla com NULL)">duas tabelas, nenhum JOIN ainda</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>À esquerda, a tabela <b>clientes</b>; à direita, <b>pedidos</b>. Cada pedido guarda o <b>cliente_id</b> do seu dono.</li>
+          <li>O JOIN procura, para cada linha, o par em que <b>p.cliente_id = c.id</b>. Ana casa com os pedidos 10 e 11; Beto, com 12 e 13.</li>
+          <li>A Carla não tem nenhum pedido. No <b>INNER JOIN</b>, quem não tem par <b>sai do resultado</b>.</li>
+          <li>Resultado do INNER JOIN: <b>4 linhas</b>. A Carla sumiu, e isso é o certo quando a pergunta é "quais pedidos existem e de quem são".</li>
+          <li>Agora o <b>LEFT JOIN</b>: todo mundo da tabela da esquerda fica. A Carla volta, e as colunas de pedido vêm preenchidas com <b>NULL</b>.</li>
+          <li>Resultado do LEFT JOIN: <b>5 linhas</b>. É o JOIN certo para "todos os clientes, com ou sem pedido", e para achar quem <b>não</b> comprou.</li>
+        </ol>
+      </div>
+
+      <h3>O truque mais pedido: quem NÃO tem par</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">clientes-sem-pedido.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">SELECT</span> c<span class="punc">.</span>nome
+  <span class="kw">FROM</span> clientes c
+  <span class="kw">LEFT JOIN</span> pedidos p <span class="kw">ON</span> p<span class="punc">.</span>cliente_id <span class="op">=</span> c<span class="punc">.</span>id
+ <span class="kw">WHERE</span> p<span class="punc">.</span>id <span class="kw">IS NULL</span><span class="punc">;</span>   <span class="cm">-- sobrou NULL? então não tinha pedido</span></pre>
+      </div>
+      <p>Resultado: <strong>Carla</strong>. Também existem o <code>RIGHT JOIN</code> (o espelho do LEFT, pouco usado: basta inverter as tabelas) e o <code>FULL OUTER JOIN</code> (mantém os sem-par dos dois lados).</p>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Armadilha de nível pleno:</strong> num LEFT JOIN, se você filtrar a tabela da direita no <code>WHERE</code> (ex.: <code>WHERE p.status = 'PAGO'</code>), a linha da Carla tem <code>p.status</code> = NULL, não passa no filtro e some. Seu LEFT virou um INNER sem você perceber. Para manter a Carla, coloque a condição no <code>ON</code>: <code>LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'PAGO'</code>.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Com os dados da loja, quantas linhas volta <code>SELECT c.nome, p.id FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id</code>?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">3, uma por cliente</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">4, uma por pedido</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">5: os 4 pedidos com dono e a Carla com NULL</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">12, todas as combinações</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Ana aparece 2 vezes (2 pedidos), Beto 2 vezes e Carla 1 vez com NULL. 12 seria um CROSS JOIN (todas as combinações, 3 × 4), que acontece quando se esquece a condição do ON."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O INNER JOIN traz só as linhas que têm par nas duas tabelas; o LEFT mantém todas da esquerda e preenche com NULL o que falta. Eu uso o LEFT quando a pergunta é "todos, com ou sem": num relatório de estudo, precisei listar os clientes que nunca compraram, e fiz LEFT JOIN com pedidos filtrando p.id IS NULL.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> a diferença em uma frase, o critério de escolha ("todos, com ou sem") e o uso mais clássico do LEFT JOIN, que o entrevistador reconhece na hora.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 4. ÍNDICES ══════════════ -->
+  <section class="step-section" id="indices">
+    <div class="step-header">
+      <div class="step-number sn-yellow">4</div>
+      <div>
+        <div class="step-title">Índices: buscar sem ler a tabela inteira</div>
+        <div class="step-sub">leitura mais rápida, escrita mais cara</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o índice remissivo do livro</div>
+        <p>Você quer achar "transação" num livro de 600 páginas. Sem ajuda, precisa folhear página por página. Mas no fim do livro existe o <strong>índice remissivo</strong>: as palavras em ordem alfabética, cada uma com o número das páginas onde aparece. Você acha "transação → págs. 212 e 340" em segundos e vai direto lá.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>índice</strong> é uma estrutura guardada <strong>à parte da tabela</strong> com os valores de uma ou mais colunas <strong>em ordem</strong>, cada um apontando para onde está a linha. A estrutura mais comum é a <strong>árvore B</strong> (<em>B-tree</em>), que encontra um valor em poucos passos mesmo com milhões de linhas. Sem índice, o banco faz um <strong>full table scan</strong>: lê a tabela inteira.</p>
+        <p><strong>Onde a analogia não é literal:</strong> o livro não muda depois de impresso. A tabela muda o tempo todo, e o banco precisa <strong>atualizar o índice a cada INSERT, UPDATE e DELETE</strong>. Esse é o custo.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Buscar os pedidos do cliente 42: sem índice × com índice">
+        <div class="filme-palco" style="height:360px">
+          <div class="ator linha" data-x="30" data-y="12">#1 · cliente 7</div>
+          <div class="ator linha" data-x="30" data-y="26">#2 · cliente 3</div>
+          <div class="ator linha" data-x="30" data-y="40" data-brilha="3,6">#3 · cliente 42</div>
+          <div class="ator linha" data-x="30" data-y="54">#4 · cliente 9</div>
+          <div class="ator linha" data-x="30" data-y="68" data-brilha="3,6">#5 · cliente 42</div>
+          <div class="ator linha" data-x="30" data-y="82">#6 · cliente 1</div>
+          <div class="ator pacote" data-passos="2-3,5-6" data-x="9" data-y="12" data-pos="3:9,82;5:75,15;6:9,40">🔍 42</div>
+          <div class="ator caixa" data-passos="4-7" data-x="75" data-y="40" data-brilha="5" data-treme="7">📇<b>Índice de cliente_id</b><small>1: #6 · 3: #2 · 7: #1<br>9: #4 · 42: #3 e #5</small></div>
+          <div class="ator pacote vermelho" data-passos="7" data-x="75" data-y="96" data-pos="7:75,66">INSERT cliente 42</div>
+          <div class="ator rotulo" data-x="75" data-y="88" data-troca="2:linhas lidas: 1;3:lidas: 6 de 6 (full scan);4:índice criado;5:consultando o índice;6:lidas: 2 (index scan);7:escrita: tabela + índice">6 linhas (imagine milhões)</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A tabela <b>pedidos</b> tem milhões de linhas (aqui, 6 para caber na tela). Queremos <b>WHERE cliente_id = 42</b>.</li>
+          <li>Sem índice, o banco não sabe onde estão as linhas do 42. Ele começa pela <b>primeira linha</b>...</li>
+          <li>...e lê <b>todas</b> até o fim, porque pode haver outro pedido do 42 lá embaixo. Isso é o <b>full table scan</b>: com milhões de linhas, demora.</li>
+          <li>Criamos um <b>índice</b> em <b>cliente_id</b>: uma lista ordenada, guardada à parte, dizendo em que linha está cada valor.</li>
+          <li>Agora o banco consulta primeiro o índice, que é pequeno e ordenado: "o 42 está nas linhas <b>#3 e #5</b>".</li>
+          <li>E pula direto para elas: <b>2 leituras em vez de 6</b>. Em milhões de linhas, é a diferença entre segundos e milissegundos.</li>
+          <li>O preço: cada <b>INSERT, UPDATE ou DELETE</b> agora mexe na tabela <b>e</b> no índice. Índice acelera a leitura e encarece a escrita.</li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">indice.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="cm">-- cria o índice (essa sintaxe é igual nos quatro bancos da vaga)</span>
+<span class="kw">CREATE INDEX</span> idx_pedidos_cliente <span class="kw">ON</span> pedidos <span class="punc">(</span>cliente_id<span class="punc">);</span>
+
+<span class="cm">-- pergunta ao PostgreSQL qual caminho ele vai usar</span>
+<span class="kw">EXPLAIN</span> <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pedidos <span class="kw">WHERE</span> cliente_id <span class="op">=</span> <span class="num">42</span><span class="punc">;</span></pre>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">psql · antes e depois do índice (saída resumida)</span></div>
+        <div class="terminal-body"><span class="out">-- antes:</span><br><span class="out">Seq Scan on pedidos  (cost=0.00..18334.00 rows=10 width=40)</span><br><span class="out">  Filter: (cliente_id = 42)</span><br><span class="out">-- depois:</span><br><span class="out">Index Scan using idx_pedidos_cliente on pedidos  (cost=0.42..8.60 rows=10 width=40)</span><br><span class="out">  Index Cond: (cliente_id = 42)</span></div>
+      </div>
+      <p><strong>Seq Scan</strong> é o full table scan; <strong>Index Scan</strong> é o caminho pelo índice. Esse relatório é o <strong>plano de execução</strong>. Cada banco tem o seu jeito de mostrá-lo: <code>EXPLAIN</code> no PostgreSQL, <code>EXPLAIN PLAN FOR</code> no Oracle, o plano gráfico do SSMS no SQL Server e o <code>EXPLAIN</code> do DB2. Os números exatos variam; o que importa é ler <strong>se o índice foi usado</strong>.</p>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Quando o índice não ajuda (ou atrapalha):</strong>
+        <ul>
+          <li><strong>Índice em tudo</strong>: cada índice deixa a escrita mais lenta e ocupa disco. Crie para as consultas que realmente existem.</li>
+          <li><strong>Coluna com poucos valores diferentes</strong> (ex.: <code>status</code> com 3 valores): o índice separa pouco, e o banco muitas vezes prefere ler tudo.</li>
+          <li><strong>Função em cima da coluna</strong>: <code>WHERE UPPER(nome) = 'ANA'</code> não usa o índice comum de <code>nome</code>.</li>
+          <li><strong>Curinga no começo</strong>: <code>LIKE '%ana'</code> não aproveita a ordem do índice; <code>LIKE 'ana%'</code> aproveita.</li>
+          <li>A <strong>PK ganha índice automático</strong>, mas a <strong>FK não</strong> no PostgreSQL, no Oracle nem no SQL Server. JOIN lento por FK sem índice é um achado clássico.</li>
+        </ul></div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A tabela de log recebe 5 mil INSERTs por segundo e quase nunca é consultada. Um colega quer criar 6 índices nela. O que você diz?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ótimo: índice sempre deixa o banco mais rápido</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Cuidado: cada INSERT vai atualizar 6 índices; crie só o que alguma consulta real precisa</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Tanto faz: índice só ocupa espaço, não afeta a escrita</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Índice é uma troca: acelera a leitura e encarece a escrita. Numa tabela que quase só recebe gravações, índice demais é custo sem benefício."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Índice é uma estrutura ordenada à parte, como o índice de um livro, que deixa o banco achar as linhas sem ler a tabela toda. Mas ele tem custo na escrita. No meu projeto de estudo, a listagem de pedidos por cliente estava lenta com uma massa de teste grande; rodei o EXPLAIN, vi o Seq Scan, criei o índice em cliente_id e o plano passou a usar Index Scan.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito, custo (a troca leitura × escrita) e um caminho de investigação com ferramenta (EXPLAIN), em vez de "índice deixa mais rápido". Se você nunca fez isso, faça: é uma tarde de estudo com uma tabela de 1 milhão de linhas.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 5. TRANSAÇÕES ══════════════ -->
+  <section class="step-section" id="transacoes">
+    <div class="step-header">
+      <div class="step-number sn-mint">5</div>
+      <div>
+        <div class="step-title">Transações e ACID: tudo ou nada</div>
+        <div class="step-sub">COMMIT, ROLLBACK e as quatro garantias</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a transferência entre contas</div>
+        <p>Transferir R$ 100 da Ana para o Beto são <strong>dois passos</strong>: tirar da Ana e colocar no Beto. Se o sistema cair entre um e outro, o dinheiro some. Ninguém aceitaria isso de um banco: ou os dois passos acontecem, ou <strong>nenhum</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Uma <strong>transação</strong> é um grupo de comandos que o banco trata como <strong>uma unidade</strong>. <code>COMMIT</code> confirma tudo de uma vez; <code>ROLLBACK</code> desfaz tudo o que foi feito desde o início da transação. Se o programa cai no meio, o banco faz o rollback sozinho.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A transferência que caiu no meio">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="16" data-y="32" data-brilha="5" data-troca="3:🙋‍♀️<b>Conta da Ana</b><small>R$ 400</small>;5:🙋‍♀️<b>Conta da Ana</b><small>R$ 500</small>;6:🙋‍♀️<b>Conta da Ana</b><small>R$ 400</small>">🙋‍♀️<b>Conta da Ana</b><small>R$ 500</small></div>
+          <div class="ator caixa" data-x="84" data-y="32" data-treme="4" data-brilha="6" data-troca="6:🙋‍♂️<b>Conta do Beto</b><small>R$ 200</small>">🙋‍♂️<b>Conta do Beto</b><small>R$ 100</small></div>
+          <div class="ator caixa" data-x="50" data-y="74" data-brilha="2,6" data-treme="5" data-troca="2:📒<b>Transação</b><small>aberta (BEGIN)</small>;5:📒<b>Transação</b><small>desfeita (ROLLBACK)</small>;6:📒<b>Transação</b><small>confirmada (COMMIT)</small>">📒<b>Transação</b><small>nenhuma aberta</small></div>
+          <div class="ator pacote" data-passos="3-4,6" data-x="16" data-y="52" data-pos="3:50,40;6:84,52">R$ 100</div>
+          <div class="ator pacote vermelho" data-passos="4" data-x="50" data-y="12">💥 servidor caiu</div>
+          <div class="ator rotulo" data-x="50" data-y="95" data-troca="2:BEGIN;3:UPDATE 1 de 2 feito;4:UPDATE 2 nunca rodou;5:ROLLBACK automático;6:UPDATE 1 + UPDATE 2 + COMMIT">antes</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Ana tem R$ 500 e Beto, R$ 100. Ela vai transferir R$ 100: são <b>dois UPDATEs</b>, um tirando e outro colocando.</li>
+          <li><b>BEGIN</b>: o banco abre uma transação. Daqui até o COMMIT, nada é definitivo para os outros usuários.</li>
+          <li>1º UPDATE: saem R$ 100 da conta da Ana. O dinheiro está "no meio do caminho".</li>
+          <li>Antes do 2º UPDATE, o servidor da aplicação <b>cai</b>. Sem transação, esses R$ 100 teriam sumido.</li>
+          <li>Como não houve COMMIT, o banco faz <b>ROLLBACK</b>: desfaz o 1º UPDATE e a Ana volta a ter R$ 500. Isso é a <b>atomicidade</b>.</li>
+          <li>Na nova tentativa, os dois UPDATEs rodam e vem o <b>COMMIT</b>: Ana R$ 400, Beto R$ 200, gravado mesmo que falte luz depois (<b>durabilidade</b>).</li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">transferencia.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">BEGIN</span><span class="punc">;</span>   <span class="cm">-- PostgreSQL. SQL Server: BEGIN TRANSACTION. Oracle e DB2: começa sozinha</span>
+
+<span class="kw">UPDATE</span> contas <span class="kw">SET</span> saldo <span class="op">=</span> saldo <span class="op">-</span> <span class="num">100</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">1</span><span class="punc">;</span>   <span class="cm">-- tira da Ana</span>
+<span class="kw">UPDATE</span> contas <span class="kw">SET</span> saldo <span class="op">=</span> saldo <span class="op">+</span> <span class="num">100</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">2</span><span class="punc">;</span>   <span class="cm">-- põe no Beto</span>
+
+<span class="kw">COMMIT</span><span class="punc">;</span>  <span class="cm">-- confirma as duas juntas (ou ROLLBACK; para desfazer as duas)</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Autocommit:</strong> muitas ferramentas (o DBeaver, por exemplo) vêm com <em>autocommit</em> ligado: cada comando vira uma transação própria e é confirmado na hora. Antes de rodar um UPDATE perigoso num banco que importa, desligue o autocommit ou abra a transação explicitamente.</div></div>
+
+      <h3>ACID: as quatro garantias</h3>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">⚛️</span><span class="kw-name">Atomicidade</span><span class="kw-desc">tudo ou nada: ou todos os comandos valem, ou nenhum</span></div>
+        <div class="keyword-chip"><span class="emoji">✅</span><span class="kw-name">Consistência</span><span class="kw-desc">a transação leva o banco de um estado válido a outro: PK, FK, NOT NULL e regras continuam respeitadas</span></div>
+        <div class="keyword-chip"><span class="emoji">🚧</span><span class="kw-name">Isolamento</span><span class="kw-desc">transações simultâneas não enxergam o trabalho pela metade umas das outras</span></div>
+        <div class="keyword-chip"><span class="emoji">💾</span><span class="kw-name">Durabilidade</span><span class="kw-desc">depois do COMMIT, o dado sobrevive a queda de energia ou reinício</span></div>
+      </div>
+      <p><strong>Isolamento, em noção:</strong> isolar 100% (como se cada transação rodasse sozinha) custa desempenho, então os bancos oferecem <strong>níveis de isolamento</strong>. O padrão no PostgreSQL, no Oracle e no SQL Server é o <code>READ COMMITTED</code> (você só lê o que já foi confirmado); no DB2 o equivalente se chama <em>Cursor Stability</em>. Níveis mais fortes, como <code>SERIALIZABLE</code>, evitam mais anomalias e travam mais.</p>
+
+      <h3>E no Java?</h3>
+      <p>Numa aplicação Spring, você raramente escreve <code>BEGIN</code>. Você marca o método do Service com <code>@Transactional</code> e o Spring abre a transação na entrada, faz <code>COMMIT</code> se o método terminar bem e <code>ROLLBACK</code> se sair com exceção. (A camada de Service é assunto do Cap 03.)</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">TransferenciaService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Transactional</span>   <span class="cm">// tudo aqui dentro é UMA transação</span>
+<span class="kw">public void</span> <span class="fn">transferir</span><span class="punc">(</span><span class="tp">Long</span> origemId<span class="punc">,</span> <span class="tp">Long</span> destinoId<span class="punc">,</span> <span class="tp">BigDecimal</span> valor<span class="punc">)</span> <span class="punc">{</span>
+  <span class="tp">Conta</span> origem <span class="op">=</span> contas<span class="punc">.</span><span class="fn">findById</span><span class="punc">(</span>origemId<span class="punc">).</span><span class="fn">orElseThrow</span><span class="punc">();</span>
+  <span class="tp">Conta</span> destino <span class="op">=</span> contas<span class="punc">.</span><span class="fn">findById</span><span class="punc">(</span>destinoId<span class="punc">).</span><span class="fn">orElseThrow</span><span class="punc">();</span>
+  origem<span class="punc">.</span><span class="fn">debitar</span><span class="punc">(</span>valor<span class="punc">);</span>    <span class="cm">// lança exceção se não houver saldo</span>
+  destino<span class="punc">.</span><span class="fn">creditar</span><span class="punc">(</span>valor<span class="punc">);</span>
+<span class="punc">}</span>                          <span class="cm">// saiu bem: COMMIT · saiu com exceção: ROLLBACK</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>A pegadinha:</strong> por padrão, o <code>@Transactional</code> do Spring só faz rollback para exceções <strong>não checadas</strong> (<code>RuntimeException</code> e suas filhas) e <code>Error</code>. Se o método lança uma exceção <strong>checada</strong> (ex.: uma <code>Exception</code> sua que estende <code>Exception</code>), a transação é <strong>confirmada</strong> mesmo assim. Para mudar isso: <code>@Transactional(rollbackFor = Exception.class)</code>.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada letra do ACID ao exemplo" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="Atomicidade: a transferência inteira vale ou nada vale.">A · Atomicidade</li>
+          <li data-par="c" data-porque="Consistência: as regras do banco (FK, NOT NULL, CHECK) continuam valendo depois da transação.">C · Consistência</li>
+          <li data-par="i" data-porque="Isolamento: o trabalho pela metade de uma transação não vaza para as outras.">I · Isolamento</li>
+          <li data-par="d" data-porque="Durabilidade: COMMIT feito é gravado de forma permanente.">D · Durabilidade</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">caiu no meio da transferência, nenhum dos dois UPDATEs vale</li>
+          <li data-par="c">o banco recusa um pedido com cliente_id que não existe</li>
+          <li data-par="i">outro usuário não vê o saldo da Ana pela metade</li>
+          <li data-par="d">depois do COMMIT, faltou luz e o saldo continua certo</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Transação é um grupo de operações que vale tudo ou nada, e o ACID são as garantias disso: atomicidade, consistência, isolamento e durabilidade. Na API de pedidos do meu curso, gravar o pedido e baixar o estoque ficaram no mesmo método com @Transactional; testei lançando uma exceção depois do primeiro save e conferi que nada ficou gravado.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você disse as quatro letras sem recitar livro, ligou ao Spring e mostrou que <strong>testou</strong> o rollback, que é o que separa quem decorou de quem entendeu.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 6. DIALETOS ══════════════ -->
+  <section class="step-section" id="dialetos">
+    <div class="step-header">
+      <div class="step-number sn-red">6</div>
+      <div>
+        <div class="step-title">DB2, Oracle, SQL Server e PostgreSQL: o mesmo SQL, sotaques diferentes</div>
+        <div class="step-sub">o que muda de um banco para o outro (e o que não muda)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: português do Brasil e de Portugal</div>
+        <p>Um brasileiro em Lisboa entende quase tudo: a gramática é a mesma. Mas lá "ônibus" é "autocarro" e "celular" é "telemóvel". Em uma semana você aprende as palavras diferentes; não precisa reaprender a língua.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Existe um <strong>SQL padrão</strong> (definido pelas normas ANSI/ISO). <code>SELECT</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE INDEX</code> e transações funcionam praticamente igual nos quatro. Cada fabricante acrescenta extensões e tem seu jeito em alguns pontos: esse é o <strong>dialeto</strong>.</p>
+        <p><strong>Onde a analogia não é literal:</strong> no SQL, a parte procedural (procedures, funções, gatilhos) muda bem mais que umas palavras: cada banco tem praticamente a sua própria linguagem para isso.</p>
+      </div>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🔵</span><span class="kw-name">DB2 (IBM)</span><span class="kw-desc">comum em sistemas corporativos grandes e antigos, inclusive em mainframe (z/OS)</span></div>
+        <div class="keyword-chip"><span class="emoji">🔴</span><span class="kw-name">Oracle</span><span class="kw-desc">muito usado em grandes empresas; linguagem procedural PL/SQL; tipo de texto <code>VARCHAR2</code></span></div>
+        <div class="keyword-chip"><span class="emoji">🟥</span><span class="kw-name">SQL Server (Microsoft)</span><span class="kw-desc">forte no mundo Microsoft e Azure; dialeto T-SQL; ferramenta SSMS</span></div>
+        <div class="keyword-chip"><span class="emoji">🐘</span><span class="kw-name">PostgreSQL</span><span class="kw-desc">gratuito e de código aberto, muito próximo do padrão: ótimo para estudar e para produção</span></div>
+      </div>
+
+      <h3>Diferença nº 1: paginação (trazer só um pedaço)</h3>
+      <p>A tela mostra 10 pedidos por página. Para a página 3, pule 20 linhas e traga 10. Cada banco aprendeu a fazer isso numa época, por isso há vários jeitos:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">paginacao.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="cm">-- PostgreSQL: o jeito curto (não é padrão; Oracle e SQL Server não aceitam)</span>
+<span class="kw">SELECT</span> id<span class="punc">,</span> total <span class="kw">FROM</span> pedidos <span class="kw">ORDER BY</span> id <span class="kw">LIMIT</span> <span class="num">10</span> <span class="kw">OFFSET</span> <span class="num">20</span><span class="punc">;</span>
+
+<span class="cm">-- SQL Server: só as 10 primeiras, sem pular</span>
+<span class="kw">SELECT TOP</span> <span class="num">10</span> id<span class="punc">,</span> total <span class="kw">FROM</span> pedidos <span class="kw">ORDER BY</span> id<span class="punc">;</span>
+
+<span class="cm">-- DB2 (e também Oracle 12c+ e PostgreSQL): só as 10 primeiras</span>
+<span class="kw">SELECT</span> id<span class="punc">,</span> total <span class="kw">FROM</span> pedidos <span class="kw">ORDER BY</span> id <span class="kw">FETCH FIRST</span> <span class="num">10</span> <span class="kw">ROWS ONLY</span><span class="punc">;</span>
+
+<span class="cm">-- Padrão SQL, aceito nos QUATRO em versões atuais (SQL Server 2012+, Oracle 12c+)</span>
+<span class="kw">SELECT</span> id<span class="punc">,</span> total <span class="kw">FROM</span> pedidos <span class="kw">ORDER BY</span> id
+<span class="kw">OFFSET</span> <span class="num">20</span> <span class="kw">ROWS FETCH NEXT</span> <span class="num">10</span> <span class="kw">ROWS ONLY</span><span class="punc">;</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">No SQL Server, <code>FETCH</code> só funciona junto com <code>OFFSET</code> e com <code>ORDER BY</code> (para pegar as 10 primeiras, <code>OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY</code>). Em sistemas Oracle antigos (antes do 12c) você vai encontrar paginação com <code>ROWNUM</code>. E, em qualquer banco, <strong>paginar sem ORDER BY</strong> é bug: sem ordem garantida, a página 2 pode repetir linhas da página 1.</div></div>
+
+      <h3>Diferença nº 2: quem gera o id</h3>
+      <p>Ninguém quer escolher o id na mão. Existem duas ideias: a <strong>coluna identity</strong> (a própria coluna se numera sozinha) e a <strong>sequence</strong> (um contador independente, que você pode usar em qualquer tabela).</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ids.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="cm">-- SQL Server: IDENTITY(início, incremento)</span>
+<span class="kw">CREATE TABLE</span> produtos <span class="punc">(</span>id <span class="tp">INT</span> <span class="kw">IDENTITY</span><span class="punc">(</span><span class="num">1</span><span class="punc">,</span><span class="num">1</span><span class="punc">)</span> <span class="kw">PRIMARY KEY</span><span class="punc">,</span> nome <span class="tp">VARCHAR</span><span class="punc">(</span><span class="num">80</span><span class="punc">));</span>
+
+<span class="cm">-- Padrão SQL: PostgreSQL 10+, Oracle 12c+ e DB2</span>
+<span class="kw">CREATE TABLE</span> produtos <span class="punc">(</span>id <span class="tp">INTEGER</span> <span class="kw">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span><span class="punc">,</span> nome <span class="tp">VARCHAR</span><span class="punc">(</span><span class="num">80</span><span class="punc">));</span>
+
+<span class="cm">-- SEQUENCE: um contador separado da tabela (existe nos quatro)</span>
+<span class="kw">CREATE SEQUENCE</span> seq_pedidos <span class="kw">START WITH</span> <span class="num">1</span> <span class="kw">INCREMENT BY</span> <span class="num">1</span><span class="punc">;</span>
+<span class="cm">-- próximo valor:  Oracle: seq_pedidos.NEXTVAL</span>
+<span class="cm">--                 PostgreSQL: nextval('seq_pedidos')</span>
+<span class="cm">--                 SQL Server e DB2: NEXT VALUE FOR seq_pedidos</span></pre>
+      </div>
+      <p>No JPA isso vira <code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> ou <code>GenerationType.SEQUENCE</code> (com <code>@SequenceGenerator</code>). Detalhe de nível pleno: com <code>SEQUENCE</code>, o Hibernate consegue mandar vários INSERTs num lote só; com <code>IDENTITY</code>, ele precisa de um INSERT por vez para descobrir o id gerado.</p>
+
+      <h3>O resto das diferenças, numa tabela</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>O quê</th><th>PostgreSQL</th><th>Oracle</th><th>SQL Server</th><th>DB2</th></tr>
+        <tr><td>Data e hora de agora</td><td><code>now()</code>, <code>CURRENT_DATE</code></td><td><code>SYSDATE</code></td><td><code>GETDATE()</code></td><td><code>CURRENT DATE</code>, <code>CURRENT TIMESTAMP</code></td></tr>
+        <tr><td>Texto de tamanho variável</td><td><code>VARCHAR</code></td><td><code>VARCHAR2</code></td><td><code>VARCHAR</code> / <code>NVARCHAR</code></td><td><code>VARCHAR</code></td></tr>
+        <tr><td>Juntar textos</td><td><code>||</code></td><td><code>||</code></td><td><code>+</code> ou <code>CONCAT()</code></td><td><code>||</code></td></tr>
+        <tr><td>SELECT sem tabela</td><td><code>SELECT 1</code></td><td><code>SELECT 1 FROM DUAL</code></td><td><code>SELECT 1</code></td><td><code>SELECT 1 FROM SYSIBM.SYSDUMMY1</code></td></tr>
+        <tr><td>Linguagem procedural</td><td>PL/pgSQL</td><td>PL/SQL</td><td>T-SQL</td><td>SQL PL</td></tr>
+        <tr><td>Ferramentas comuns</td><td>psql, pgAdmin, DBeaver</td><td>SQL Developer, DBeaver</td><td>SSMS, DBeaver</td><td>DBeaver, ferramentas da IBM</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Curiosidade que pega gente no Oracle:</strong> lá, texto vazio <code>''</code> é tratado como <code>NULL</code>. Um <code>WHERE apelido = ''</code> que funciona no PostgreSQL não traz nada no Oracle.</div></div>
+
+      <h3>Procedures, em noção</h3>
+      <p>Uma <strong>stored procedure</strong> é um bloco de código <strong>guardado e executado dentro do banco</strong>, como uma receita que fica na cozinha e o garçom só pede pelo nome. Em sistemas antigos com DB2 e Oracle, é comum encontrar regra de negócio inteira em procedures.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">chamar-procedure.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">CALL</span> atualizar_estoque<span class="punc">(</span><span class="num">42</span><span class="punc">);</span>                   <span class="cm">-- DB2, Oracle, PostgreSQL 11+</span>
+<span class="kw">EXEC</span> atualizar_estoque <span class="var">@produto_id</span> <span class="op">=</span> <span class="num">42</span><span class="punc">;</span>     <span class="cm">-- SQL Server</span></pre>
+      </div>
+      <p><strong>Vantagens:</strong> menos idas e voltas pela rede e a regra fica perto do dado. <strong>Custos:</strong> a regra fica escondida do código Java, é mais difícil de testar e versionar, e prende o sistema àquele fabricante. Por isso, em sistemas novos, a regra costuma morar no back-end; em sistemas legados, você vai <strong>chamar</strong> procedures que já existem (no Java, com <code>CallableStatement</code> ou com <code>@Procedure</code> do Spring Data JPA).</p>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Tenho experiência com DB2, Oracle e SQL Server." (quando você só usou PostgreSQL no curso. Basta uma pergunta sobre <code>FETCH FIRST</code> ou <code>DUAL</code> para a história desmontar, e a confiança vai junto.)</div></div>
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "A vaga usa DB2. Você já trabalhou com ele?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Se não trabalhou, diga. Depois mostre o que você <strong>já sabe</strong> que se aplica e o que muda.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">Com DB2 especificamente, ainda não. Meus projetos de estudo foram em PostgreSQL. Mas o SQL padrão é o mesmo: JOIN, GROUP BY, transação e índice funcionam igual. Já estudei as diferenças que mais aparecem, como paginação com FETCH FIRST em vez de LIMIT, sequence com NEXT VALUE FOR e a tabela SYSIBM.SYSDUMMY1. E, como a aplicação acessa via JPA, a troca de banco é em grande parte o driver e o dialeto do Hibernate.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> honestidade logo na primeira frase, seguida de prova concreta de que você chega lá rápido. Isso vale mais que um "sim" que não aguenta a pergunta seguinte.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA PONTOS · PARADA 1 ══════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1: do clique ao banco</div>
+        <div class="step-sub">quem conversa com quem, e por meio de quê</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (a tela, a API, o banco, as ferramentas) passa a impressão de quem já viu um sistema de verdade funcionando. Aqui você liga as peças e escolhe <strong>o que faz a ligação</strong>, como faria num quadro branco com o entrevistador.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP05" data-cap="cap05" data-so="front-api,api-repo,dev-sql"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 7. NOSQL ══════════════ -->
+  <section class="step-section" id="nosql">
+    <div class="step-header">
+      <div class="step-number sn-mongo">7</div>
+      <div>
+        <div class="step-title">NoSQL: os quatro tipos principais</div>
+        <div class="step-sub">nem todo dado cabe bem numa tabela</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: jeitos diferentes de guardar coisas</div>
+        <p>Numa casa, nem tudo vai para a mesma gaveta. Documentos importantes vão numa <strong>pasta por assunto</strong>, com tudo junto. As malas do hotel ficam no <strong>guarda-volumes</strong>: você entrega o tíquete e recebe a mala, sem perguntas. As leituras do medidor de luz vão num <strong>caderno enorme organizado por data</strong>. E quem é amigo de quem você desenha num <strong>mapa de setas</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>NoSQL</strong> quer dizer <em>"Not only SQL"</em> (não só SQL): é a família de bancos que <strong>não usa o modelo de tabelas relacionais</strong>. Eles surgiram para dois problemas: dados de <strong>formato flexível</strong> (cada registro com campos diferentes) e volumes que precisam <strong>escalar horizontalmente</strong>, isto é, espalhar os dados por várias máquinas em vez de comprar uma máquina cada vez maior. Cada tipo corresponde a uma das "gavetas" da analogia:</p>
+      </div>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">📄</span><span class="kw-name">Documento</span><span class="kw-desc">a pasta: cada registro é um documento tipo JSON, com objetos e listas dentro. Ex.: <strong>MongoDB</strong></span></div>
+        <div class="keyword-chip"><span class="emoji">🔑</span><span class="kw-name">Chave-valor</span><span class="kw-desc">o guarda-volumes: busca pela chave, muito rápido, quase sempre em memória. Ex.: <strong>Redis</strong></span></div>
+        <div class="keyword-chip"><span class="emoji">📊</span><span class="kw-name">Coluna larga</span><span class="kw-desc">o caderno por data: volumes gigantes de escrita, organizados pela chave de partição. Ex.: <strong>Cassandra</strong></span></div>
+        <div class="keyword-chip"><span class="emoji">🕸️</span><span class="kw-name">Grafo</span><span class="kw-desc">o mapa de setas: o importante são as ligações (quem segue quem). Ex.: <strong>Neo4j</strong></span></div>
+      </div>
+      <p><strong>Onde a analogia não é literal:</strong> os tipos se misturam. O Redis também tem listas e conjuntos; o Azure Cosmos DB (que aparece no Cap 10) oferece vários modelos no mesmo serviço. A classificação serve para pensar, não para decorar.</p>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Que tipo de NoSQL combina com cada caso?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="doc"><span class="cl-balde-nome">📄 Documento</span></div>
+          <div class="cl-balde" data-b="kv"><span class="cl-balde-nome">🔑 Chave-valor</span></div>
+          <div class="cl-balde" data-b="col"><span class="cl-balde-nome">📊 Coluna larga</span></div>
+          <div class="cl-balde" data-b="grafo"><span class="cl-balde-nome">🕸️ Grafo</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="kv" data-porque="Sessão é buscada sempre pela mesma chave (o id da sessão) e expira sozinha: chave-valor com TTL." data-dica="Pense: você sempre busca pelo id da sessão, e nada mais.">Sessão do usuário logado</button>
+          <button class="cl-carta" data-b="doc" data-porque="Cada produto tem campos diferentes e a tela lê o produto inteiro: documento." data-dica="Camiseta tem tamanho; notebook tem memória. Os campos variam.">Catálogo com produtos de atributos variados</button>
+          <button class="cl-carta" data-b="col" data-porque="Bilhões de escritas por dia, consultadas por sensor e período: coluna larga." data-dica="O volume de escrita é gigantesco e a busca é sempre por sensor e data.">Leituras de sensores, bilhões por dia</button>
+          <button class="cl-carta" data-b="grafo" data-porque="Amigos de amigos é percorrer ligações: grafo faz isso sem JOINs em cascata." data-dica="O que importa aqui são as ligações entre pessoas.">"Pessoas que você talvez conheça"</button>
+          <button class="cl-carta" data-b="kv" data-porque="Resultado pronto guardado por uma chave, com expiração: cache chave-valor." data-dica="É um resultado que se repete e pode expirar.">Cache do "top 10 produtos" da home</button>
+          <button class="cl-carta" data-b="doc" data-porque="O perfil é lido e gravado inteiro e cada usuário tem preferências diferentes: documento." data-dica="Cada usuário guarda preferências diferentes, e o perfil é lido de uma vez.">Perfil do usuário com preferências livres</button>
+          <button class="cl-carta" data-b="grafo" data-porque="Rotas e conexões entre pontos são relações: grafo." data-dica="Pense em pontos ligados por caminhos.">Rotas de entrega entre centros de distribuição</button>
+          <button class="cl-carta" data-b="col" data-porque="Eventos gravados sem parar e lidos por usuário e data: coluna larga." data-dica="Escrita contínua e enorme, lida por usuário e período.">Histórico de cliques de milhões de usuários</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 8. MONGODB ══════════════ -->
+  <section class="step-section" id="mongodb">
+    <div class="step-header">
+      <div class="step-number sn-mongo">8</div>
+      <div>
+        <div class="step-title">MongoDB na prática: documento, coleção e find</div>
+        <div class="step-sub">o banco de documentos que mais aparece nas vagas</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a pasta de cada pedido</div>
+        <p>No relacional, o pedido fica espalhado: o cabeçalho numa tabela, os itens em outra, o cliente numa terceira, e você junta tudo com JOIN. No MongoDB, é como ter uma <strong>pasta por pedido</strong>: abre a pasta e está tudo lá dentro, cabeçalho, itens e endereço de entrega.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>No <strong>MongoDB</strong>, cada registro é um <strong>documento</strong>: um objeto no formato JSON (pares chave: valor, com objetos e listas dentro). Por baixo, ele é guardado em <strong>BSON</strong> (<em>Binary JSON</em>), um JSON binário que tem tipos a mais, como data, <code>ObjectId</code> e decimal. Documentos ficam em <strong>coleções</strong>, o equivalente das tabelas, mas <strong>sem esquema obrigatório</strong>: dois documentos da mesma coleção podem ter campos diferentes. Todo documento tem um <code>_id</code> único, a "chave primária", que o Mongo gera se você não mandar.</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Relacional</th><th>MongoDB</th></tr>
+        <tr><td>tabela</td><td>coleção</td></tr>
+        <tr><td>linha</td><td>documento</td></tr>
+        <tr><td>coluna</td><td>campo</td></tr>
+        <tr><td>chave primária</td><td><code>_id</code></td></tr>
+        <tr><td>JOIN</td><td>embutir o dado no documento (ou, quando precisa, <code>$lookup</code>)</td></tr>
+        <tr><td>esquema fixo (<code>CREATE TABLE</code>)</td><td>esquema flexível (validação opcional)</td></tr>
+      </table></div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">um documento da coleção pedidos</span><span class="lang-badge mongo">MongoDB</span></div>
+<pre><span class="punc">{</span>
+  <span class="st">"_id"</span><span class="punc">:</span> <span class="fn">ObjectId</span><span class="punc">(</span><span class="st">"6750a1f2c3b4d5e6f7a8b9c0"</span><span class="punc">),</span>  <span class="cm">// gerado pelo Mongo</span>
+  <span class="st">"cliente"</span><span class="punc">: {</span> <span class="st">"id"</span><span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> <span class="st">"nome"</span><span class="punc">:</span> <span class="st">"Ana"</span> <span class="punc">},</span>        <span class="cm">// objeto dentro do objeto</span>
+  <span class="st">"status"</span><span class="punc">:</span> <span class="st">"PAGO"</span><span class="punc">,</span>
+  <span class="st">"total"</span><span class="punc">:</span> <span class="num">230.00</span><span class="punc">,</span>
+  <span class="st">"itens"</span><span class="punc">: [</span>                                     <span class="cm">// lista EMBUTIDA: sem JOIN</span>
+    <span class="punc">{</span> <span class="st">"produto"</span><span class="punc">:</span> <span class="st">"Teclado"</span><span class="punc">,</span> <span class="st">"qtd"</span><span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> <span class="st">"preco"</span><span class="punc">:</span> <span class="num">150.00</span> <span class="punc">},</span>
+    <span class="punc">{</span> <span class="st">"produto"</span><span class="punc">:</span> <span class="st">"Mouse"</span><span class="punc">,</span>   <span class="st">"qtd"</span><span class="punc">:</span> <span class="num">2</span><span class="punc">,</span> <span class="st">"preco"</span><span class="punc">:</span> <span class="num">40.00</span> <span class="punc">}</span>
+  <span class="punc">],</span>
+  <span class="st">"criadoEm"</span><span class="punc">:</span> <span class="fn">ISODate</span><span class="punc">(</span><span class="st">"2026-12-01T10:30:00Z"</span><span class="punc">)</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p class="text-dim" style="font-size:.88rem">Para dinheiro em produção, use o tipo decimal do BSON (<code>NumberDecimal("230.00")</code>), pelo mesmo motivo que no relacional se usa <code>DECIMAL</code> e não <code>float</code>: evitar erro de arredondamento.</p>
+
+      <h3>Consultando com find</h3>
+      <p>No relacional você escreve <code>WHERE</code>; no Mongo você passa um <strong>documento-filtro</strong> para o <code>find</code>. Os operadores começam com <code>$</code>: <code>$gt</code> (maior que), <code>$gte</code> (maior ou igual), <code>$lt</code>, <code>$lte</code>, <code>$ne</code> (diferente), <code>$in</code>.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">mongosh</span><span class="lang-badge mongo">MongoDB</span></div>
+<pre><span class="cm">// pedidos PAGOS com total acima de 100   (SQL: WHERE status = 'PAGO' AND total &gt; 100)</span>
+db<span class="punc">.</span>pedidos<span class="punc">.</span><span class="fn">find</span><span class="punc">({</span> status<span class="punc">:</span> <span class="st">"PAGO"</span><span class="punc">,</span> total<span class="punc">: {</span> <span class="var">$gt</span><span class="punc">:</span> <span class="num">100</span> <span class="punc">} })</span>
+
+<span class="cm">// só alguns campos, maior total primeiro, no máximo 5</span>
+db<span class="punc">.</span>pedidos<span class="punc">.</span><span class="fn">find</span><span class="punc">({</span> status<span class="punc">:</span> <span class="st">"PAGO"</span> <span class="punc">}, {</span> <span class="st">"cliente.nome"</span><span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> total<span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> _id<span class="punc">:</span> <span class="num">0</span> <span class="punc">})</span>
+          <span class="punc">.</span><span class="fn">sort</span><span class="punc">({</span> total<span class="punc">:</span> <span class="num">-1</span> <span class="punc">})</span>
+          <span class="punc">.</span><span class="fn">limit</span><span class="punc">(</span><span class="num">5</span><span class="punc">)</span>
+
+<span class="cm">// procurar DENTRO da lista de itens</span>
+db<span class="punc">.</span>pedidos<span class="punc">.</span><span class="fn">find</span><span class="punc">({</span> <span class="st">"itens.produto"</span><span class="punc">:</span> <span class="st">"Teclado"</span> <span class="punc">})</span></pre>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">mongosh · resultado da 2ª consulta</span></div>
+        <div class="terminal-body"><span class="out">[</span><br><span class="out">  { cliente: { nome: 'Ana' }, total: 230 },</span><br><span class="out">  { cliente: { nome: 'Beto' }, total: 220 }</span><br><span class="out">]</span></div>
+      </div>
+
+      <h3>Gravando: insertOne e updateOne</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">mongosh</span><span class="lang-badge mongo">MongoDB</span></div>
+<pre>db<span class="punc">.</span>pedidos<span class="punc">.</span><span class="fn">insertOne</span><span class="punc">({</span> cliente<span class="punc">: {</span> id<span class="punc">:</span> <span class="num">3</span><span class="punc">,</span> nome<span class="punc">:</span> <span class="st">"Carla"</span> <span class="punc">},</span> status<span class="punc">:</span> <span class="st">"NOVO"</span><span class="punc">,</span> itens<span class="punc">: [] })</span>
+
+<span class="cm">// mudar UM campo: $set (SQL: UPDATE ... SET status = 'PAGO' WHERE ...)</span>
+db<span class="punc">.</span>pedidos<span class="punc">.</span><span class="fn">updateOne</span><span class="punc">({</span> <span class="st">"cliente.id"</span><span class="punc">:</span> <span class="num">3</span> <span class="punc">}, {</span> <span class="var">$set</span><span class="punc">: {</span> status<span class="punc">:</span> <span class="st">"PAGO"</span> <span class="punc">} })</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível:</strong> esquecer o <code>$set</code> e escrever <code>updateOne(filtro, { status: "PAGO" })</code>. O mongosh recusa com <code>MongoInvalidArgumentError: Update document requires atomic operators</code>. Ele está te protegendo: substituir o documento inteiro é outro comando (<code>replaceOne</code>), e apagaria cliente, itens e todo o resto.</div></div>
+
+      <h3>Embutir ou referenciar? A pergunta de modelagem do Mongo</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>📦 Embutir (dentro do documento)</th><th>🔗 Referenciar (guardar só o id)</th></tr>
+        <tr><td>Quando</td><td>os dados são <strong>lidos juntos</strong>, pertencem ao "pai" e têm <strong>tamanho limitado</strong></td><td>o dado <strong>cresce sem limite</strong>, é <strong>compartilhado</strong> por muitos ou muda sozinho</td></tr>
+        <tr><td>Exemplos</td><td>itens do pedido, endereço de entrega</td><td>comentários de um post famoso, cadastro do produto, cadastro do cliente</td></tr>
+        <tr><td>Ganho</td><td>uma leitura só, e gravação atômica do documento inteiro</td><td>documento pequeno e dado sem cópias</td></tr>
+        <tr><td>Custo</td><td>dado copiado (o nome do produto no item não acompanha mudanças)</td><td>uma consulta a mais (ou <code>$lookup</code>)</td></tr>
+      </table></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">Um documento tem limite de <strong>16 MB</strong>. Lista que cresce para sempre dentro de um documento (todos os acessos de um usuário, por exemplo) é o erro de modelagem mais comum de quem chega ao Mongo. E repare: copiar o nome e o preço do produto para dentro do item do pedido é <strong>de propósito</strong>, é a "foto" do momento da compra, a mesma ideia do <code>preco_unitario</code> da seção 1.</div></div>
+
+      <h3>Consistência eventual, em noção</h3>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o aviso no mural das filiais</div>
+        <p>A matriz muda o horário de funcionamento e manda o aviso para as filiais. Por alguns minutos, quem olha o mural de uma filial ainda vê o horário antigo. <strong>Logo</strong> todas estão iguais, mas não no mesmo instante.</p>
+      </div>
+      <p>Bancos distribuídos guardam <strong>cópias</strong> do dado em várias máquinas (no Mongo, um <em>replica set</em>: um servidor <strong>primário</strong> recebe as escritas e os <strong>secundários</strong> copiam). Se você lê de uma cópia que ainda não recebeu a mudança, vê o dado antigo por um instante: isso é <strong>consistência eventual</strong>. O MongoDB, por padrão, lê do primário, e ainda garante que <strong>a escrita em um documento é atômica</strong>; desde a versão 4.0 também há transações com vários documentos. Já bancos como o Cassandra assumem a consistência eventual como regra do jogo, em troca de escalar muito.</p>
+
+      <h3>E no Java?</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Pedido.java + PedidoRepository.java (Spring Data MongoDB)</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Document</span><span class="punc">(</span><span class="st">"pedidos"</span><span class="punc">)</span>                  <span class="cm">// vira um documento da coleção pedidos</span>
+<span class="kw">public class</span> <span class="tp">Pedido</span> <span class="punc">{</span>
+  <span class="dec">@Id</span> <span class="kw">private</span> <span class="tp">String</span> id<span class="punc">;</span>              <span class="cm">// o _id</span>
+  <span class="kw">private</span> <span class="tp">String</span> status<span class="punc">;</span>
+  <span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">Item</span>&gt; itens<span class="punc">;</span>           <span class="cm">// embutido no mesmo documento</span>
+<span class="punc">}</span>
+
+<span class="kw">public interface</span> <span class="tp">PedidoRepository</span> <span class="kw">extends</span> <span class="tp">MongoRepository</span>&lt;<span class="tp">Pedido</span><span class="punc">,</span> <span class="tp">String</span>&gt; <span class="punc">{</span>
+  <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">findByStatus</span><span class="punc">(</span><span class="tp">String</span> status<span class="punc">);</span>   <span class="cm">// vira find({ status: ... })</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Num blog, um post famoso pode receber 200 mil comentários. Como guardar os comentários no MongoDB?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Embutidos numa lista dentro do documento do post</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Numa coleção <code>comentarios</code>, cada um com o <code>postId</code></button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Num campo de texto único, separados por quebra de linha</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Boa!" data-wrong="Quase!" data-explain="Lista que cresce sem limite estoura o documento (16 MB) e deixa toda leitura do post pesada. Referenciar com postId (e um índice nele) resolve. Já os 3 últimos comentários, mostrados junto com o post, podem até ser embutidos como cópia."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">No Mongo, eu modelo pensando em como o dado é lido. Num projeto de estudo, embuti os itens dentro do documento do pedido, porque a tela sempre mostra o pedido inteiro e a lista tem tamanho limitado; já o cadastro do produto ficou em outra coleção, referenciado pelo id, porque muda sozinho e é compartilhado por vários pedidos.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você mostrou o critério do Mongo (o padrão de leitura manda na modelagem) e usou os dois lados, embutir e referenciar, com o motivo de cada um.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 9. SQL OU NOSQL ══════════════ -->
+  <section class="step-section" id="sql-ou-nosql">
+    <div class="step-header">
+      <div class="step-number sn-green">9</div>
+      <div>
+        <div class="step-title">SQL ou NoSQL? Critério, não torcida</div>
+        <div class="step-sub">a pergunta que mais cai neste tema</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: carro ou moto</div>
+        <p>"Qual é melhor, carro ou moto?" Depende: para levar a família e as compras, carro. Para atravessar o trânsito sozinho, moto. Quem responde "moto, sempre" não entendeu a pergunta.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As perguntas que decidem</div>
+        <p>Nenhum banco é "mais rápido" em tudo: cada um é rápido para um <strong>jeito de acessar</strong> o dado. Para escolher, olhe para o dado e para o uso:</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Pergunta</th><th>Puxa para relacional</th><th>Puxa para documento (Mongo)</th></tr>
+        <tr><td>O formato é estável?</td><td>sim, colunas bem definidas</td><td>varia muito de um registro para outro</td></tr>
+        <tr><td>Os dados se cruzam muito?</td><td>sim: relatórios com muitos JOINs</td><td>não: lê-se o "objeto inteiro" de uma vez</td></tr>
+        <tr><td>Precisa de transação forte entre várias entidades?</td><td>sim: dinheiro, estoque, pedido + pagamento</td><td>pouco, ou cabe tudo num documento só</td></tr>
+        <tr><td>Volume e escala</td><td>grande, numa máquina forte (e réplicas de leitura)</td><td>enorme, espalhado em várias máquinas (sharding)</td></tr>
+      </table></div>
+      <p>E o mais comum na vida real: <strong>os dois no mesmo sistema</strong>. Pedidos e pagamentos no relacional, catálogo no Mongo, sessão e cache no Redis. Isso tem nome: <strong>persistência poliglota</strong>.</p>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Relacional ou documento?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="sql"><span class="cl-balde-nome">🗄️ Relacional</span></div>
+          <div class="cl-balde" data-b="nosql"><span class="cl-balde-nome">🌿 Documento (MongoDB)</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="sql" data-porque="Dinheiro pede transação ACID e consistência forte: relacional." data-dica="O que acontece se dois débitos rodarem ao mesmo tempo?">Saldo da conta corrente</button>
+          <button class="cl-carta" data-b="nosql" data-porque="Atributos diferentes por produto e leitura do objeto inteiro: documento." data-dica="Os campos mudam de um produto para outro.">Catálogo com atributos diferentes por produto</button>
+          <button class="cl-carta" data-b="sql" data-porque="Cruzar vendas, clientes, produtos e regiões é JOIN e GROUP BY: relacional." data-dica="Quantas tabelas esse relatório cruza?">Relatório financeiro cruzando 5 entidades</button>
+          <button class="cl-carta" data-b="nosql" data-porque="Formato livre e volume alto, lido por usuário: documento combina." data-dica="Cada evento pode ter campos diferentes e o volume é alto.">Log de eventos do app com campos variados</button>
+          <button class="cl-carta" data-b="sql" data-porque="Pedido, pagamento e estoque mudam juntos numa transação: relacional." data-dica="Três entidades precisam mudar juntas, tudo ou nada.">Fechar pedido + pagamento + baixa de estoque</button>
+          <button class="cl-carta" data-b="nosql" data-porque="O perfil é lido e gravado inteiro e muda de forma com o tempo: documento." data-dica="O perfil é lido inteiro, e cada usuário tem campos diferentes.">Perfil do usuário com preferências livres</button>
+          <button class="cl-carta" data-b="sql" data-porque="CPF único é uma restrição (UNIQUE) e o cadastro se liga a pedidos, contratos...: relacional." data-dica="Pense em UNIQUE e nas ligações com outras tabelas.">Cadastro de clientes com CPF único</button>
+          <button class="cl-carta" data-b="nosql" data-porque="Conteúdo com estrutura variável (texto, blocos, mídia) lido de uma vez: documento." data-dica="Cada página tem blocos diferentes, lidos de uma vez.">Páginas de um CMS com blocos variados</button>
+        </div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"NoSQL é mais moderno e mais rápido, então eu usaria sempre. Relacional é coisa de sistema legado." (Mostra que você segue moda, não critério. E qualquer entrevistador que cuida de sistema financeiro vai discordar na hora.)</div></div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pergunta "quando você usaria MongoDB em vez de um banco relacional?". Responda com critério, um exemplo honesto e o lado ruim de cada escolha.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Depende do formato do dado e de como ele é lido. Quando as entidades se ligam muito e eu preciso de transação forte, como pedido, pagamento e estoque, vou de relacional. Quando o formato varia de um registro para outro e a tela lê o objeto inteiro de uma vez, como um catálogo de produtos com atributos diferentes, o Mongo encaixa bem, porque cada documento guarda só os campos que tem. Num projeto de estudo, deixei os pedidos no PostgreSQL e testei o catálogo no Mongo. O preço do Mongo é que cruzar coleções dá mais trabalho e a modelagem precisa nascer das consultas; o do relacional é a rigidez do esquema quando o formato muda o tempo todo."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 10. JAVA NO BANCO ══════════════ -->
+  <section class="step-section" id="java-banco">
+    <div class="step-header">
+      <div class="step-number sn-main">10</div>
+      <div>
+        <div class="step-title">Java conversando com o banco: JDBC, JPA e o problema N+1</div>
+        <div class="step-sub">o que o framework faz por você, e o que ele faz sem você perceber</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: ligar você mesmo ou ter um intérprete</div>
+        <p>Você pode <strong>telefonar você mesmo</strong> para um fornecedor estrangeiro: discar, fazer a pergunta na língua dele e anotar a resposta campo a campo. Ou pode ter um <strong>intérprete</strong>: você fala "me traga os pedidos da Ana" e ele cuida da ligação e da tradução.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>JDBC</strong> (<em>Java Database Connectivity</em>) é a API padrão do Java para falar com bancos relacionais: é o "telefonar você mesmo". Para cada banco existe um <strong>driver</strong> (um .jar do fabricante) que fala o protocolo daquele banco. O <strong>JPA</strong> (<em>Jakarta Persistence</em>, antes Java Persistence API) é a especificação de <strong>ORM</strong> (mapeamento objeto-relacional), e o <strong>Hibernate</strong> é a implementação mais usada: é o "intérprete" que transforma objetos Java em SQL. Por baixo, o Hibernate usa... o JDBC.</p>
+        <p><strong>Onde a analogia não é literal:</strong> o intérprete às vezes faz <strong>perguntas demais</strong> sem te avisar. Esse é o problema N+1, logo abaixo.</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Banco</th><th>URL de conexão JDBC (exemplo)</th></tr>
+        <tr><td>PostgreSQL</td><td><code>jdbc:postgresql://localhost:5432/loja</code></td></tr>
+        <tr><td>Oracle</td><td><code>jdbc:oracle:thin:@//localhost:1521/XEPDB1</code></td></tr>
+        <tr><td>SQL Server</td><td><code>jdbc:sqlserver://localhost:1433;databaseName=loja</code></td></tr>
+        <tr><td>DB2</td><td><code>jdbc:db2://localhost:50000/LOJA</code></td></tr>
+      </table></div>
+      <p>Veja como a diferença entre os bancos, para quem usa JPA, fica em grande parte na URL, no driver e no dialeto que o Hibernate usa para gerar o SQL.</p>
+
+      <h3>JDBC na mão (para entender o que o JPA esconde)</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoDao.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">String</span> sql <span class="op">=</span> <span class="st">"SELECT id, total FROM pedidos WHERE cliente_id = ?"</span><span class="punc">;</span>
+<span class="kw">try</span> <span class="punc">(</span><span class="tp">Connection</span> con <span class="op">=</span> dataSource<span class="punc">.</span><span class="fn">getConnection</span><span class="punc">();</span>
+     <span class="tp">PreparedStatement</span> ps <span class="op">=</span> con<span class="punc">.</span><span class="fn">prepareStatement</span><span class="punc">(</span>sql<span class="punc">))</span> <span class="punc">{</span>
+  ps<span class="punc">.</span><span class="fn">setLong</span><span class="punc">(</span><span class="num">1</span><span class="punc">,</span> clienteId<span class="punc">);</span>              <span class="cm">// o ? recebe o valor com segurança</span>
+  <span class="kw">try</span> <span class="punc">(</span><span class="tp">ResultSet</span> rs <span class="op">=</span> ps<span class="punc">.</span><span class="fn">executeQuery</span><span class="punc">())</span> <span class="punc">{</span>
+    <span class="kw">while</span> <span class="punc">(</span>rs<span class="punc">.</span><span class="fn">next</span><span class="punc">())</span> <span class="punc">{</span>                    <span class="cm">// anda linha por linha</span>
+      <span class="kw">long</span> id <span class="op">=</span> rs<span class="punc">.</span><span class="fn">getLong</span><span class="punc">(</span><span class="st">"id"</span><span class="punc">);</span>
+      <span class="tp">BigDecimal</span> total <span class="op">=</span> rs<span class="punc">.</span><span class="fn">getBigDecimal</span><span class="punc">(</span><span class="st">"total"</span><span class="punc">);</span>
+    <span class="punc">}</span>
+  <span class="punc">}</span>
+<span class="punc">}</span>                                           <span class="cm">// try-with-resources fecha tudo</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>SQL injection:</strong> montar o SQL colando texto, como <code>"... WHERE nome = '" + nome + "'"</code>. Se alguém digitar <code>' OR '1'='1</code> no campo, a condição vira sempre verdadeira e a consulta devolve todos os registros. Com <code>PreparedStatement</code> e <code>?</code>, o valor vai separado do comando e nunca é interpretado como SQL. O JPA, usado com parâmetros, faz isso por você.</div></div>
+
+      <h3>JPA: a entidade mapeada</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Pedido.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Entity</span>
+<span class="dec">@Table</span><span class="punc">(</span>name <span class="op">=</span> <span class="st">"pedidos"</span><span class="punc">)</span>
+<span class="kw">public class</span> <span class="tp">Pedido</span> <span class="punc">{</span>
+  <span class="dec">@Id</span>
+  <span class="dec">@GeneratedValue</span><span class="punc">(</span>strategy <span class="op">=</span> <span class="tp">GenerationType</span><span class="punc">.</span>IDENTITY<span class="punc">)</span>
+  <span class="kw">private</span> <span class="tp">Long</span> id<span class="punc">;</span>
+
+  <span class="dec">@ManyToOne</span><span class="punc">(</span>fetch <span class="op">=</span> <span class="tp">FetchType</span><span class="punc">.</span>LAZY<span class="punc">)</span>     <span class="cm">// muitos pedidos, um cliente</span>
+  <span class="dec">@JoinColumn</span><span class="punc">(</span>name <span class="op">=</span> <span class="st">"cliente_id"</span><span class="punc">)</span>          <span class="cm">// a FK da tabela</span>
+  <span class="kw">private</span> <span class="tp">Cliente</span> cliente<span class="punc">;</span>
+
+  <span class="kw">private</span> <span class="tp">BigDecimal</span> total<span class="punc">;</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p><strong>LAZY</strong> (preguiçoso) quer dizer: só busque o cliente quando alguém pedir por ele. (O padrão do <code>@ManyToOne</code> é <strong>EAGER</strong>, buscar sempre, por isso muita gente marca LAZY.) A tela que lista os pedidos com o nome do cliente é onde mora a armadilha:</p>
+
+      <h3>O problema N+1</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java · o jeito ingênuo</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; pedidos <span class="op">=</span> pedidoRepository<span class="punc">.</span><span class="fn">findAll</span><span class="punc">();</span>     <span class="cm">// 1 SELECT</span>
+<span class="kw">for</span> <span class="punc">(</span><span class="tp">Pedido</span> p <span class="punc">:</span> pedidos<span class="punc">)</span> <span class="punc">{</span>
+  <span class="fn">imprimir</span><span class="punc">(</span>p<span class="punc">.</span><span class="fn">getCliente</span><span class="punc">().</span><span class="fn">getNome</span><span class="punc">());</span>          <span class="cm">// +1 SELECT por cliente!</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 O problema N+1 acontecendo">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="15" data-y="45">🍃<b>PedidoService</b><small>lista os pedidos</small></div>
+          <div class="ator caixa" data-x="85" data-y="45" data-treme="5" data-brilha="6">🗄️<b>Banco</b><small>tabelas pedidos e clientes</small></div>
+          <div class="ator pacote" data-passos="2" data-x="15" data-y="14" data-pos="2:85,14">SELECT pedidos</div>
+          <div class="ator pacote verde" data-passos="3" data-x="85" data-y="14" data-pos="3:15,14">3 pedidos, sem cliente</div>
+          <div class="ator pacote vermelho" data-passos="4-5" data-x="15" data-y="66" data-pos="4:85,66">SELECT cliente 1</div>
+          <div class="ator pacote vermelho" data-passos="5" data-x="15" data-y="76" data-pos="5:85,76">SELECT cliente 2</div>
+          <div class="ator pacote vermelho" data-passos="5" data-x="15" data-y="86" data-pos="5:85,86">SELECT cliente 3</div>
+          <div class="ator pacote azul" data-passos="6" data-x="15" data-y="14" data-pos="6:85,14">SELECT ... JOIN FETCH</div>
+          <div class="ator rotulo" data-x="50" data-y="45" data-troca="2:consultas: 1;4:consultas: 2;5:consultas: 4 = 1 + N;6:consultas: 1">consultas: 0</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A tela pede a lista de pedidos <b>com o nome do cliente</b>. Aqui são 3 pedidos; na vida real, 100 ou 1.000.</li>
+          <li><b>findAll()</b>: 1 SELECT vai ao banco buscar os pedidos.</li>
+          <li>A lista volta. Como o cliente é <b>LAZY</b>, cada pedido traz só o cliente_id; o objeto Cliente ainda não foi carregado.</li>
+          <li>No loop, <b>p.getCliente().getNome()</b> no 1º pedido: o Hibernate percebe que falta o cliente e dispara <b>mais um SELECT</b>.</li>
+          <li>E outro para o 2º pedido, e outro para o 3º. Total: <b>1 + N</b> consultas. Com 1.000 pedidos de clientes diferentes, 1.001 idas ao banco.</li>
+          <li>Com <b>JOIN FETCH</b>, uma consulta só traz pedidos e clientes juntos. De 1 + N para <b>1</b>.</li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoRepository.java · a correção</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public interface</span> <span class="tp">PedidoRepository</span> <span class="kw">extends</span> <span class="tp">JpaRepository</span>&lt;<span class="tp">Pedido</span><span class="punc">,</span> <span class="tp">Long</span>&gt; <span class="punc">{</span>
+
+  <span class="dec">@Query</span><span class="punc">(</span><span class="st">"SELECT p FROM Pedido p JOIN FETCH p.cliente"</span><span class="punc">)</span>   <span class="cm">// 1 SELECT com JOIN</span>
+  <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">buscarComCliente</span><span class="punc">();</span>
+
+  <span class="dec">@EntityGraph</span><span class="punc">(</span>attributePaths <span class="op">=</span> <span class="st">"cliente"</span><span class="punc">)</span>            <span class="cm">// outra forma, sem escrever JPQL</span>
+  <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">findByStatus</span><span class="punc">(</span><span class="tp">String</span> status<span class="punc">);</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Como descobrir o N+1:</strong> ligue o log do SQL (<code>spring.jpa.show-sql=true</code> ou <code>logging.level.org.hibernate.SQL=DEBUG</code>) e conte as consultas de uma tela. Se aparece o mesmo SELECT repetido com ids diferentes, é ele. Repare também: <strong>LAZY não resolve o N+1</strong>, só adia; e EAGER também pode causar N+1. A solução é buscar junto quando você sabe que vai precisar (JOIN FETCH, EntityGraph) ou devolver um DTO só com os campos da tela.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">N+1 é quando o ORM faz uma consulta para a lista e depois mais uma para cada item, ao acessar um relacionamento. Eu vi isso no meu projeto de estudo: liguei o show-sql e a tela de pedidos disparava um SELECT de cliente por linha. Troquei por uma consulta com JOIN FETCH e passou a ser uma consulta só.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> definição curta, <strong>como você detectou</strong> (o log) e a correção. Quem fala do log mostra que já investigou de verdade. Se ainda não passou por isso, reproduza: é um exercício de meia hora.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 🧩 PEÇA POR PEÇA ══════════════ -->
+  <section class="step-section" id="pecas">
+    <div class="step-header">
+      <div class="step-number sn-blue">🧩</div>
+      <div>
+        <div class="step-title">O quadro inteiro, peça por peça</div>
+        <div class="step-sub">do Repository ao banco, e o documento no Mongo</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora que você viu cada peça separada, o vídeo monta tudo num tabuleiro só: o Service decide salvar, o Repository e o Hibernate traduzem para SQL, o banco guarda na tabela, a transação garante o tudo ou nada, o índice acelera a busca e, do outro lado, o MongoDB guarda o pedido inteiro num documento.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-banco" aria-labelledby="v-pecas-banco"><video controls preload="none" playsinline poster="video/pecas-banco-capa.jpg" width="1920" height="1080"><source src="video/pecas-banco.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-banco"><b>🧩 Peça por peça · O banco de dados, peça por peça</b> (2 min 06 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Vamos seguir um pedido da API até o banco de dados, peça por peça.</li><li><strong>Tico:</strong> Primeiro, a API Spring. O Service decide que esse pedido precisa ser salvo.</li><li><strong>Lia:</strong> E quem conversa com o banco? O próprio Service?</li><li><strong>Tico:</strong> Não. Quem conversa é o Repository. Por baixo, o Hibernate transforma o objeto em SQL.</li><li><strong>Tico:</strong> Do outro lado, o banco relacional: Oracle, SQL Server, DB2 ou PostgreSQL.</li><li><strong>Tico:</strong> Lá dentro, os dados moram em tabelas. Cada linha é um pedido, e a chave primária é o RG de cada linha.</li><li><strong>Beto:</strong> Então salvar é só mandar um INSERT e pronto?</li><li><strong>Tico:</strong> Quase. Gravar o pedido e baixar o estoque precisam andar juntos. Isso se chama transação.</li><li><strong>Tico:</strong> Ou tudo dá certo e vem o commit, ou algo falha e vem o rollback. Nada fica pela metade.</li><li><strong>Lia:</strong> E se a tabela tiver milhões de pedidos? A busca não fica lenta?</li><li><strong>Tico:</strong> Fica, se o banco ler linha por linha. Por isso existe o índice, como o índice no fim de um livro.</li><li><strong>Beto:</strong> Então vou criar índice em todas as colunas!</li><li><strong>Tico:</strong> Calma, Beto. Cada índice deixa a escrita mais lenta e ocupa espaço. Crie onde a busca precisa.</li><li><strong>Lia:</strong> E o MongoDB? Onde ele entra nessa história?</li><li><strong>Tico:</strong> O Mongo guarda documentos, parecidos com JSON. O pedido e os itens ficam juntos, num documento só.</li><li><strong>Tico:</strong> Não tem esquema fixo e espalha bem por várias máquinas. Mas ligar coleções diferentes dá mais trabalho que um JOIN.</li><li><strong>Tico:</strong> Relacional quando os dados se ligam muito e a consistência manda. Documento quando o formato varia e você lê tudo junto.</li><li><strong>Tico:</strong> Esse é o caminho do dado. Na entrevista, conte essa história peça por peça.</li></ol></details></figure>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Use o vídeo como roteiro de fala.</strong> Se o entrevistador pedir "me explica o caminho de um dado na sua aplicação", conte nesta ordem: Service → Repository/JPA → JDBC → tabela → transação → índice. É uma resposta de ponta a ponta em menos de 2 minutos.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA PONTOS · PARADA 2 ══════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2: o JDBC e o documento</div>
+        <div class="step-sub">mais duas ligações no mesmo tabuleiro</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>O tabuleiro é o mesmo da parada 1. Agora ligue o caminho até o banco relacional por baixo do JPA e o caminho até o MongoDB.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP05" data-cap="cap05" data-so="repo-sql,api-mongo"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 📹 ENTREVISTA SIMULADA ══════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-mint">📹</div>
+      <div>
+        <div class="step-title">Entrevista simulada: "Quando você usaria MongoDB?"</div>
+        <div class="step-sub">a Lia pergunta, o Beto erra, o Tico pausa, o Beto acerta</div>
+      </div>
+    </div>
+    <div class="card">
+      <figure class="video-8bit" data-video-pronto="entrevista-sql-nosql" aria-labelledby="v-entrevista-sql-nosql"><video controls preload="none" playsinline poster="video/entrevista-sql-nosql-capa.jpg" width="1920" height="1080"><source src="video/entrevista-sql-nosql.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-sql-nosql"><b>📹 Entrevista simulada · Entrevista simulada · SQL ou NoSQL?</b> (1 min 32 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia é a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, quando você usaria MongoDB em vez de um banco relacional?</li><li><strong>Beto (candidato):</strong> Sempre! Mongo é mais moderno e muito mais rápido. Relacional é coisa de sistema antigo.</li><li><strong>Beto (candidato):</strong> Sem tabela, sem esquema, sem JOIN. Eu colocaria tudo no Mongo, até o saldo das contas.</li><li><strong>Tico (narrador):</strong> Pausa! Ele falou com muita confiança, mas errou: nenhum banco é sempre mais rápido. Depende de como o dado é lido.</li><li><strong>Tico (narrador):</strong> E saldo de conta pede transação e consistência forte. Ele mostrou que segue a moda, não um critério.</li><li><strong>Beto (candidato):</strong> Depende do dado. Se tem muita relação entre as partes e preciso de transação forte, como pedido e pagamento, uso relacional.</li><li><strong>Beto (candidato):</strong> Num projeto de estudo, deixei os pedidos no PostgreSQL e testei o catálogo no Mongo: cada produto tinha campos diferentes.</li><li><strong>Tico (narrador):</strong> Agora sim! Critério claro, um exemplo honesto de projeto de estudo e o lado bom de cada banco.</li><li><strong>Lia (tech lead):</strong> Gostei. E no Mongo, os itens do pedido ficariam embutidos ou em outra coleção?</li><li><strong>Tico (narrador):</strong> A regra: não existe banco melhor, existe banco certo para o jeito que o dado é usado. Diga o critério e mostre onde aplicou.</li></ol></details></figure>
+
+      <h3>O que a tentativa 1 errou</h3>
+      <p>O Beto respondeu <strong>com muita confiança e com o conceito errado</strong>: "Mongo é sempre mais rápido, relacional é coisa de sistema antigo, eu colocaria até o saldo das contas no Mongo". Três problemas:</p>
+      <ul>
+        <li><strong>Nenhum banco é sempre mais rápido.</strong> Cada um é rápido para um jeito de acessar o dado. Dizer "sempre" mostra que ele não conhece os trade-offs.</li>
+        <li><strong>Seguiu a moda, não um critério.</strong> "Moderno" e "antigo" não são motivos técnicos. O entrevistador queria ouvir formato do dado, jeito de ler e consistência.</li>
+        <li><strong>O exemplo piorou a resposta.</strong> Saldo de conta é o caso clássico de transação forte e consistência, justamente onde o relacional brilha. Confiança com conceito errado pesa mais que um "não sei".</li>
+      </ul>
+
+      <h3>O que a tentativa 2 acertou</h3>
+      <ul>
+        <li><strong>Começou pelo critério:</strong> "depende do dado". Dados que se ligam muito e precisam de transação forte vão para o relacional.</li>
+        <li><strong>Deu um exemplo honesto:</strong> "num projeto de estudo, deixei os pedidos no PostgreSQL e testei o catálogo no Mongo, porque cada produto tinha campos diferentes". Ele não inventou produção, e mesmo assim provou que já aplicou o critério.</li>
+        <li><strong>Mostrou os dois lados:</strong> cada banco onde ele é bom. Isso abre espaço para a pergunta seguinte, em vez de travar a conversa.</li>
+      </ul>
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "E no Mongo, os itens do pedido ficariam embutidos ou em outra coleção?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">A Lia aprofundou. Use o critério da seção 8: como o dado é lido e se ele cresce sem limite.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">Embutidos. A tela sempre mostra o pedido com os itens, a lista é pequena e não cresce para sempre, e assim eu leio e gravo o pedido inteiro numa operação atômica. Eu copiaria no item o nome e o preço do produto no momento da compra, e deixaria o cadastro do produto numa coleção separada, referenciado pelo id.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> decisão clara, o porquê (leitura junta, tamanho limitado, atomicidade do documento) e o detalhe da "foto" do preço, que mostra maturidade de modelagem.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 📋 PERGUNTAS ══════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-yellow">📋</div>
+      <div>
+        <div class="step-title">Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Níveis: 🟢 básica · 🟡 intermediária · 🔴 avançada ou diferencial. As respostas seguem a técnica da ponte (conceito → "na prática, quando eu..." → resultado). Troque o exemplo pelo <strong>seu</strong> projeto real; se não tiver um, diga como faria e como estudou.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 1. O que é chave primária e chave estrangeira?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"A chave primária identifica cada linha de forma única: não repete e não fica vazia. A estrangeira é uma coluna que guarda a chave primária de outra tabela e cria a ligação, com o banco garantindo que ela aponta para algo que existe. No meu projeto da loja, <code>pedidos.cliente_id</code> era FK para <code>clientes.id</code>; quando tentei gravar um pedido de um cliente inexistente num teste, o banco recusou com erro de violação de FK."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 2. Qual a diferença entre INNER JOIN e LEFT JOIN?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O INNER traz só as linhas que têm par nas duas tabelas; o LEFT traz todas as da esquerda e preenche com NULL o que não tem par. Uso o LEFT quando a pergunta é 'todos, com ou sem': para achar clientes que nunca compraram, faço LEFT JOIN com pedidos e filtro <code>p.id IS NULL</code>. E tomo cuidado para não filtrar a tabela da direita no WHERE, porque isso transforma o LEFT em INNER."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 3. Qual a diferença entre WHERE e HAVING?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O WHERE filtra linhas antes do agrupamento; o HAVING filtra os grupos depois do GROUP BY, por isso só ele enxerga COUNT e SUM. Num relatório de estudo, o status = 'PAGO' ia no WHERE e o 'clientes com dois ou mais pedidos' ia no HAVING. A ordem de execução explica tudo: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 4. DELETE, TRUNCATE e DROP: qual a diferença?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"DELETE apaga as linhas que o WHERE escolher e pode ser desfeito dentro de uma transação. TRUNCATE esvazia a tabela inteira de uma vez, bem mais rápido, e em alguns bancos, como o Oracle, não tem volta. DROP apaga a tabela: estrutura e dados. No dia a dia, eu sempre rodo o SELECT com o mesmo WHERE antes de um DELETE, para ver quantas linhas vão sair."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 5. O que é um índice? Quando você NÃO criaria um?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É uma estrutura ordenada à parte, normalmente uma árvore B, que deixa o banco achar as linhas sem ler a tabela inteira. Eu não criaria em tabela que quase só recebe escrita, em coluna com poucos valores diferentes, como um status com três opções, nem 'em tudo por garantia', porque cada índice encarece INSERT, UPDATE e DELETE. Para decidir, olho o plano de execução: no meu projeto de estudo, o EXPLAIN mostrou um Seq Scan na busca por cliente, e o índice em cliente_id resolveu."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 6. O que é uma transação? Explique o ACID.</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Transação é um grupo de operações que vale tudo ou nada: COMMIT confirma, ROLLBACK desfaz. ACID: atomicidade (tudo ou nada), consistência (as regras do banco continuam valendo), isolamento (uma transação não vê o trabalho pela metade da outra) e durabilidade (confirmado, não se perde). No Spring eu uso @Transactional no Service; na API de pedidos do curso, gravar o pedido e baixar o estoque ficaram na mesma transação, e testei forçando uma exceção no meio. Um cuidado: por padrão, o rollback só acontece com exceção não checada."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 7. Você já trabalhou com Oracle ou DB2?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>Se já trabalhou, conte o que fez de verdade. Se não: "Ainda não; meus projetos foram em PostgreSQL. Mas o SQL padrão é o mesmo, e eu conheço as diferenças que mais aparecem: paginação com FETCH FIRST no DB2 e no Oracle em vez de LIMIT, sequences com NEXTVAL no Oracle e NEXT VALUE FOR no DB2, VARCHAR2 e a tabela DUAL no Oracle. Pela JPA, a troca fica em boa parte no driver e no dialeto do Hibernate. Eu chegaria rápido no dia a dia." <strong>Nunca diga que tem experiência que não tem.</strong></p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 8. Como você pagina uma consulta no SQL Server, no Oracle e no PostgreSQL?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"No PostgreSQL, o jeito curto é LIMIT e OFFSET. No SQL Server, TOP para as primeiras linhas ou ORDER BY com OFFSET ... ROWS FETCH NEXT ... ROWS ONLY. No Oracle 12c em diante e no DB2, FETCH FIRST n ROWS ONLY. A forma do padrão, OFFSET com FETCH, funciona nos quatro em versões atuais. E sempre com ORDER BY: sem ordem garantida, a página 2 pode repetir linhas da página 1. Quando uso Spring Data, passo um Pageable e o Hibernate escreve o dialeto certo."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 9. O que é o problema N+1 e como você resolve?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É quando o ORM faz uma consulta para buscar a lista e depois mais uma para cada item, ao acessar um relacionamento: 1 + N idas ao banco. Eu descubro ligando o log do SQL e contando as consultas da tela. Resolvo buscando junto o que a tela vai usar: JOIN FETCH na consulta, @EntityGraph, ou um DTO só com os campos necessários. Colocar LAZY não resolve, só adia."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 10. Quando usar MongoDB em vez de relacional? E embutir ou referenciar?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Depende do formato e do jeito de ler. Relacional quando as entidades se cruzam muito e preciso de transação forte; documento quando o formato varia e a tela lê o objeto inteiro de uma vez. No Mongo, embuto o que é lido junto e tem tamanho limitado, como os itens do pedido, e referencio o que cresce sem limite ou é compartilhado, como comentários ou o cadastro do produto. Num projeto de estudo, testei o catálogo no Mongo e mantive os pedidos no PostgreSQL."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 11. O que é consistência eventual?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Em sistemas distribuídos, o dado tem cópias em várias máquinas. Consistência eventual quer dizer que, depois de uma escrita, as cópias ficam iguais <em>em algum momento</em>, não no mesmo instante; quem lê uma cópia atrasada pode ver o dado antigo por pouco tempo. É a troca por disponibilidade e escala, a ideia do teorema CAP. No MongoDB, lendo do primário, você lê o que acabou de gravar; ler dos secundários pode trazer dado atrasado. Eu aceitaria isso num contador de curtidas, nunca num saldo."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 12. Regra de negócio em stored procedure: você usaria?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Procedure é código guardado e executado dentro do banco. Ajuda quando há muito processamento de dados que se beneficia de ficar perto do dado, e é comum em sistemas legados com Oracle e DB2. Em sistema novo, eu prefiro a regra no back-end, porque fica versionada junto com o código, testável com testes unitários e não prende o sistema a um fabricante. Se o sistema já tem procedures, eu chamo pelo Java, com CallableStatement ou @Procedure, e não reescrevo tudo sem motivo."</p></div>
+      </div>
+
+      <div class="relampago" data-min="3">
+        <p><strong>No papel, 3 minutos:</strong> escreva uma consulta que mostre <strong>o nome de cada cliente e quantos pedidos PAGOS ele tem</strong>, incluindo quem tem zero, do maior para o menor. (Dica: a Carla tem que aparecer com 0.)</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <div class="code-block">
+              <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">desafio.sql</span><span class="lang-badge sql">SQL</span></div>
+<pre><span class="kw">SELECT</span> c<span class="punc">.</span>nome<span class="punc">,</span> <span class="fn">COUNT</span><span class="punc">(</span>p<span class="punc">.</span>id<span class="punc">)</span> <span class="kw">AS</span> pagos    <span class="cm">-- COUNT(p.id) ignora NULL; COUNT(*) daria 1 para a Carla</span>
+  <span class="kw">FROM</span> clientes c
+  <span class="kw">LEFT JOIN</span> pedidos p
+    <span class="kw">ON</span> p<span class="punc">.</span>cliente_id <span class="op">=</span> c<span class="punc">.</span>id
+   <span class="kw">AND</span> p<span class="punc">.</span>status <span class="op">=</span> <span class="st">'PAGO'</span>              <span class="cm">-- no ON, para não perder a Carla</span>
+ <span class="kw">GROUP BY</span> c<span class="punc">.</span>id<span class="punc">,</span> c<span class="punc">.</span>nome
+ <span class="kw">ORDER BY</span> pagos <span class="kw">DESC</span><span class="punc">;</span></pre>
+            </div>
+            <div class="res-tit">resultado</div>
+            <div class="tabela-wrap"><table class="tabela res">
+              <tr><th>nome</th><th>pagos</th></tr>
+              <tr><td>Ana</td><td>2</td></tr>
+              <tr><td>Beto</td><td>1</td></tr>
+              <tr><td>Carla</td><td>0</td></tr>
+            </table></div>
+            <p>Dois detalhes que separam quem praticou: o filtro de status no <code>ON</code> (no <code>WHERE</code>, a Carla sumiria) e o <code>COUNT(p.id)</code> em vez de <code>COUNT(*)</code> (que contaria a linha da Carla preenchida com NULL). Agrupar por <code>c.id</code> evita juntar dois clientes com o mesmo nome.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA PONTOS · FINAL ══════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">todas as ligações do capítulo, inclusive a que faltava</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Falta a ligação que alivia o banco principal quando a mesma consulta se repete milhares de vezes. Complete o tabuleiro e, de quebra, refaça as que você errou nas paradas.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP05" data-cap="cap05" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 🃏 REVISÃO ══════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-purple">🃏</div>
+      <div>
+        <div class="step-title">Revisão relâmpago</div>
+        <div class="step-sub">responda em voz alta e vire a carta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">PK × FK?</div><div class="flip-v">PK identifica a linha (única, não nula). FK guarda a PK de outra tabela e cria a ligação, com o banco garantindo que ela existe.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Como modelar um N:N?</div><div class="flip-v">Com uma tabela de ligação que tem uma FK para cada lado (ex.: itens_pedido com pedido_id e produto_id).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">WHERE × HAVING?</div><div class="flip-v">WHERE filtra linhas antes do GROUP BY; HAVING filtra grupos depois dele.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Quando usar LEFT JOIN?</div><div class="flip-v">Quando a pergunta é "todos da esquerda, com ou sem par". Sem par, as colunas da direita vêm NULL.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Qual o custo de um índice?</div><div class="flip-v">Cada INSERT, UPDATE e DELETE também atualiza o índice, e ele ocupa espaço. Acelera leitura, encarece escrita.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">ACID em uma linha?</div><div class="flip-v">Tudo ou nada, regras respeitadas, sem ver trabalho pela metade, e confirmado não se perde.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">10 primeiras linhas no SQL Server × DB2?</div><div class="flip-v">SQL Server: SELECT TOP 10 ... · DB2 (e Oracle 12c+): ... FETCH FIRST 10 ROWS ONLY.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Problema N+1?</div><div class="flip-v">1 consulta para a lista + 1 por item ao acessar um relacionamento. Resolve com JOIN FETCH, EntityGraph ou DTO.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ ✅ CHECKLIST ══════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-mint">✅</div>
+      <div>
+        <div class="step-title">Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue fazer em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap05">
+        <li><label><input type="checkbox"> Sei explicar tabela, PK e FK e modelar um relacionamento 1:N e um N:N.</label></li>
+        <li><label><input type="checkbox"> Sei escrever um SELECT com WHERE, ORDER BY, GROUP BY e HAVING e explicar a ordem de execução.</label></li>
+        <li><label><input type="checkbox"> Sei explicar a diferença entre INNER e LEFT JOIN e achar "quem não tem par".</label></li>
+        <li><label><input type="checkbox"> Sei explicar o que é um índice, o custo dele e como ver se foi usado (plano de execução).</label></li>
+        <li><label><input type="checkbox"> Sei explicar transação e ACID e como o @Transactional decide entre COMMIT e ROLLBACK.</label></li>
+        <li><label><input type="checkbox"> Sei responder as diferenças de paginação e geração de id entre DB2, Oracle, SQL Server e PostgreSQL.</label></li>
+        <li><label><input type="checkbox"> Sei explicar os quatro tipos de NoSQL e dar um exemplo de uso de cada.</label></li>
+        <li><label><input type="checkbox"> Sei escrever um find no MongoDB e decidir entre embutir e referenciar.</label></li>
+        <li><label><input type="checkbox"> Sei responder "SQL ou NoSQL?" com critério e um exemplo honesto meu.</label></li>
+        <li><label><input type="checkbox"> Sei explicar JDBC × JPA e como detectar e resolver o problema N+1.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../04-arquitetura-clean-code-solid/index.html"><span class="cn-label">← Capítulo anterior</span><span class="cn-title">Cap 04 · Arquitetura, Clean Code e SOLID</span></a>
+    <a class="next" href="../06-microsservicos-mensageria/index.html"><span class="cn-label">Próximo capítulo →</span><span class="cn-title">Cap 06 · Microsserviços e mensageria</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga05.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "11-ia-ponta-a-ponta-simulado",
+  "titulo": "Entrevista simulada · IA no dia a dia",
+  "tema": "IA no dia a dia",
+  "pergunta": "Como você usa IA no seu dia a dia de desenvolvimento?",
+  "falas": [
+    {"quem": "LLM", "momento": "abertura", "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."},
+    {"quem": "LIA", "momento": "pergunta", "texto": "Beto, como você usa inteligência artificial no seu dia a dia de desenvolvimento?"},
+    {"quem": "BETO", "momento": "ruim", "texto": "Ah, uso pra tudo! Peço o código pronto, colo no projeto e, se compilar, eu subo."},
+    {"quem": "BETO", "momento": "ruim", "texto": "Uma vez colei até o arquivo de configuração inteiro, com as senhas, pra ela achar o erro."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Pausa! Ele contou que não lê nem testa o que a í á gera. E ainda vazou senha numa ferramenta de fora.", "legenda": "Pausa! Ele contou que não lê nem testa o que a IA gera. E ainda vazou senha numa ferramenta de fora."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "A Lia ouviu: esse candidato põe no ar código que não entende. Vamos de novo."},
+    {"quem": "BETO", "momento": "boa", "texto": "Uso como um par de programação. No meu projeto de estudo, peço pra explicar um erro ou sugerir casos de teste.", "legenda": "Uso como um par de programação. No meu projeto de estudo, peço pra explicar um erro ou sugerir casos de teste."},
+    {"quem": "BETO", "momento": "boa", "texto": "Mas eu leio cada linha, rodo os testes e nunca colo senha nem dado real. Uma vez ela comparou texto errado, e o teste pegou."},
+    {"quem": "LLM", "momento": "analise_boa", "texto": "Agora sim! Ele mostrou como usa, deu um exemplo concreto e deixou claro quem responde pelo código: ele."},
+    {"quem": "LIA", "momento": "reacao", "texto": "Gostei. E quando a sugestão é algo que você não entende, o que você faz?"},
+    {"quem": "BETO", "momento": "reacao", "texto": "Não aceito. Peço pra explicar, confiro na documentação e só uso quando consigo explicar pra um colega."},
+    {"quem": "LLM", "momento": "regra", "texto": "A regra: í á acelera, mas a responsabilidade é sua. Mostre como usa, o cuidado que tem e um exemplo real.", "legenda": "A regra: IA acelera, mas a responsabilidade é sua. Mostre como usa, o cuidado que tem e um exemplo real."}
+  ],
+  "ruim": ["Cola código sem ler", "Vazou senha na ferramenta", "Nenhum cuidado com qualidade"],
+  "boa": ["Uso concreto: par de programação", "Revisa, testa, protege dados", "Exemplo real: o teste pegou"],
+  "fim": {"titulo": "MANDOU BEM!", "frase_html": "A IA acelera, mas <b>quem responde pelo código sou eu</b>."}
+}

@@ -1,0 +1,365 @@
+{
+  "tipo": "pecas",
+  "capitulo": "01-guia-entrevista",
+  "titulo": "O processo seletivo, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Do currículo até a proposta, o processo seletivo tem poucas peças. Vamos montar, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo começa na vaga: a lista do que o time precisa, com requisitos e diferenciais."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E do outro lado está você, que lê essa lista com calma e monta um plano de estudo."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Você responde com o currículo e o LinkedIn: projetos que você fez de verdade, com link."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Posso escrever que sou especialista em microsserviços? Ninguém vai conferir mesmo."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Vão conferir, sim. Cada linha do currículo vira pergunta. Só escreva o que você consegue explicar."
+    },
+    {
+      "quem": "LLM",
+      "texto": "A primeira conversa é com o tech recruiter. É a triagem: aderência à vaga, comunicação e expectativas."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Depois vem a entrevista técnica, com a tech lead. Comigo! Eu quero ver como você pensa."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Muitas vezes há um teste prático: um live coding, um desafio para casa ou um case para discutir."
+    },
+    {
+      "quem": "BETO",
+      "texto": "No live coding eu travo! Fico mudo olhando para a tela."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Então pense em voz alta. Quem avalia quer ver o raciocínio, não só o código pronto."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Aí vem o gestor, com perguntas comportamentais: conflito, prazo, erro. Responda com histórias reais."
+    },
+    {
+      "quem": "LIA",
+      "texto": "No fim, o time junta as anotações de cada etapa e decide junto."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Se der certo, chega a proposta: salário, regime de contratação, benefícios e data de início."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se vier um não?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Peça retorno, anote o que caiu e ajuste o plano. Cada processo é um ensaio para o próximo."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Cada peça avalia uma coisa diferente. Quem sabe o que cada uma quer, chega preparado em todas."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "vaga",
+      "nome": "Vaga",
+      "sub": "requisito × diferencial",
+      "forma": "placa",
+      "cor": "#f7b731",
+      "x": -6,
+      "z": -3,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "voce",
+      "nome": "Você",
+      "sub": "lê e monta um plano",
+      "forma": "pessoa",
+      "cor": "#6c63ff",
+      "x": -6,
+      "z": 1.8,
+      "em": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "cv",
+      "nome": "Currículo/LinkedIn",
+      "sub": "projetos de verdade",
+      "forma": "placa",
+      "cor": "#0a66c2",
+      "x": -3,
+      "z": -0.6,
+      "em": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "recruiter",
+      "nome": "Tech recruiter",
+      "sub": "triagem",
+      "forma": "pessoa",
+      "cor": "#45b7d1",
+      "x": 0,
+      "z": -3,
+      "em": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "techlead",
+      "nome": "Tech lead",
+      "sub": "entrevista técnica",
+      "forma": "pessoa",
+      "cor": "#06d6a0",
+      "x": 0,
+      "z": 2.2,
+      "em": [
+        8,
+        4
+      ]
+    },
+    {
+      "id": "teste",
+      "nome": "Teste prático",
+      "sub": "live coding ou case",
+      "forma": "engrenagem",
+      "cor": "#f89820",
+      "x": 3,
+      "z": -0.6,
+      "em": [
+        9,
+        4
+      ]
+    },
+    {
+      "id": "gestor",
+      "nome": "Gestor",
+      "sub": "comportamental",
+      "forma": "pessoa",
+      "cor": "#a78bfa",
+      "x": 6,
+      "z": -3,
+      "em": [
+        12,
+        3
+      ]
+    },
+    {
+      "id": "proposta",
+      "nome": "Proposta",
+      "sub": "salário, regime, início",
+      "forma": "placa",
+      "cor": "#2ecc71",
+      "x": 6,
+      "z": 2.2,
+      "em": [
+        14,
+        5
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "vaga",
+      "para": "voce",
+      "rotulo": "ler com calma",
+      "em": [
+        3,
+        9
+      ]
+    },
+    {
+      "de": "voce",
+      "para": "cv",
+      "rotulo": "candidatura",
+      "em": [
+        4,
+        1
+      ]
+    },
+    {
+      "de": "cv",
+      "para": "recruiter",
+      "rotulo": "triagem",
+      "em": [
+        7,
+        10
+      ]
+    },
+    {
+      "de": "recruiter",
+      "para": "techlead",
+      "rotulo": "entrevista técnica",
+      "em": [
+        8,
+        0
+      ]
+    },
+    {
+      "de": "techlead",
+      "para": "teste",
+      "rotulo": "pensar em voz alta",
+      "em": [
+        11,
+        3
+      ]
+    },
+    {
+      "de": "teste",
+      "para": "gestor",
+      "rotulo": "histórias reais",
+      "em": [
+        12,
+        6
+      ]
+    },
+    {
+      "de": "gestor",
+      "para": "proposta",
+      "rotulo": "decisão do time",
+      "em": [
+        13,
+        11
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "cv",
+      "para": "recruiter",
+      "texto": "currículo",
+      "em": [
+        7,
+        2
+      ]
+    },
+    {
+      "de": "proposta",
+      "para": "voce",
+      "texto": "proposta",
+      "em": [
+        14,
+        6
+      ]
+    },
+    {
+      "de": "recruiter",
+      "para": "voce",
+      "texto": "retorno",
+      "em": [
+        16,
+        1
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "cv",
+      "em": [
+        5,
+        4
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "cv",
+      "em": [
+        6,
+        15
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "teste",
+      "em": [
+        10,
+        4
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "teste",
+      "em": [
+        11,
+        10
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "proposta",
+      "em": [
+        14,
+        14
+      ],
+      "tipo": "brilho"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        7,
+        16
+      ],
+      "texto": "Essa é a triagem",
+      "sub": "aderência, comunicação, expectativas"
+    },
+    {
+      "em": [
+        8,
+        15
+      ],
+      "texto": "Essa é a entrevista técnica",
+      "sub": "como você pensa, não o que decorou"
+    },
+    {
+      "em": [
+        12,
+        13
+      ],
+      "texto": "Esse é o comportamental",
+      "sub": "histórias reais, não adjetivos"
+    },
+    {
+      "em": [
+        16,
+        17
+      ],
+      "texto": "Não é o fim",
+      "sub": "cada processo é um ensaio"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        4,
+        15
+      ],
+      "arquivo": "curriculo.md",
+      "codigo": "## Projetos\nAPI de produtos (projeto do curso)\nJava 17 + Spring Boot + PostgreSQL\nCRUD com validação e testes unitários\ngithub.com/seu-usuario/api-produtos"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "O processo seletivo, peça por peça"
+  }
+}

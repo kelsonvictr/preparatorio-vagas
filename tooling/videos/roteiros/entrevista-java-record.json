@@ -1,0 +1,86 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "02-java-moderno",
+  "titulo": "Entrevista simulada · record no Java 17",
+  "tema": "Java 17",
+  "pergunta": "Pra que serve um record no Java?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, me conta: pra que serve um record no Java?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Record é uma classe imutável, introduzida como preview no Java catorze e finalizada no dezesseis.",
+      "legenda": "Record é uma classe imutável, introduzida como preview no Java 14 e finalizada no 16."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Ela gera equals, hashCode e toString automaticamente."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Tecnicamente está certo, mas parece leitura de documentação."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Ele não disse pra que usa, nem onde já usou. A Lia não descobre se ele sabe aplicar."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Uso record pra carregar dados, como um DTO. No meu projeto de estudo, uma API de produtos, o ProdutoResponse virou uma linha."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "E como ele é imutável, ninguém altera o dado no meio do caminho por acidente. O código ficou menor e mais seguro."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Ele disse pra que usa, deu um exemplo honesto do projeto de estudo e fechou com o resultado."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Boa! E numa entidade do jota pê á, você usaria record?",
+      "legenda": "Boa! E numa entidade do JPA, você usaria record?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "reacao",
+      "texto": "Não. O jota pê á precisa de construtor vazio e de campos que mudam. Na entidade eu fico com classe; o record fica no DTO.",
+      "legenda": "Não. O JPA precisa de construtor vazio e de campos que mudam. Na entidade eu fico com classe; o record fica no DTO."
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: conceito em uma frase, exemplo do que você fez, e o resultado. Isso é a técnica da ponte."
+    }
+  ],
+  "ruim": [
+    "Decorou a documentação",
+    "Não disse pra que usa",
+    "Nenhum exemplo real"
+  ],
+  "boa": [
+    "Uso em uma frase: DTO",
+    "Exemplo honesto do projeto",
+    "Resultado: menor e imutável"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Conceito + <b>o que eu fiz</b> + resultado."
+  }
+}

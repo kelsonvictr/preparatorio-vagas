@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="HTTP do zero, REST, Spring Boot, injeção de dependência, camadas, JPA, DTO, validação, erros, Swagger e segurança, e como falar de tudo isso numa entrevista.">
+<title>Cap 03 · Spring Boot e APIs REST | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Regra do workspace: ligaduras desligadas antes de qualquer outra regra de código */
+  pre, code, .http-msg, .nivel{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  /* destaque do capítulo: verde Spring */
+  .hero-badge{border-color:rgba(109,179,63,.5);color:var(--spring)}
+  .hero h1{background:linear-gradient(135deg,var(--text),var(--spring));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .lang-badge.java{background:rgba(248,152,32,.16);color:var(--java)}
+  .lang-badge.http{background:rgba(69,183,209,.15);color:var(--accent4)}
+  .lang-badge.xml{background:rgba(255,255,255,.07);color:var(--text-dim)}
+  .lang-badge.yml{background:rgba(109,179,63,.15);color:var(--spring)}
+  /* nível das perguntas */
+  .nivel{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  /* duas colunas lado a lado (pedido × resposta, antes × depois) */
+  .lado-a-lado{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .lado-a-lado > *{min-width:0}
+  @media (max-width:760px){.lado-a-lado{grid-template-columns:1fr}}
+  .passos-num{counter-reset:p;list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+  .passos-num li{counter-increment:p;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+  .passos-num li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:var(--spring);color:#10140c;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.82rem}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🍃 Cap 03 · Spring Boot e APIs REST</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('http')"><span class="dot" style="background:var(--accent4)"></span> HTTP do zero</a>
+    <a class="sidebar-link" onclick="goTo('rest')"><span class="dot" style="background:var(--accent6)"></span> REST e idempotência</a>
+    <a class="sidebar-link" onclick="goTo('spring-boot')"><span class="dot" style="background:var(--spring)"></span> Spring Boot</a>
+    <a class="sidebar-link" onclick="goTo('injecao')"><span class="dot" style="background:var(--accent5)"></span> Injeção de dependência</a>
+    <a class="sidebar-link" onclick="goTo('camadas')"><span class="dot" style="background:var(--accent7)"></span> Controller, Service, Repository</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('jpa')"><span class="dot" style="background:var(--accent4)"></span> Spring Data JPA</a>
+    <a class="sidebar-link" onclick="goTo('dto')"><span class="dot" style="background:var(--accent6)"></span> DTO e validação</a>
+    <a class="sidebar-link" onclick="goTo('erros')"><span class="dot" style="background:var(--accent2)"></span> Tratamento de erros</a>
+    <a class="sidebar-link" onclick="goTo('pecas')"><span class="dot" style="background:var(--spring)"></span> 🧩 Peça por peça (vídeo)</a>
+    <a class="sidebar-link" onclick="goTo('swagger')"><span class="dot" style="background:var(--accent5)"></span> OpenAPI e Swagger</a>
+    <a class="sidebar-link" onclick="goTo('seguranca')"><span class="dot" style="background:var(--accent2)"></span> Segurança: 401, 403, JWT</a>
+    <a class="sidebar-link" onclick="goTo('actuator')"><span class="dot" style="background:var(--accent7)"></span> Actuator</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent6)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent4)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent5)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🍃 🌐 🎤</div>
+  <span class="hero-badge">Cap 03 · Preparatório Vagas</span>
+  <h1>Spring Boot e APIs REST</h1>
+  <p class="subtitle">Do primeiro pedido HTTP até uma API Spring com camadas, banco, validação, erros e segurança, e o jeito certo de contar isso para o entrevistador.</p>
+  <div class="vaga-pede"><span>Java 17</span><span>Spring Boot</span><span>APIs REST</span><span>MVC</span><span>JPA</span><span class="dif">Segurança com JWT (diferencial)</span><span class="dif">Actuator (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>HTTP</strong> é a conversa pedido → resposta entre o front (cliente) e a API (servidor): método + URL + headers + corpo; a resposta traz um <strong>status</strong> (2xx deu certo, 4xx erro de quem pediu, 5xx erro do servidor).</li>
+      <li><strong>REST</strong> é um estilo: URLs são <strong>substantivos</strong> (<code>/produtos/7</code>), a ação é o <strong>verbo</strong> (GET, POST, PUT, PATCH, DELETE), e o servidor não guarda sessão (<strong>stateless</strong>).</li>
+      <li><strong>Idempotente</strong> = repetir a mesma requisição deixa o servidor no mesmo estado. GET, PUT e DELETE são; POST não.</li>
+      <li><strong>Spring Boot</strong> = Spring já configurado: starters, auto-configuração e Tomcat embutido. Você escreve a regra, ele monta o resto.</li>
+      <li><strong>Injeção de dependência por construtor</strong>: a classe declara o que precisa e o Spring entrega pronto. Facilita teste e deixa tudo <code>final</code>.</li>
+      <li>Camadas: <strong>Controller</strong> (HTTP) → <strong>Service</strong> (regra) → <strong>Repository</strong> (banco, via Spring Data JPA). <strong>DTO</strong> com <code>@Valid</code> na porta; erros centralizados no <code>@RestControllerAdvice</code>.</li>
+      <li><strong>401</strong> = "não sei quem você é"; <strong>403</strong> = "sei quem você é, mas você não pode".</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════ 1. POR QUE CAI ═══════════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-main">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o que o entrevistador quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Em vagas desse perfil, o back-end em Java é quase sempre uma <strong>API REST feita com Spring Boot</strong> que o front em Angular consome. Então o entrevistador quer saber três coisas:</p>
+      <ol class="passos-num">
+        <li><span><strong>Você entende a conversa entre front e back?</strong> (HTTP, verbos, status codes, JSON). Se você não sabe a diferença entre 400 e 500, vai ter dificuldade para investigar um bug.</span></li>
+        <li><span><strong>Você sabe organizar uma API?</strong> Onde fica a regra de negócio, por que existe DTO, como tratar erro sem espalhar <code>if</code> pelo código.</span></li>
+        <li><span><strong>Você já colocou a mão na massa?</strong> Não basta definir <code>@Autowired</code>; ele quer ouvir "no meu projeto, eu fiz assim, por causa disso".</span></li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Os 🎤 deste capítulo usam como exemplo <strong>um projeto de estudo: uma API de produtos</strong>. Se você ainda não tem uma API sua, construir uma pequena (cadastro, listagem, validação, erro 404) é a melhor preparação que existe para este capítulo. Na entrevista, troque os detalhes pelos do <strong>seu</strong> projeto real. Nunca diga que fez o que não fez: o entrevistador puxa um detalhe e a história desmonta.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 2. HTTP ═══════════════════ -->
+  <section class="step-section" id="http">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">🌐 HTTP do zero: a conversa entre front e back</div>
+        <div class="step-sub">cliente, servidor, requisição, resposta, status e JSON</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o balcão da lanchonete</div>
+        <p>Você vai até o balcão e faz um pedido: <em>"um X-salada, sem cebola, para viagem"</em>. Repare que o pedido tem partes: <strong>a ação</strong> (quero comprar), <strong>o item</strong> (X-salada) e <strong>detalhes</strong> (sem cebola, para viagem). O atendente responde com <strong>uma situação</strong> ("saiu!", "acabou o pão", "a chapa quebrou") e, se der certo, <strong>a coisa que você pediu</strong>.</p>
+        <p>Você é o <strong>cliente</strong>, a lanchonete é o <strong>servidor</strong>. Quem começa a conversa é sempre o cliente; o atendente não sai gritando o seu nome sem você ter pedido nada.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>HTTP</strong> (HyperText Transfer Protocol, "protocolo de transferência de hipertexto") é o <strong>combinado de formato</strong> que o navegador e o servidor usam para conversar pela rede. É sempre o mesmo ritmo: o <strong>cliente</strong> (navegador, app Angular, Postman, outro serviço) manda uma <strong>requisição</strong>; o <strong>servidor</strong> (sua API Spring) devolve uma <strong>resposta</strong>. Uma requisição, uma resposta.</p>
+        <p>A analogia não é literal em um ponto: a lanchonete lembra de você entre um pedido e outro ("é o mesmo de ontem?"). O HTTP, por padrão, <strong>não lembra de nada</strong>: cada requisição chega sozinha, com tudo o que precisa. Isso vai importar no REST e na segurança.</p>
+      </div>
+
+      <h3 class="mt-md">As partes de uma requisição</h3>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🎬</span><span class="kw-name">Método (verbo)</span><span class="kw-desc">a ação: GET (ler), POST (criar), PUT, PATCH, DELETE.</span></div>
+        <div class="keyword-chip"><span class="emoji">📍</span><span class="kw-name">URL</span><span class="kw-desc">o endereço da coisa: <code>/produtos/42</code>.</span></div>
+        <div class="keyword-chip"><span class="emoji">🏷️</span><span class="kw-name">Headers</span><span class="kw-desc">etiquetas com detalhes: formato aceito, token, idioma.</span></div>
+        <div class="keyword-chip"><span class="emoji">📦</span><span class="kw-name">Corpo (body)</span><span class="kw-desc">os dados enviados (no POST/PUT/PATCH), quase sempre em JSON.</span></div>
+      </div>
+
+      <p class="mt-md">Uma requisição é <strong>texto puro</strong> viajando pela rede. Veja um pedido e a resposta, lado a lado (as setinhas <code>←</code> são comentários nossos, não fazem parte da mensagem):</p>
+      <div class="lado-a-lado">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">o que o Angular manda</span><span class="lang-badge http">HTTP</span></div>
+<pre><span class="kw">GET</span> /produtos/42 HTTP/1.1      <span class="cm">← método, caminho, versão</span>
+<span class="var">Host</span>: localhost:8080
+<span class="var">Accept</span>: application/json      <span class="cm">← "quero JSON"</span>
+                                <span class="cm">← linha vazia: fim dos headers</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">o que a API devolve</span><span class="lang-badge http">HTTP</span></div>
+<pre>HTTP/1.1 <span class="num">200</span> OK                  <span class="cm">← status: deu certo</span>
+<span class="var">Content-Type</span>: application/json
+
+{ <span class="st">"id"</span>: <span class="num">42</span>, <span class="st">"nome"</span>: <span class="st">"Teclado"</span>, <span class="st">"preco"</span>: <span class="num">199.90</span> }</pre>
+        </div>
+      </div>
+
+      <p><strong>JSON</strong> (JavaScript Object Notation) é o formato de texto que carrega os dados: chaves entre aspas, valores, chaves <code>{ }</code> para objetos e colchetes <code>[ ]</code> para listas. O Java não manda "objetos Java" pela rede: o Spring <strong>converte</strong> o seu objeto em JSON na saída e o JSON em objeto na entrada (quem faz isso por baixo é uma biblioteca chamada Jackson).</p>
+
+      <p>Quer ver isso de verdade? Com a API rodando, o <code>curl</code> (programa de linha de comando que faz requisições) mostra a resposta crua. O <code>-i</code> pede para exibir também a linha de status e os headers:</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="curl -i http://localhost:8080/produtos/42"></span><span class="cursor"></span><br><span class="out">HTTP/1.1 200</span><br><span class="out">Content-Type: application/json</span><br><span class="out"></span><br><span class="out">{"id":42,"nome":"Teclado","preco":199.90}</span></div>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A viagem de uma requisição HTTP">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="14" data-y="48" data-treme="6" data-troca="5:🖥️<b>Tela pronta</b><small>Teclado · R$ 199,90</small>;6:😕<b>Navegador</b><small>produto 999?</small>">🧑‍💻<b>Navegador</b><small>cliente</small></div>
+          <div class="ator caixa" data-x="86" data-y="48" data-brilha="3">🍃<b>API Spring</b><small>servidor</small></div>
+          <div class="ator pacote" data-passos="1-2" data-x="14" data-y="18" data-pos="2:86,18">GET /produtos/42</div>
+          <div class="ator rotulo" data-passos="1-2" data-x="50" data-y="32">método + URL + headers</div>
+          <div class="ator rotulo" data-passos="3" data-x="50" data-y="32">procura o produto 42…</div>
+          <div class="ator pacote verde" data-passos="4-5" data-x="86" data-y="78" data-pos="5:14,78">200 OK · JSON</div>
+          <div class="ator pacote vermelho" data-passos="6" data-x="86" data-y="78" data-pos="6:14,78">404 Not Found</div>
+          <div class="ator rotulo" data-passos="6" data-x="50" data-y="18">GET /produtos/999</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O usuário clica no produto <b>Teclado</b>. O navegador (o <b>cliente</b>) monta um pedido: método <b>GET</b>, URL <b>/produtos/42</b> e um header dizendo que quer JSON.</li>
+          <li>O pedido <b>viaja pela rede</b> até a API. É só texto, como o bloco que você viu acima.</li>
+          <li>O servidor recebe, entende "ler o produto 42" e vai buscar. O cliente fica <b>esperando</b>: uma requisição, uma resposta.</li>
+          <li>Achou! A API monta a resposta: status <b>200 OK</b> e, no corpo, o produto em <b>JSON</b>.</li>
+          <li>A resposta volta e o Angular <b>desenha a tela</b> com os dados. Repare: quem começou foi o cliente; o servidor só respondeu.</li>
+          <li>Agora o usuário pede o produto <b>999</b>, que não existe. A API responde <b>404 Not Found</b>: a conversa funcionou, mas o recurso não está lá.</li>
+        </ol>
+      </div>
+
+      <h3 class="mt-md">Status codes: a "situação" do pedido</h3>
+      <p>O número de 3 dígitos da primeira linha da resposta. O <strong>primeiro dígito</strong> diz a família, e é isso que você precisa saber de cor:</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Família</th><th>Significa</th><th>Os que mais aparecem</th></tr>
+        <tr><td><strong>2xx</strong></td><td>✅ Deu certo</td><td><code>200 OK</code> (leu/alterou) · <code>201 Created</code> (criou; vem com header <code>Location</code>) · <code>204 No Content</code> (deu certo e não há corpo, ex.: DELETE)</td></tr>
+        <tr><td><strong>3xx</strong></td><td>↪️ Vá para outro lugar</td><td><code>301</code> (mudou de endereço) · <code>304</code> (não mudou, use o cache). Raros em API.</td></tr>
+        <tr><td><strong>4xx</strong></td><td>🙋 Erro de <strong>quem pediu</strong></td><td><code>400</code> (dados inválidos) · <code>401</code> (não autenticado) · <code>403</code> (sem permissão) · <code>404</code> (não existe) · <code>409</code> (conflito, ex.: nome repetido) · <code>422</code> (entendi, mas viola uma regra)</td></tr>
+        <tr><td><strong>5xx</strong></td><td>💥 Erro do <strong>servidor</strong></td><td><code>500</code> (bug, exceção não tratada) · <code>503</code> (fora do ar / sobrecarregado)</td></tr>
+      </table></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Erro clássico de iniciante:</strong> devolver <code>200 OK</code> com <code>{"erro": "produto não encontrado"}</code> no corpo. O front acha que deu certo, o monitoramento acha que deu certo, e ninguém vê o problema. <strong>O status tem que contar a verdade.</strong> E o oposto: um dado inválido que estoura exceção e vira <code>500</code> joga a culpa no servidor quando o erro foi de quem pediu (deveria ser <code>400</code>).</div></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ De quem é a culpa? Mande cada situação para a família de status certa" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="2xx"><span class="cl-balde-nome">✅ 2xx · deu certo</span></div>
+          <div class="cl-balde" data-b="4xx"><span class="cl-balde-nome">🙋 4xx · erro de quem pediu</span></div>
+          <div class="cl-balde" data-b="5xx"><span class="cl-balde-nome">💥 5xx · erro do servidor</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="2xx" data-porque="201 Created: criou e devolve o endereço no header Location." data-dica="O pedido foi atendido sem problema nenhum.">Produto cadastrado com sucesso</button>
+          <button class="cl-carta" data-b="2xx" data-porque="200 OK com a lista no corpo, mesmo que a lista venha vazia." data-dica="Listar e devolver os dados é sucesso.">Listou os produtos</button>
+          <button class="cl-carta" data-b="2xx" data-porque="204 No Content: deu certo e não há nada a devolver." data-dica="Apagou o que foi pedido: isso é sucesso.">Apagou o produto, sem corpo na resposta</button>
+          <button class="cl-carta" data-b="4xx" data-porque="400 Bad Request: quem pediu mandou dado inválido." data-dica="Quem errou foi quem mandou o dado.">JSON com preço negativo</button>
+          <button class="cl-carta" data-b="4xx" data-porque="404 Not Found: o pedido aponta para algo que não existe." data-dica="O servidor está bem; o pedido é que aponta para o nada.">Pediu o produto 999, que não existe</button>
+          <button class="cl-carta" data-b="4xx" data-porque="401 Unauthorized: quem pediu precisa se autenticar de novo." data-dica="O cliente precisa fazer login de novo.">Token de login vencido</button>
+          <button class="cl-carta" data-b="4xx" data-porque="403 Forbidden: autenticado, mas sem permissão." data-dica="O servidor sabe quem é, e a pessoa não pode.">Usuário comum tentou apagar produto</button>
+          <button class="cl-carta" data-b="5xx" data-porque="500: exceção não tratada é bug do servidor." data-dica="Quem pediu não tem culpa de um bug no código.">NullPointerException no Service</button>
+          <button class="cl-carta" data-b="5xx" data-porque="503 Service Unavailable (ou 500): o problema está do lado do servidor." data-dica="O pedido estava certo; a infraestrutura falhou.">Banco de dados fora do ar</button>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A API recebeu um <code>POST /produtos</code> válido e criou o produto 43. Qual resposta é a mais adequada?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">200 OK com o texto "criado"</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">201 Created, header Location: /produtos/43 e o produto no corpo</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">204 No Content</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="201 diz exatamente o que aconteceu (algo foi criado) e o Location conta onde ele mora. 200 funciona, mas é menos preciso; 204 diria que não há nada a devolver."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">HTTP é pedido e resposta: o cliente manda método, URL, headers e corpo; o servidor devolve um status e, se for o caso, um JSON. Na minha API de produtos de estudo, eu cuidei para o status contar a verdade: 201 com Location ao criar, 404 quando o id não existe, 400 para dado inválido. Isso facilitou muito o front, que decide o que mostrar só olhando o status.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> define em uma frase, mostra que você sabe escolher status (não só decorar) e termina com o efeito prático no front.</div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Qual a diferença entre um erro 400 e um 500?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Responda pela <strong>culpa</strong> e dê um exemplo de cada. É uma pergunta curta: 20 segundos bastam.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-quote">400 é erro de quem pediu, por exemplo um JSON com nome vazio: o cliente precisa corrigir e tentar de novo. 500 é erro do servidor, normalmente uma exceção que ninguém tratou: o cliente não tem o que fazer, quem corrige sou eu. Por isso eu valido a entrada para que dado ruim vire 400, e não estoure como 500.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 3. REST ═══════════════════ -->
+  <section class="step-section" id="rest">
+    <div class="step-header">
+      <div class="step-number sn-purple">3</div>
+      <div>
+        <div class="step-title">🧭 REST: o jeito combinado de desenhar a API</div>
+        <div class="step-sub">recurso, verbo, stateless, idempotência, boas URLs e versão</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a biblioteca organizada</div>
+        <p>Numa biblioteca bem organizada, cada livro tem <strong>um endereço fixo</strong> na estante (corredor 3, prateleira 7). Para qualquer coisa que você queira fazer, você vai ao mesmo endereço: <strong>consultar</strong> o livro, <strong>devolver</strong> um novo exemplar, <strong>trocar</strong> uma edição velha, <strong>retirar</strong> da estante. O endereço diz <em>o quê</em>; a sua ação diz <em>o que fazer com ele</em>.</p>
+        <p>Imagine o caos se cada ação tivesse um endereço diferente: "balcão-de-consultar-livro-7", "guichê-de-apagar-livro-7"... É assim que fica uma API sem padrão.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>REST</strong> (REpresentational State Transfer, "transferência de estado representacional") é um <strong>estilo de arquitetura</strong>, descrito por Roy Fielding em 2000, para APIs sobre HTTP. Não é biblioteca nem protocolo: é um conjunto de regras de bom senso. As que caem em entrevista:</p>
+        <ul>
+          <li><strong>Recurso</strong>: cada "coisa" do sistema tem uma URL (o livro na estante). <code>/produtos</code> é a coleção; <code>/produtos/7</code> é um produto.</li>
+          <li><strong>Verbos HTTP</strong> dizem a ação. A URL é <strong>substantivo</strong>, nunca verbo.</li>
+          <li><strong>Representação</strong>: o cliente não recebe "o produto", recebe uma <em>representação</em> dele, geralmente em JSON.</li>
+          <li><strong>Stateless</strong> ("sem estado"): o servidor <strong>não guarda sessão</strong> do cliente entre requisições. Cada pedido traz tudo o que precisa (inclusive quem é o usuário, num token). Por isso dá para ter 5 cópias da API atrás de um balanceador: qualquer uma atende qualquer pedido.</li>
+        </ul>
+        <p>Onde a analogia falha: o bibliotecário pode lembrar de você; a API REST, por definição, não.</p>
+      </div>
+
+      <h3 class="mt-md">Os verbos, um por um</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Verbo</th><th>Exemplo</th><th>Faz</th><th>Status típico</th><th>Idempotente?</th></tr>
+        <tr><td><code>GET</code></td><td><code>GET /produtos/7</code></td><td>lê; <strong>não altera nada</strong> (é "seguro")</td><td>200 · 404</td><td>✅ sim</td></tr>
+        <tr><td><code>POST</code></td><td><code>POST /produtos</code></td><td><strong>cria</strong> um novo; o servidor escolhe o id</td><td>201 · 400 · 409</td><td>❌ não</td></tr>
+        <tr><td><code>PUT</code></td><td><code>PUT /produtos/7</code></td><td><strong>substitui</strong> o recurso inteiro pelo que foi enviado</td><td>200 · 204 · 404</td><td>✅ sim</td></tr>
+        <tr><td><code>PATCH</code></td><td><code>PATCH /produtos/7</code></td><td>altera <strong>só alguns campos</strong></td><td>200 · 404</td><td>⚠️ depende</td></tr>
+        <tr><td><code>DELETE</code></td><td><code>DELETE /produtos/7</code></td><td>remove</td><td>204 · 404</td><td>✅ sim</td></tr>
+      </table></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada verbo ao que ele faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="get" data-porque="GET só lê: chamar 10 vezes não muda nada no servidor.">GET</li>
+          <li data-par="post" data-porque="POST cria um recurso novo e o servidor escolhe o id.">POST</li>
+          <li data-par="put" data-porque="PUT manda o recurso completo; o que faltar no corpo some.">PUT</li>
+          <li data-par="patch" data-porque="PATCH manda só os campos que mudam.">PATCH</li>
+          <li data-par="delete" data-porque="DELETE remove; apagar de novo não muda mais nada.">DELETE</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="get">ler sem alterar nada</li>
+          <li data-par="post">criar um novo, com id escolhido pelo servidor</li>
+          <li data-par="put">substituir o recurso inteiro</li>
+          <li data-par="patch">alterar só o preço de um produto</li>
+          <li data-par="delete">remover o recurso</li>
+        </ul>
+      </div>
+
+      <h3 class="mt-md">Idempotência: a palavra que assusta e é simples</h3>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o botão do elevador × a máquina de café</div>
+        <p>Apertar <strong>o botão do elevador</strong> 5 vezes dá no mesmo que apertar 1 vez: o elevador vem uma vez só. Já apertar <strong>"café" na máquina</strong> 5 vezes sai 5 cafés (e 5 cobranças).</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Uma operação é <strong>idempotente</strong> quando fazer <strong>uma vez ou várias vezes</strong> deixa o servidor <strong>no mesmo estado</strong>. Isso importa porque redes falham: o usuário clica duas vezes, o celular reenvia, o front tenta de novo depois de um timeout. Se a operação é idempotente, repetir é seguro.</p>
+        <ul>
+          <li><code>PUT /produtos/7</code> com <code>{"nome":"Mouse","preco":50}</code>: repetir 3 vezes, o produto continua igual. <strong>Idempotente.</strong></li>
+          <li><code>DELETE /produtos/7</code>: a 1ª apaga, a 2ª responde 404, mas <strong>o estado</strong> (produto 7 não existe) é o mesmo. <strong>Idempotente.</strong> (A resposta pode mudar; o estado, não.)</li>
+          <li><code>POST /pedidos</code>: dois cliques criam <strong>dois pedidos</strong>. <strong>Não</strong> é idempotente.</li>
+          <li><code>PATCH</code>: <em>"preço = 50"</em> é idempotente; <em>"estoque + 10"</em> não é (cada repetição soma de novo). Depende de como você implementa.</li>
+        </ul>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Confusão que derruba candidato:</strong> achar que idempotente é o mesmo que <em>stateless</em>. Não é. <strong>Stateless</strong> é sobre o servidor não guardar sessão; <strong>idempotente</strong> é sobre o efeito de repetir a operação. Uma API pode ser stateless e ter um POST que duplica pedidos.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Qual destas requisições <strong>não</strong> é idempotente?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">PUT /produtos/7 com o produto completo</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">DELETE /produtos/7</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">POST /pedidos com um carrinho</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Cada POST cria um pedido novo: repetir muda o estado de novo. PUT repetido deixa o mesmo produto; DELETE repetido deixa o mesmo 'não existe'."></div>
+      </div>
+
+      <h3 class="mt-md">URLs boas e versionamento</h3>
+      <div class="lado-a-lado">
+        <div class="warning"><span class="warning-icon">❌</span><div class="warning-content"><code>GET /getProdutos</code><br><code>POST /produto/criar</code><br><code>GET /deletarProduto?id=7</code><br>Verbo na URL e, pior, um GET que apaga (um robô que segue links apagaria seus produtos).</div></div>
+        <div class="tip"><span class="tip-icon">✅</span><div class="tip-content"><code>GET /produtos</code><br><code>POST /produtos</code><br><code>DELETE /produtos/7</code><br><code>GET /produtos?nome=mouse&amp;page=0&amp;size=20</code><br>Substantivo no plural; filtros e paginação na <em>query string</em> (depois do <code>?</code>).</div></div>
+      </div>
+      <p><strong>Versionamento:</strong> quando você precisa mudar o contrato de um jeito que quebra quem já usa (renomear um campo, por exemplo), cria uma nova versão e mantém a antiga por um tempo. O jeito mais comum é na URL: <code>/api/v1/produtos</code> e <code>/api/v2/produtos</code>. Também existe por header. Na entrevista, o que conta é o porquê: <strong>não quebrar clientes que já dependem da API</strong>.</p>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"REST é quando a API usa JSON." (JSON é só o formato mais comum. Dá para ter API REST devolvendo XML, e dá para ter API com JSON que não segue nada de REST, tipo <code>POST /fazTudo</code>.)</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">REST é um estilo para desenhar APIs em cima do HTTP: cada recurso tem uma URL com substantivo, a ação vem do verbo, e o servidor é stateless. Na API de produtos que eu fiz estudando, eu tinha GET e POST em /produtos e GET, PUT e DELETE em /produtos/{id}, com PATCH só para o preço. O ganho foi que qualquer pessoa olhando a URL já sabe o que ela faz.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito numa frase, desenho concreto das rotas do seu projeto e um resultado que o entrevistador reconhece (API previsível).</div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pergunta <em>"Qual a diferença entre PUT e PATCH? E o que é idempotência?"</em>. Responda com definição, um exemplo seu e a consequência prática.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"PUT substitui o recurso inteiro: eu mando o produto completo, e o que eu não mandar some. PATCH altera só os campos enviados. No meu projeto de estudo, usei PATCH em /produtos/{id}/preco para mudar só o preço. Idempotente é quando repetir a mesma requisição deixa o servidor no mesmo estado: PUT e DELETE são, POST não, e é por isso que um clique duplo num botão de 'finalizar compra' pode criar dois pedidos se ninguém tratar. PATCH depende: 'preço igual a 50' é idempotente, 'somar 10 ao estoque' não é."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 4. SPRING BOOT ═══════════════════ -->
+  <section class="step-section" id="spring-boot">
+    <div class="step-header">
+      <div class="step-number sn-green">4</div>
+      <div>
+        <div class="step-title">🍃 Spring Boot: a cozinha já montada</div>
+        <div class="step-sub">starters, auto-configuração, Tomcat embutido, properties e profiles</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: abrir um restaurante</div>
+        <p>Você quer abrir um restaurante. Opção 1: comprar fogão, geladeira, panelas, instalar o gás, ligar a exaustão, tudo peça por peça, e só então cozinhar. Opção 2: alugar uma <strong>cozinha já montada</strong>, com tudo ligado no padrão que serve para 90% dos restaurantes. Você chega e cozinha. Se quiser um forno diferente, troca só o forno.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>Spring</strong> (Spring Framework) é um conjunto enorme de bibliotecas Java para aplicações corporativas: web, banco, segurança, mensageria. Antes, configurar tudo isso era a opção 1: muito XML e muita configuração manual. O <strong>Spring Boot</strong> é a opção 2: o Spring <strong>com decisões padrão já tomadas</strong>. Quatro peças fazem isso:</p>
+        <ul>
+          <li><strong>Starters</strong>: "pacotes de dependências". Você adiciona <code>spring-boot-starter-web</code> e ganha Spring MVC (para fazer controllers), o Jackson (JSON) e o Tomcat, em versões que funcionam juntas.</li>
+          <li><strong>Auto-configuração</strong>: o Boot olha o que está no seu projeto e configura sozinho. Achou o driver do PostgreSQL e uma URL de banco? Cria a conexão. Achou o starter web? Sobe um servidor HTTP.</li>
+          <li><strong>Tomcat embutido</strong>: o servidor web vem <strong>dentro</strong> da aplicação. Você gera um <code>.jar</code> e roda com <code>java -jar loja.jar</code>; não precisa instalar servidor à parte.</li>
+          <li><strong>Configuração externa</strong>: <code>application.properties</code> ou <code>application.yml</code> para trocar o que precisar (porta, banco, logs) sem mexer no código.</li>
+        </ul>
+        <p>Onde a analogia não é literal: a "cozinha montada" do Boot não é fixa. Tudo que ele configura sozinho você pode sobrescrever: basta declarar a sua versão e o Boot recua.</p>
+      </div>
+
+      <p>Na prática, o projeto nasce no <strong>Spring Initializr</strong> (start.spring.io ou pela IDE): você escolhe Java 17, Maven ou Gradle e os starters. Cada starter vira uma dependência no <code>pom.xml</code>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">pom.xml (trecho)</span><span class="lang-badge xml">XML</span></div>
+<pre>&lt;<span class="tp">dependency</span>&gt;                                          <span class="cm">&lt;!-- API REST: Spring MVC + Tomcat + JSON --&gt;</span>
+  &lt;<span class="tp">groupId</span>&gt;org.springframework.boot&lt;/<span class="tp">groupId</span>&gt;
+  &lt;<span class="tp">artifactId</span>&gt;<span class="st">spring-boot-starter-web</span>&lt;/<span class="tp">artifactId</span>&gt;
+&lt;/<span class="tp">dependency</span>&gt;
+&lt;<span class="tp">dependency</span>&gt;                                          <span class="cm">&lt;!-- banco com JPA/Hibernate --&gt;</span>
+  &lt;<span class="tp">groupId</span>&gt;org.springframework.boot&lt;/<span class="tp">groupId</span>&gt;
+  &lt;<span class="tp">artifactId</span>&gt;<span class="st">spring-boot-starter-data-jpa</span>&lt;/<span class="tp">artifactId</span>&gt;
+&lt;/<span class="tp">dependency</span>&gt;
+<span class="cm">&lt;!-- sem &lt;version&gt;: o "pai" do Spring Boot já escolhe versões compatíveis --&gt;</span></pre>
+      </div>
+
+      <p>A classe principal é pequena. Uma anotação faz três trabalhos:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">LojaApplication.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@SpringBootApplication</span>   <span class="cm">// = @Configuration + @EnableAutoConfiguration + @ComponentScan</span>
+<span class="kw">public class</span> <span class="tp">LojaApplication</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">SpringApplication</span>.<span class="fn">run</span>(<span class="tp">LojaApplication</span>.<span class="kw">class</span>, args);  <span class="cm">// liga o Spring e sobe o Tomcat</span>
+    }
+}</pre>
+      </div>
+      <p>O <code>@ComponentScan</code> procura classes anotadas <strong>no pacote desta classe e nos subpacotes</strong>. Guarde isso: vai explicar um erro daqui a pouco.</p>
+
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="./mvnw spring-boot:run"></span><span class="cursor"></span><br><span class="out">... Tomcat initialized with port 8080 (http)</span><br><span class="out">... Tomcat started on port 8080 (http) with context path '/'</span><br><span class="out">... Started LojaApplication in 2.41 seconds (process running for 2.8)</span></div>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> <code>Web server failed to start. Port 8080 was already in use.</code> Você deixou outra instância rodando (muitas vezes na própria IDE). Pare a outra execução ou mude a porta com <code>server.port=8081</code>.</div></div>
+
+      <h3 class="mt-md">application.yml e profiles</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">src/main/resources/application.yml</span><span class="lang-badge yml">YAML</span></div>
+<pre><span class="var">server</span>:
+  <span class="var">port</span>: <span class="num">8080</span>
+<span class="var">spring</span>:
+  <span class="var">datasource</span>:
+    <span class="var">url</span>: <span class="st">jdbc:postgresql://localhost:5432/loja</span>
+    <span class="var">username</span>: <span class="st">loja</span>
+    <span class="var">password</span>: <span class="st">${DB_SENHA}</span>     <span class="cm"># vem de variável de ambiente: senha nunca vai para o Git</span></pre>
+      </div>
+      <p>Um <strong>profile</strong> é um conjunto de configurações por ambiente. Você cria <code>application-dev.yml</code> (banco local) e <code>application-prod.yml</code> (banco de produção) e escolhe qual ativar com <code>spring.profiles.active=dev</code> ou com a variável de ambiente <code>SPRING_PROFILES_ACTIVE=prod</code>. O mesmo <code>.jar</code> roda em qualquer ambiente; só muda a configuração.</p>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Spring e Spring Boot são a mesma coisa?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Mostre a relação (um está em cima do outro) e cite as peças concretas do Boot.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-quote">Não. O Spring é o framework: injeção de dependência, web, dados, segurança. O Spring Boot é uma camada por cima que já decide a configuração padrão: starters, auto-configuração e Tomcat embutido. No meu projeto, adicionei o starter web e o de JPA, coloquei a URL do banco no application.yml e em poucos minutos a API estava respondendo, rodando com java -jar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 5. INJEÇÃO DE DEPENDÊNCIA ═══════════════════ -->
+  <section class="step-section" id="injecao">
+    <div class="step-header">
+      <div class="step-number sn-yellow">5</div>
+      <div>
+        <div class="step-title">🔌 IoC e injeção de dependência</div>
+        <div class="step-sub">quem cria os objetos não é você: é o Spring</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o chef e o fornecedor</div>
+        <p>Um chef não sai da cozinha para comprar tomate no meio do serviço. Ele <strong>diz do que precisa</strong> ("preciso de tomate, queijo e massa") e o restaurante garante que um <strong>fornecedor entregue</strong> tudo antes de ele começar. Se amanhã o fornecedor mudar, o chef nem percebe: a receita é a mesma.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Sem Spring, cada classe faz <code>new</code> das coisas que usa: ela mesma "vai ao mercado". <strong>IoC</strong> (Inversion of Control, "inversão de controle") inverte isso: quem cria e liga os objetos é o <strong>container do Spring</strong>, não o seu código. Os objetos que o Spring cria e gerencia se chamam <strong>beans</strong>.</p>
+        <p><strong>Injeção de dependência</strong> (DI) é o jeito de fazer IoC: a classe <strong>declara</strong> o que precisa (normalmente nos parâmetros do construtor) e o Spring <strong>entrega</strong> os beans prontos ao criá-la.</p>
+        <p>Como o Spring sabe quais classes viram bean? Pelas anotações de <strong>estereótipo</strong>, encontradas pelo <code>@ComponentScan</code>:</p>
+        <ul>
+          <li><code>@Component</code>: bean genérico.</li>
+          <li><code>@Service</code>: bean com regra de negócio (é um <code>@Component</code> com nome mais claro).</li>
+          <li><code>@Repository</code>: acesso a dados; também traduz exceções de banco para exceções do Spring. Com Spring Data, nem precisa: a interface já vira bean.</li>
+          <li><code>@RestController</code>: bean que atende HTTP e devolve o retorno dos métodos como JSON (<code>@Controller</code> + <code>@ResponseBody</code>).</li>
+        </ul>
+      </div>
+
+      <div class="lado-a-lado">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">❌ sem injeção</span><span class="lang-badge java">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">PedidoService</span> {
+    <span class="cm">// a classe "vai ao mercado" sozinha:</span>
+    <span class="cm">// presa ao e-mail para sempre e</span>
+    <span class="cm">// impossível de testar sem mandar e-mail</span>
+    <span class="kw">private final</span> <span class="tp">Notificador</span> notificador =
+        <span class="kw">new</span> <span class="tp">NotificadorEmail</span>();
+}</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">✅ injeção por construtor</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Service</span>
+<span class="kw">public class</span> <span class="tp">PedidoService</span> {
+    <span class="kw">private final</span> <span class="tp">Notificador</span> notificador;  <span class="cm">// final: nunca nulo</span>
+
+    <span class="kw">public</span> <span class="fn">PedidoService</span>(<span class="tp">Notificador</span> notificador) {
+        <span class="kw">this</span>.notificador = notificador;  <span class="cm">// o Spring entrega</span>
+    }
+}</pre>
+        </div>
+      </div>
+      <p>Com <strong>um único construtor</strong>, o Spring injeta sem precisar de <code>@Autowired</code> (é assim desde o Spring 4.3). E no teste unitário você nem precisa do Spring: <code>new PedidoService(new NotificadorFalso())</code>.</p>
+
+      <p>Você vai ver muito código antigo assim, com <strong>injeção em campo</strong>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">funciona, mas evite</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Autowired</span>
+<span class="kw">private</span> <span class="tp">Notificador</span> notificador;   <span class="cm">// não pode ser final, esconde a dependência e o teste precisa do Spring (ou de reflexão)</span></pre>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível ao subir a aplicação:</strong><br><code>Parameter 0 of constructor in com.loja.PedidoService required a bean of type 'com.loja.Notificador' that could not be found.</code><br>Tradução: "você pediu um Notificador, mas nenhuma classe virou bean desse tipo". Causas comuns: esqueceu o <code>@Component</code>/<code>@Service</code> na implementação, ou a classe está <strong>fora do pacote</strong> da <code>LojaApplication</code> (o <code>@ComponentScan</code> não enxerga).</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Armadilha de entrevista:</strong> por padrão, cada bean é <strong>singleton</strong>: existe <strong>um único objeto</strong> para a aplicação inteira, atendendo todas as requisições ao mesmo tempo. Então <strong>não guarde dado de usuário em campo</strong> de um Service (ex.: <code>private Usuario usuarioAtual</code>): duas pessoas simultâneas vão sobrescrever uma à outra.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Por que a injeção por construtor é a preferida?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque deixa a aplicação mais rápida</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque deixa a dependência explícita, permite final e facilita o teste sem Spring</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o @Autowired em campo foi removido no Spring Boot 3</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Desempenho é igual e o @Autowired em campo ainda funciona. O ganho é de design: dependências visíveis, imutáveis e fáceis de trocar no teste."></div>
+      </div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada anotação ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="rc" data-porque="@RestController = @Controller + @ResponseBody: o retorno vira JSON.">@RestController</li>
+          <li data-par="sv" data-porque="@Service marca o bean onde mora a regra de negócio.">@Service</li>
+          <li data-par="rp" data-porque="@Repository marca o acesso a dados (e traduz exceções do banco).">@Repository</li>
+          <li data-par="rb" data-porque="@RequestBody converte o JSON do corpo num objeto Java.">@RequestBody</li>
+          <li data-par="pv" data-porque="@PathVariable lê um pedaço da URL, como o 42 de /produtos/42.">@PathVariable</li>
+          <li data-par="va" data-porque="@Valid dispara o Bean Validation; se falhar, a resposta é 400.">@Valid</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="rc">atende HTTP e devolve JSON</li>
+          <li data-par="sv">guarda a regra de negócio</li>
+          <li data-par="rp">conversa com o banco de dados</li>
+          <li data-par="rb">transforma o JSON do corpo em objeto</li>
+          <li data-par="pv">pega o id que veio na URL</li>
+          <li data-par="va">manda conferir as regras do DTO</li>
+        </ul>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Injeção de dependência é colocar @Autowired." (Isso é só uma das formas de pedir a injeção, e nem a recomendada. Faltou o conceito: quem cria os objetos é o container, não a classe.)</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Injeção de dependência é a classe declarar do que precisa e o container do Spring entregar pronto, em vez de ela dar new. Eu uso por construtor, com os campos final. No meu projeto de estudo isso ficou claro na hora de testar o Service: passei um repositório falso no construtor e testei a regra sem subir banco nem Spring.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> o conceito (quem cria é o container), a prática (construtor + final) e o benefício que você sentiu de verdade (teste simples).</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 6. CAMADAS ═══════════════════ -->
+  <section class="step-section" id="camadas">
+    <div class="step-header">
+      <div class="step-number sn-mint">6</div>
+      <div>
+        <div class="step-title">🧱 Controller → Service → Repository</div>
+        <div class="step-sub">cada camada com um trabalho só</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o restaurante por dentro</div>
+        <p>O <strong>garçom</strong> anota o pedido e confere se faz sentido ("X-salada sem pão? não dá"), mas não cozinha. O <strong>cozinheiro</strong> sabe as receitas e as regras da casa ("o combo vem com refri"). A <strong>despensa</strong> guarda os ingredientes; ninguém da cozinha precisa saber em qual prateleira está cada coisa, só pede.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <ul>
+          <li><strong>Controller</strong> (o garçom): traduz HTTP em Java e Java em HTTP. Lê URL, corpo e parâmetros, chama o Service e escolhe o status. <strong>Não tem regra de negócio.</strong></li>
+          <li><strong>Service</strong> (o cozinheiro): a <strong>regra de negócio</strong>. "Não pode haver dois produtos com o mesmo nome", "cliente VIP tem 10% de desconto". Não sabe nada de HTTP.</li>
+          <li><strong>Repository</strong> (a despensa): busca e salva dados. Não decide nada.</li>
+        </ul>
+        <p>Por que separar? Para que cada mudança tenha <strong>um lugar só</strong>: trocar o banco mexe no Repository; mudar uma regra mexe no Service; mudar a URL mexe no Controller. E a regra no Service pode ser testada sem HTTP e sem banco. (Essa ideia é o começo de arquitetura em camadas; a Arquitetura Hexagonal leva isso adiante no Cap 04.)</p>
+      </div>
+
+      <p>As três camadas de uma busca por id, de cima para baixo:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoController.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@RestController</span>                       <span class="cm">// atende HTTP; o retorno vira JSON</span>
+<span class="dec">@RequestMapping</span>(<span class="st">"/produtos"</span>)          <span class="cm">// prefixo de todas as rotas daqui</span>
+<span class="kw">public class</span> <span class="tp">ProdutoController</span> {
+    <span class="kw">private final</span> <span class="tp">ProdutoService</span> service;
+    <span class="kw">public</span> <span class="fn">ProdutoController</span>(<span class="tp">ProdutoService</span> service) { <span class="kw">this</span>.service = service; }
+
+    <span class="dec">@GetMapping</span>(<span class="st">"/{id}"</span>)                <span class="cm">// GET /produtos/42</span>
+    <span class="kw">public</span> <span class="tp">ProdutoResponse</span> <span class="fn">buscar</span>(<span class="dec">@PathVariable</span> <span class="tp">Long</span> id) {
+        <span class="kw">return</span> service.<span class="fn">buscar</span>(id);      <span class="cm">// nenhuma regra aqui: só repassa</span>
+    }
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoService.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Service</span>
+<span class="kw">public class</span> <span class="tp">ProdutoService</span> {
+    <span class="kw">private final</span> <span class="tp">ProdutoRepository</span> repo;
+    <span class="kw">public</span> <span class="fn">ProdutoService</span>(<span class="tp">ProdutoRepository</span> repo) { <span class="kw">this</span>.repo = repo; }
+
+    <span class="kw">public</span> <span class="tp">ProdutoResponse</span> <span class="fn">buscar</span>(<span class="tp">Long</span> id) {
+        <span class="tp">Produto</span> p = repo.<span class="fn">findById</span>(id)              <span class="cm">// devolve Optional&lt;Produto&gt;</span>
+            .<span class="fn">orElseThrow</span>(() -&gt; <span class="kw">new</span> <span class="tp">NaoEncontradoException</span>(<span class="st">"Produto "</span> + id + <span class="st">" não existe"</span>));
+        <span class="kw">return</span> <span class="tp">ProdutoResponse</span>.<span class="fn">de</span>(p);                 <span class="cm">// entidade vira DTO (seção 9)</span>
+    }
+}</pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⌨️</span><div class="warning-content"><strong>Primeira lambda do capítulo:</strong> <code>() -&gt; new NaoEncontradoException(...)</code> quer dizer "se não achar, crie esta exceção". A sua IDE (IntelliJ, VS Code) pode <strong>desenhar</strong> a seta como <code>→</code>, porque algumas fontes juntam os caracteres. Mas você <strong>digita dois caracteres</strong>: o hífen <code>-</code> e depois o sinal de maior <code>&gt;</code>. Se digitar <code>→</code>, o Java não compila. (Lambdas são do Cap 02.)</div></div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoRepository.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="kw">public interface</span> <span class="tp">ProdutoRepository</span> <span class="kw">extends</span> <span class="tp">JpaRepository</span>&lt;<span class="tp">Produto</span>, <span class="tp">Long</span>&gt; {
+    <span class="cm">// vazio mesmo! save, findById, findAll, deleteById... já vêm prontos (seção 8)</span>
+}</pre>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Um POST atravessando as camadas">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="9" data-y="50" data-troca="7:✅<b>Angular</b><small>“Salvo!”</small>;8:😕<b>Angular</b><small>mostra o erro</small>">🅰️<b>Angular</b><small>a tela</small></div>
+          <div class="ator caixa" data-x="30" data-y="50" data-brilha="2">🚪<b>Controller</b><small>HTTP</small></div>
+          <div class="ator caixa" data-x="51" data-y="50" data-brilha="3" data-treme="8">🧠<b>Service</b><small>regra</small></div>
+          <div class="ator caixa" data-x="72" data-y="50" data-brilha="4">📦<b>Repository</b><small>dados</small></div>
+          <div class="ator caixa" data-x="92" data-y="50" data-brilha="5">🗄️<b>Banco</b></div>
+          <div class="ator pacote" data-passos="1-2" data-x="9" data-y="18" data-pos="2:30,18">POST /produtos</div>
+          <div class="ator pacote azul" data-passos="3" data-x="30" data-y="18" data-pos="3:51,18">criar(dto)</div>
+          <div class="ator pacote roxo" data-passos="4" data-x="51" data-y="18" data-pos="4:72,18">save(produto)</div>
+          <div class="ator pacote" data-passos="5" data-x="72" data-y="18" data-pos="5:90,18">INSERT</div>
+          <div class="ator pacote verde" data-passos="6-7" data-x="92" data-y="82" data-pos="6:30,82;7:9,82">201 Created</div>
+          <div class="ator pacote vermelho" data-passos="8" data-x="51" data-y="82" data-pos="8:9,82">409 Conflict</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O usuário preenche o cadastro e o Angular manda <b>POST /produtos</b> com o JSON <code>{"nome":"Mouse","preco":89.90}</code>.</li>
+          <li>O <b>Controller</b> recebe: o Spring converte o JSON num objeto (o DTO) e confere o formato. Só isso. O garçom não cozinha.</li>
+          <li>O Controller chama <b>service.criar(dto)</b>. É uma chamada de método Java comum, não outra requisição HTTP. O Service aplica a regra: "já existe produto com esse nome?"</li>
+          <li>Regra ok: o Service transforma o DTO numa entidade e pede <b>repo.save(produto)</b>.</li>
+          <li>O <b>Repository</b> (com o JPA por trás) gera o SQL <b>INSERT</b> e o banco grava, devolvendo o id 43.</li>
+          <li>O resultado volta pelas camadas até o Controller, que escolhe o status: <b>201 Created</b> com <code>Location: /produtos/43</code>.</li>
+          <li>A resposta chega ao Angular, que mostra "Salvo!".</li>
+          <li>E se o nome já existisse? O <b>Service</b> lança uma exceção, e um tratador central (seção 10) transforma em <b>409 Conflict</b>. O Controller nem precisou de <code>if</code>.</li>
+        </ol>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Em qual camada isso mora?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="ctrl"><span class="cl-balde-nome">🚪 Controller</span></div>
+          <div class="cl-balde" data-b="srv"><span class="cl-balde-nome">🧠 Service</span></div>
+          <div class="cl-balde" data-b="repo"><span class="cl-balde-nome">📦 Repository</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="ctrl" data-porque="Ler a URL é traduzir HTTP: trabalho do Controller." data-dica="Quem conhece URL e HTTP?">Ler o id que veio na URL</button>
+          <button class="cl-carta" data-b="ctrl" data-porque="Escolher o status HTTP é papel do Controller." data-dica="O Service não sabe o que é status HTTP.">Devolver 201 Created com Location</button>
+          <button class="cl-carta" data-b="ctrl" data-porque="@Valid no parâmetro do Controller confere o formato na porta." data-dica="É conferência de formato, na entrada.">Pedir a validação do corpo com @Valid</button>
+          <button class="cl-carta" data-b="srv" data-porque="Regra de negócio: Service." data-dica="Isso é uma regra da loja, não de HTTP nem de tabela.">Não deixar cadastrar dois produtos com o mesmo nome</button>
+          <button class="cl-carta" data-b="srv" data-porque="Desconto é regra de negócio." data-dica="É uma decisão do negócio.">Calcular o desconto do cliente VIP</button>
+          <button class="cl-carta" data-b="srv" data-porque="Decidir que 'não achar' é um erro é regra: o Service lança a exceção." data-dica="Quem decide o que fazer quando não acha?">Lançar NaoEncontradoException</button>
+          <button class="cl-carta" data-b="repo" data-porque="Consultar dados: Repository (findByNome)." data-dica="É busca no banco.">Buscar produtos pelo nome no banco</button>
+          <button class="cl-carta" data-b="repo" data-porque="save() é do Repository." data-dica="É gravar no banco.">Gravar o produto na tabela</button>
+        </div>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O primeiro erro de quem liga Angular e Spring:</strong> no console do navegador aparece <code>Access to XMLHttpRequest at 'http://localhost:8080/produtos' from origin 'http://localhost:4200' has been blocked by CORS policy</code>. O navegador bloqueia chamadas para outra "origem" (outra porta conta!) a menos que a API autorize. Em desenvolvimento, <code>@CrossOrigin(origins = "http://localhost:4200")</code> no controller resolve; em projetos maiores, uma configuração global de CORS. Note: o erro aparece no <strong>navegador</strong>; pelo curl funciona.</div></div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Onde você coloca a regra de negócio? Por que não no Controller?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Responda com o papel de cada camada e um motivo prático (teste, reuso).</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-quote">No Service. O Controller só traduz HTTP: lê o pedido, chama o Service e escolhe o status. Na API de produtos que eu fiz, a regra de "nome não pode repetir" ficou no Service, então eu testei essa regra com um teste unitário simples, sem subir servidor. E se um dia a mesma regra for chamada por uma fila em vez de HTTP, ela já está no lugar certo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 7. LIGA PONTOS 1 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-main">7</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · parada 1: o caminho do pedido</div>
+        <div class="step-sub">puxe os cabos entre as peças que conversam</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (e <em>com o quê</em> elas se ligam) passa a imagem de quem já montou um sistema, não só decorou definições. Aqui você treina exatamente isso: para cada par de peças, qual é a "cola" certa.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP03" data-cap="cap03" data-so="front-ctrl,ctrl-service,service-repo"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 8. JPA ═══════════════════ -->
+  <section class="step-section" id="jpa">
+    <div class="step-header">
+      <div class="step-number sn-blue">8</div>
+      <div>
+        <div class="step-title">🗄️ Spring Data JPA: o banco sem escrever SQL</div>
+        <div class="step-sub">entidade, repository e métodos derivados</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o tradutor juramentado</div>
+        <p>Você fala português (objetos Java), o banco fala outra língua (tabelas e SQL). Em vez de aprender a língua inteira para cada conversa, você contrata um <strong>tradutor</strong>: entrega um objeto e diz "guarda isso"; ele escreve o pedido na língua do banco e traz a resposta de volta em português.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <ul>
+          <li><strong>ORM</strong> (Object-Relational Mapping): a técnica de mapear classes para tabelas e objetos para linhas.</li>
+          <li><strong>JPA</strong> (Jakarta Persistence API): a <strong>especificação</strong> Java do ORM, as anotações e interfaces padrão (no Spring Boot 3, o pacote é <code>jakarta.persistence</code>, não mais <code>javax</code>).</li>
+          <li><strong>Hibernate</strong>: a <strong>implementação</strong> mais usada da JPA; é o "tradutor" que gera o SQL.</li>
+          <li><strong>Spring Data JPA</strong>: uma camada do Spring por cima disso que <strong>cria o Repository para você</strong> a partir de uma interface.</li>
+        </ul>
+        <p>Onde a analogia não é literal: o tradutor não é perfeito. Ele às vezes gera SQL ineficiente (o famoso problema N+1, no Cap 05), e você precisa saber ler o SQL que ele produz.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Produto.java (a entidade)</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Entity</span>                                   <span class="cm">// esta classe é uma tabela (produto)</span>
+<span class="kw">public class</span> <span class="tp">Produto</span> {
+    <span class="dec">@Id</span>                                   <span class="cm">// chave primária</span>
+    <span class="dec">@GeneratedValue</span>(strategy = <span class="tp">GenerationType</span>.IDENTITY)  <span class="cm">// o banco gera o id</span>
+    <span class="kw">private</span> <span class="tp">Long</span> id;
+    <span class="kw">private</span> <span class="tp">String</span> nome;
+    <span class="kw">private</span> <span class="tp">BigDecimal</span> preco;               <span class="cm">// dinheiro: BigDecimal, nunca double</span>
+
+    <span class="kw">protected</span> <span class="fn">Produto</span>() {}                 <span class="cm">// o JPA exige um construtor sem argumentos</span>
+    <span class="cm">// construtor com nome e preço + getters</span>
+}</pre>
+      </div>
+      <p>Repare que a entidade é <strong>classe</strong>, não <code>record</code>: o JPA precisa de construtor vazio e de alterar campos por dentro, e o record é imutável (Cap 02).</p>
+
+      <h3 class="mt-md">Métodos derivados: o nome do método vira a consulta</h3>
+      <p>O Spring Data lê o <strong>nome</strong> do método na interface e gera a consulta sozinho:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoRepository.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="kw">public interface</span> <span class="tp">ProdutoRepository</span> <span class="kw">extends</span> <span class="tp">JpaRepository</span>&lt;<span class="tp">Produto</span>, <span class="tp">Long</span>&gt; {
+    <span class="tp">List</span>&lt;<span class="tp">Produto</span>&gt; <span class="fn">findByNomeContainingIgnoreCase</span>(<span class="tp">String</span> trecho);
+    <span class="tp">List</span>&lt;<span class="tp">Produto</span>&gt; <span class="fn">findByPrecoLessThan</span>(<span class="tp">BigDecimal</span> limite);
+    <span class="kw">boolean</span> <span class="fn">existsByNome</span>(<span class="tp">String</span> nome);          <span class="cm">// perfeito para a regra "nome não repete"</span>
+}</pre>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Método</th><th>SQL que o Hibernate gera (simplificado)</th></tr>
+        <tr><td><code>findById(7)</code> (já vem pronto)</td><td><code>select ... from produto where id = 7</code></td></tr>
+        <tr><td><code>findByNomeContainingIgnoreCase("mou")</code></td><td><code>... where upper(nome) like upper('%mou%')</code></td></tr>
+        <tr><td><code>findByPrecoLessThan(100)</code></td><td><code>... where preco &lt; 100</code></td></tr>
+        <tr><td><code>existsByNome("Mouse")</code></td><td>uma consulta que só verifica se existe ao menos uma linha</td></tr>
+      </table></div>
+      <p>Para consultas que o nome não expressa bem, existe <code>@Query("select p from Produto p where ...")</code>, escrita em JPQL (parecida com SQL, mas usando os nomes das classes e atributos Java).</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> escreveu <code>findByNomee</code> (com dois "e")? A aplicação <strong>nem sobe</strong>: <code>No property 'nomee' found for type 'Produto'</code>. Parece ruim, mas é bom: o erro aparece na hora de iniciar, não na mão do usuário.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Para ver o SQL gerado enquanto estuda: <code>spring.jpa.show-sql=true</code> no <code>application.properties</code>. Em produção, desligue. E <code>spring.jpa.hibernate.ddl-auto=update</code> (o Hibernate altera as tabelas sozinho) é cômodo no estudo, mas perigoso em produção; lá se usam ferramentas de migração como Flyway ou Liquibase.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Você declarou <code>List&lt;Produto&gt; findByCategoria(String c);</code> mas a entidade <code>Produto</code> não tem atributo <code>categoria</code>. O que acontece?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O método sempre devolve uma lista vazia</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">A aplicação falha ao iniciar, avisando que não existe a propriedade</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O Hibernate cria a coluna categoria automaticamente</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="O Spring Data monta as consultas derivadas ao iniciar e confere os nomes contra a entidade. Nome errado: a aplicação não sobe."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">JPA é a especificação de ORM do Java, o Hibernate implementa, e o Spring Data cria os repositórios a partir de interfaces. No meu projeto, o ProdutoRepository era só uma interface com findByNomeContainingIgnoreCase e existsByNome; eu ligava o show-sql para conferir o SQL gerado, porque sei que o ORM pode gerar consultas ruins se eu não olhar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> separa os três nomes (que muita gente mistura), mostra uso real e termina com maturidade: você não confia cegamente na ferramenta.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 9. DTO E VALIDAÇÃO ═══════════════════ -->
+  <section class="step-section" id="dto">
+    <div class="step-header">
+      <div class="step-number sn-purple">9</div>
+      <div>
+        <div class="step-title">📋 DTO e Bean Validation</div>
+        <div class="step-sub">o que entra e sai pela porta, conferido na porta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a ficha da recepção × o prontuário</div>
+        <p>Na clínica, você preenche uma <strong>ficha</strong> na recepção: nome, telefone, convênio. A recepcionista confere na hora ("faltou o telefone"). Lá dentro, o médico tem um <strong>prontuário</strong> completo, com histórico e anotações internas, que <strong>nunca</strong> é entregue inteiro a quem está no balcão.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>DTO</strong> (Data Transfer Object, "objeto de transferência de dados") é a ficha: um objeto feito só para <strong>entrar ou sair pela API</strong>. A <strong>entidade</strong> (<code>@Entity</code>) é o prontuário: o modelo interno, ligado ao banco. Por que não devolver a entidade direto?</p>
+        <ul>
+          <li><strong>Vazamento</strong>: a entidade <code>Usuario</code> tem <code>senhaHash</code>; devolvê-la expõe o que não devia.</li>
+          <li><strong>Acoplamento</strong>: renomeou uma coluna? Sem DTO, o JSON muda junto e o front quebra.</li>
+          <li><strong>Formato certo para cada caso</strong>: o que o cliente manda para criar (sem id) é diferente do que ele recebe (com id).</li>
+        </ul>
+        <p>Desde o Java 17, o DTO ideal é um <strong>record</strong>: imutável, uma linha, sem getters na mão.</p>
+        <p><strong>Bean Validation</strong> é a recepcionista: anotações como <code>@NotBlank</code> e <code>@Positive</code> declaram as regras de <strong>formato</strong>, e o <code>@Valid</code> no Controller manda o Spring conferir antes de chamar o seu método. Precisa do starter <code>spring-boot-starter-validation</code> (anotações em <code>jakarta.validation.constraints</code>).</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoRequest.java e ProdutoResponse.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="cm">// o que ENTRA no POST (sem id: quem escolhe é o servidor)</span>
+<span class="kw">public record</span> <span class="tp">ProdutoRequest</span>(
+    <span class="dec">@NotBlank</span>(message = <span class="st">"nome é obrigatório"</span>) <span class="tp">String</span> nome,
+    <span class="dec">@NotNull</span> <span class="dec">@Positive</span> <span class="tp">BigDecimal</span> preco
+) {}
+
+<span class="cm">// o que SAI na resposta</span>
+<span class="kw">public record</span> <span class="tp">ProdutoResponse</span>(<span class="tp">Long</span> id, <span class="tp">String</span> nome, <span class="tp">BigDecimal</span> preco) {
+    <span class="kw">public static</span> <span class="tp">ProdutoResponse</span> <span class="fn">de</span>(<span class="tp">Produto</span> p) {          <span class="cm">// entidade → DTO</span>
+        <span class="kw">return new</span> <span class="tp">ProdutoResponse</span>(p.<span class="fn">getId</span>(), p.<span class="fn">getNome</span>(), p.<span class="fn">getPreco</span>());
+    }
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoController.java (o POST)</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@PostMapping</span>
+<span class="kw">public</span> <span class="tp">ResponseEntity</span>&lt;<span class="tp">ProdutoResponse</span>&gt; <span class="fn">criar</span>(<span class="dec">@RequestBody</span> <span class="dec">@Valid</span> <span class="tp">ProdutoRequest</span> req) {
+    <span class="tp">ProdutoResponse</span> criado = service.<span class="fn">criar</span>(req);       <span class="cm">// só chega aqui se passou no @Valid</span>
+    <span class="tp">URI</span> local = <span class="tp">URI</span>.<span class="fn">create</span>(<span class="st">"/produtos/"</span> + criado.<span class="fn">id</span>());
+    <span class="kw">return</span> <span class="tp">ResponseEntity</span>.<span class="fn">created</span>(local).<span class="fn">body</span>(criado);  <span class="cm">// 201 + header Location</span>
+}</pre>
+      </div>
+      <p>Mandou <code>{"nome": "", "preco": -5}</code>? O seu método <strong>nem é chamado</strong>. O Spring lança <code>MethodArgumentNotValidException</code> e, sem nenhum tratamento seu, responde assim:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">resposta padrão (400)</span><span class="lang-badge json">JSON</span></div>
+<pre>{ <span class="st">"timestamp"</span>: <span class="st">"2026-12-14T19:02:11.412+00:00"</span>, <span class="st">"status"</span>: <span class="num">400</span>,
+  <span class="st">"error"</span>: <span class="st">"Bad Request"</span>, <span class="st">"path"</span>: <span class="st">"/produtos"</span> }</pre>
+      </div>
+      <p>Funciona, mas o front não sabe <strong>qual</strong> campo estava errado. Na próxima seção você deixa essa resposta útil.</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> você colocou <code>@NotBlank</code> no record e o <code>@Valid</code> no Controller, mas o nome vazio <strong>passa</strong> mesmo assim. Duas causas comuns: falta o <code>spring-boot-starter-validation</code> no <code>pom.xml</code> (desde o Boot 2.3 ele não vem dentro do starter web), ou faltou o <code>@Valid</code> no parâmetro.</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Formato × regra de negócio:</strong> "nome não pode ser vazio" é formato (DTO). "Nome não pode repetir" precisa consultar o banco: é regra, mora no <strong>Service</strong>.</div></div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Por que usar DTO em vez de devolver a entidade direto?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Dois motivos concretos bastam. Um exemplo de vazamento convence.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-quote">Para separar o contrato da API do modelo do banco. Se eu devolvo a entidade, qualquer campo novo vaza, inclusive coisa sensível, e qualquer mudança na tabela quebra o front. No meu projeto, uso records como DTO: ProdutoRequest com as validações para entrada e ProdutoResponse para saída. Assim o front recebe exatamente o que precisa.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 10. ERROS ═══════════════════ -->
+  <section class="step-section" id="erros">
+    <div class="step-header">
+      <div class="step-number sn-red">10</div>
+      <div>
+        <div class="step-title">🚑 Tratamento de erros com @RestControllerAdvice</div>
+        <div class="step-sub">exceção vira resposta padronizada, num lugar só</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a central de atendimento</div>
+        <p>Numa loja grande, cada vendedor não inventa seu jeito de lidar com reclamação. Qualquer problema é <strong>encaminhado à central</strong>, que responde sempre no mesmo formato: protocolo, motivo, o que fazer. O vendedor só diz "isso é com a central".</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O Service, quando algo dá errado, <strong>lança uma exceção</strong> com significado (<code>NaoEncontradoException</code>, <code>NomeDuplicadoException</code>). Uma classe com <code>@RestControllerAdvice</code> é a central: ela "escuta" todos os controllers e, com <code>@ExceptionHandler</code>, converte cada tipo de exceção numa resposta HTTP (status + JSON). Resultado: nenhum <code>try/catch</code> nos controllers, e o mesmo formato de erro na API inteira.</p>
+        <p>No Spring Boot 3 (Spring 6), existe um formato pronto e padronizado para o corpo do erro: <code>ProblemDetail</code>, que segue a RFC 9457 ("Problem Details for HTTP APIs").</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">NaoEncontradoException.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">NaoEncontradoException</span> <span class="kw">extends</span> <span class="tp">RuntimeException</span> {   <span class="cm">// unchecked (Cap 02)</span>
+    <span class="kw">public</span> <span class="fn">NaoEncontradoException</span>(<span class="tp">String</span> msg) { <span class="kw">super</span>(msg); }
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">TratadorDeErros.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@RestControllerAdvice</span>                                  <span class="cm">// vale para todos os controllers</span>
+<span class="kw">public class</span> <span class="tp">TratadorDeErros</span> {
+
+    <span class="dec">@ExceptionHandler</span>(<span class="tp">NaoEncontradoException</span>.<span class="kw">class</span>)      <span class="cm">// quando esta exceção subir...</span>
+    <span class="kw">public</span> <span class="tp">ProblemDetail</span> <span class="fn">naoEncontrado</span>(<span class="tp">NaoEncontradoException</span> ex) {
+        <span class="kw">return</span> <span class="tp">ProblemDetail</span>.<span class="fn">forStatusAndDetail</span>(<span class="tp">HttpStatus</span>.NOT_FOUND, ex.<span class="fn">getMessage</span>());  <span class="cm">// ...vira 404</span>
+    }
+
+    <span class="dec">@ExceptionHandler</span>(<span class="tp">NomeDuplicadoException</span>.<span class="kw">class</span>)
+    <span class="kw">public</span> <span class="tp">ProblemDetail</span> <span class="fn">duplicado</span>(<span class="tp">NomeDuplicadoException</span> ex) {
+        <span class="kw">return</span> <span class="tp">ProblemDetail</span>.<span class="fn">forStatusAndDetail</span>(<span class="tp">HttpStatus</span>.CONFLICT, ex.<span class="fn">getMessage</span>());      <span class="cm">// 409</span>
+    }
+}</pre>
+      </div>
+      <p>Agora o <code>GET /produtos/99</code> responde com status <strong>404</strong> e header <code>Content-Type: application/problem+json</code>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">resposta</span><span class="lang-badge json">JSON</span></div>
+<pre>{
+  <span class="st">"type"</span>: <span class="st">"about:blank"</span>,
+  <span class="st">"title"</span>: <span class="st">"Not Found"</span>,
+  <span class="st">"status"</span>: <span class="num">404</span>,
+  <span class="st">"detail"</span>: <span class="st">"Produto 99 não existe"</span>,
+  <span class="st">"instance"</span>: <span class="st">"/produtos/99"</span>
+}</pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Faça o mesmo para <code>MethodArgumentNotValidException</code> (a do <code>@Valid</code>): percorra <code>ex.getBindingResult().getFieldErrors()</code> e devolva a lista "campo: mensagem". Aí o front consegue pintar de vermelho o campo certo.</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Não faça um handler genérico de <code>Exception</code> que devolve a mensagem crua</strong> para o cliente: você vaza detalhes internos (nome de tabela, stack trace). Para o inesperado, devolva um 500 genérico e <strong>registre o detalhe no log</strong>.</div></div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Eu coloco try/catch em todos os métodos do controller e devolvo uma mensagem de erro." (Funciona num projeto de 3 endpoints. Com 30, cada um responde erro de um jeito, e o front sofre.)</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu trato erro de forma centralizada: o Service lança exceções com significado, como NaoEncontradoException, e um @RestControllerAdvice converte cada uma no status certo, usando ProblemDetail como corpo. No meu projeto de estudo, isso tirou todos os try/catch dos controllers e o front passou a receber sempre o mesmo formato: 404 para id inexistente, 409 para nome repetido e 400 com a lista de campos inválidos.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra o mecanismo (exceção → advice → status), cita o padrão moderno do Boot 3 e o resultado para quem consome a API.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 11. PEÇA POR PEÇA ═══════════════════ -->
+  <section class="step-section" id="pecas">
+    <div class="step-header">
+      <div class="step-number sn-green">11</div>
+      <div>
+        <div class="step-title">🧩 Juntando as peças: a API inteira, peça por peça</div>
+        <div class="step-sub">o vídeo que monta o quadro completo</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Você já viu cada peça separada. Agora o Tico monta todas num tabuleiro, na ordem em que um pedido passa por elas, e mostra o que liga cada par: da tela Angular ao Controller, o DTO na porta, o Service, o Repository, o banco e o Advice cuidando dos erros.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-api-spring" aria-labelledby="v-pecas-api-spring"><video controls preload="none" playsinline poster="video/pecas-api-spring-capa.jpg" width="1920" height="1080"><source src="video/pecas-api-spring.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-api-spring"><b>🧩 Peça por peça · A API Spring, peça por peça</b> (1 min 55 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Uma API Spring tem poucas peças. Vamos montar uma, peça por peça, seguindo um pedido de verdade.</li><li><strong>Tico:</strong> Tudo começa na tela, feita em Angular. O usuário clica em Produtos.</li><li><strong>Lia:</strong> E pra onde vai esse clique?</li><li><strong>Tico:</strong> Vira uma requisição HTTP, que chega no Controller, a porta de entrada da API.</li><li><strong>Tico:</strong> O Controller não decide nada. Ele recebe o pedido, confere o formato e passa a bola.</li><li><strong>Lia:</strong> Confere como? E se o nome do produto vier vazio?</li><li><strong>Tico:</strong> O que entra pela porta é um DTO, um record com as regras de formato. Nome vazio? Volta um 400 na hora.</li><li><strong>Tico:</strong> Com o formato certo, o Controller chama o Service. É aqui que mora a regra de negócio.</li><li><strong>Beto:</strong> Então eu escrevo o SQL direto no Service?</li><li><strong>Tico:</strong> Não! O Service pede ao Repository. Com Spring Data, ele é só uma interface, e o Spring escreve o SQL por você.</li><li><strong>Tico:</strong> O Repository conversa com o banco, aqui um PostgreSQL, usando JPA.</li><li><strong>Tico:</strong> Os dados voltam pelo mesmo caminho, viram DTO de novo e chegam na tela como JSON, com status 200.</li><li><strong>Lia:</strong> E se o produto não existir?</li><li><strong>Beto:</strong> Aí estoura uma exceção e o usuário vê um erro feio de 500?</li><li><strong>Tico:</strong> Não se tiver o Advice. Ele pega a exceção num lugar só e devolve um 404 bem explicado.</li><li><strong>Tico:</strong> Recapitulando: tela, Controller, DTO, Service, Repository e banco. E o Advice cuidando dos erros.</li><li><strong>Tico:</strong> Na entrevista, conte essa viagem em ordem, com um exemplo seu. Isso mostra que você enxerga o sistema inteiro.</li></ol></details></figure>
+      <h3 class="mt-md">O caminho completo, em texto</h3>
+      <ol class="passos-num">
+        <li><span><strong>Angular</strong> manda <code>GET /produtos/42</code> (HTTP; resposta esperada em JSON).</span></li>
+        <li><span><strong>Controller</strong> recebe; o Spring converte a URL e o corpo; o <code>@Valid</code> confere o <strong>DTO</strong>.</span></li>
+        <li><span><strong>Service</strong> aplica as regras de negócio; se algo estiver errado, lança uma exceção.</span></li>
+        <li><span><strong>Repository</strong> (interface do Spring Data) pede ao <strong>JPA/Hibernate</strong>, que gera o SQL para o <strong>banco</strong>.</span></li>
+        <li><span>Na volta: entidade vira DTO, o Controller escolhe o status, o Jackson gera o JSON. Se houve exceção, o <strong>Advice</strong> a transforma em 404/409/400.</span></li>
+      </ol>
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pede <em>"Me explica o que acontece desde o clique na tela até o dado voltar do banco, numa API Spring"</em>. Narre a viagem em ordem, com um exemplo concreto, citando o que liga cada peça.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Pegando o meu projeto de produtos: o usuário abre a tela de um produto e o Angular faz um GET /produtos/42. Isso chega no ProdutoController, que lê o 42 com @PathVariable e chama o ProdutoService, que eu recebo por injeção no construtor. O Service chama o repository.findById; o Spring Data com Hibernate gera o select e consulta o PostgreSQL. Se não acha, o Service lança NaoEncontradoException e o meu @RestControllerAdvice devolve 404 com ProblemDetail. Se acha, converto a entidade num record ProdutoResponse, e o Spring devolve 200 com o JSON. Cada camada tem um trabalho só, e é por isso que eu consigo testar a regra do Service sem subir o servidor."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 12. SWAGGER ═══════════════════ -->
+  <section class="step-section" id="swagger">
+    <div class="step-header">
+      <div class="step-number sn-yellow">12</div>
+      <div>
+        <div class="step-title">📖 Documentação: OpenAPI e Swagger</div>
+        <div class="step-sub">o cardápio da API, gerado pelo próprio código</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o cardápio</div>
+        <p>Ninguém entra num restaurante e pergunta ao cozinheiro, prato por prato, o que dá para pedir. Existe um <strong>cardápio</strong>: nome do prato, ingredientes, preço. Melhor ainda se o cardápio for impresso direto da cozinha: mudou a receita, mudou o cardápio.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>OpenAPI</strong> é a <strong>especificação</strong>: um formato padrão (JSON ou YAML) que descreve todos os endpoints, parâmetros, corpos e respostas de uma API. <strong>Swagger</strong> é o nome das <strong>ferramentas</strong> em volta, principalmente o <strong>Swagger UI</strong>, a página web que lê essa especificação e permite testar cada endpoint com um botão "Try it out". (Muita gente fala "Swagger" para as duas coisas.)</p>
+        <p>No Spring Boot 3, a biblioteca <strong>springdoc-openapi</strong> lê os seus controllers e gera a especificação sozinha:</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">pom.xml (trecho)</span><span class="lang-badge xml">XML</span></div>
+<pre>&lt;<span class="tp">dependency</span>&gt;
+  &lt;<span class="tp">groupId</span>&gt;org.springdoc&lt;/<span class="tp">groupId</span>&gt;
+  &lt;<span class="tp">artifactId</span>&gt;<span class="st">springdoc-openapi-starter-webmvc-ui</span>&lt;/<span class="tp">artifactId</span>&gt;
+  &lt;<span class="tp">version</span>&gt;2.x.x&lt;/<span class="tp">version</span>&gt;   <span class="cm">&lt;!-- a linha 2.x é a do Boot 3; confira a compatível com o seu --&gt;</span>
+&lt;/<span class="tp">dependency</span>&gt;</pre>
+      </div>
+      <p>Suba a aplicação e abra <code>http://localhost:8080/swagger-ui.html</code> (a especificação crua fica em <code>/v3/api-docs</code>). Para enriquecer a descrição: <code>@Operation(summary = "Busca um produto pelo id")</code> no método e <code>@Tag(name = "Produtos")</code> na classe.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Diferencial para citar:</strong> o que você viu é <em>code-first</em> (o código gera o contrato). Existe também <em>contract-first</em> (API-first): o time escreve o arquivo OpenAPI antes e gera código a partir dele, útil quando front e back trabalham em paralelo.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu documento a API com OpenAPI usando o springdoc: ele gera a especificação a partir dos controllers e o Swagger UI permite testar no navegador. No meu projeto de estudo, isso substituiu a coleção de requisições que eu mantinha à mão, e a documentação nunca ficava desatualizada porque nascia do código.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> separa especificação e ferramenta, e mostra o ganho real: documentação viva.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 13. SEGURANÇA ═══════════════════ -->
+  <section class="step-section" id="seguranca">
+    <div class="step-header">
+      <div class="step-number sn-red">13</div>
+      <div>
+        <div class="step-title">🔐 Segurança em noção: autenticação, autorização, JWT, 401 × 403</div>
+        <div class="step-sub">o mínimo que você precisa saber explicar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o prédio comercial</div>
+        <p>Na portaria, você mostra o documento e recebe um <strong>crachá</strong> com validade de um dia: isso é provar <strong>quem você é</strong>. Depois, cada catraca lê o crachá e decide se você <strong>pode entrar</strong> naquele andar: visitante vai ao 3º, só funcionário vai ao 10º. Nenhuma catraca liga para a portaria: o crachá já carrega o que ela precisa saber.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <ul>
+          <li><strong>Autenticação</strong> = quem é você? (a portaria). Falhou → <strong>401 Unauthorized</strong> (o nome é histórico e confunde: na prática significa "não autenticado").</li>
+          <li><strong>Autorização</strong> = o que você pode fazer? (a catraca). Sei quem é, mas não pode → <strong>403 Forbidden</strong>.</li>
+          <li><strong>JWT</strong> (JSON Web Token, lê-se "jót") é o crachá: um texto em três partes separadas por ponto, <code>cabeçalho.dados.assinatura</code>. Os dados (<em>claims</em>) dizem quem é o usuário, seus papéis e a validade (<code>exp</code>). A <strong>assinatura</strong> prova que foi o servidor quem emitiu e que ninguém alterou.</li>
+          <li>O cliente manda o token em toda requisição, no header <code>Authorization: Bearer &lt;token&gt;</code>. O servidor só confere a assinatura e a validade: não guarda sessão (<strong>stateless</strong>, lembra?).</li>
+        </ul>
+        <p>No Spring, quem faz isso é o <strong>Spring Security</strong>: uma cadeia de filtros que roda <strong>antes</strong> do seu Controller.</p>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>JWT é assinado, não criptografado.</strong> O meio do token é só Base64: qualquer pessoa decodifica e lê. Nunca coloque senha ou dado sensível nele. E como ele vale até expirar, use validade curta.</div></div>
+
+      <div class="filme" data-filme data-titulo="🎬 Token, 200, 401 e 403">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="11" data-y="50" data-treme="6,7" data-troca="3:🔑<b>Angular</b><small>guardou o token</small>">🅰️<b>Angular</b><small>Ana logando</small></div>
+          <div class="ator caixa" data-x="47" data-y="50" data-brilha="2,4" data-treme="6,7">🔐<b>Spring Security</b><small>filtros</small></div>
+          <div class="ator caixa" data-x="85" data-y="50" data-brilha="5" data-apaga="6,7">🚪<b>Controller</b></div>
+          <div class="ator pacote" data-passos="1-2" data-x="11" data-y="18" data-pos="2:47,18">POST /login</div>
+          <div class="ator pacote verde" data-passos="3" data-x="47" data-y="82" data-pos="3:11,82">token JWT</div>
+          <div class="ator pacote azul" data-passos="4-5" data-x="11" data-y="18" data-pos="4:47,18;5:85,18">GET + Bearer</div>
+          <div class="ator rotulo" data-passos="5" data-x="66" data-y="82">200 OK ✅</div>
+          <div class="ator pacote vermelho" data-passos="6" data-x="11" data-y="18" data-pos="6:47,18">GET sem token</div>
+          <div class="ator rotulo" data-passos="6" data-x="47" data-y="84">401: quem é você?</div>
+          <div class="ator pacote roxo" data-passos="7" data-x="11" data-y="18" data-pos="7:47,18">DELETE + token</div>
+          <div class="ator rotulo" data-passos="7" data-x="47" data-y="84">403: sei quem é, mas não pode</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A Ana digita e-mail e senha. O Angular manda <b>POST /login</b> (por HTTPS, sempre: a senha viaja no corpo).</li>
+          <li>O Spring Security confere a senha (o banco guarda só o <b>hash</b> dela, nunca a senha em texto).</li>
+          <li>Senha certa: a API devolve um <b>JWT</b> assinado, com "quem é" e "até quando vale". O Angular guarda o token.</li>
+          <li>Agora todo pedido leva o crachá: <b>GET /pedidos</b> com <code>Authorization: Bearer …</code>. O filtro confere a assinatura e a validade.</li>
+          <li>Token válido: o pedido segue até o Controller, que responde <b>200 OK</b>. A API não precisou lembrar de nada da Ana.</li>
+          <li>Um pedido <b>sem token</b> (ou com token vencido) é barrado no filtro: <b>401</b>. O Controller nem fica sabendo.</li>
+          <li>A Ana, com token válido de usuária comum, tenta <b>DELETE /produtos/7</b>, que exige papel ADMIN. O filtro sabe quem ela é, mas ela não pode: <b>403</b>.</li>
+        </ol>
+      </div>
+
+      <p>Em código, as regras de acesso ficam num bean <code>SecurityFilterChain</code>. Só para você reconhecer (estes parâmetros com <code>-&gt;</code> também são lambdas):</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">SegurancaConfig.java (trecho)</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Bean</span>
+<span class="tp">SecurityFilterChain</span> <span class="fn">filtros</span>(<span class="tp">HttpSecurity</span> http) <span class="kw">throws</span> <span class="tp">Exception</span> {
+    <span class="kw">return</span> http
+        .<span class="fn">csrf</span>(csrf -&gt; csrf.<span class="fn">disable</span>())       <span class="cm">// API stateless com token, sem cookie de sessão</span>
+        .<span class="fn">authorizeHttpRequests</span>(auth -&gt; auth
+            .<span class="fn">requestMatchers</span>(<span class="tp">HttpMethod</span>.GET, <span class="st">"/produtos/**"</span>).<span class="fn">permitAll</span>()       <span class="cm">// qualquer um lê</span>
+            .<span class="fn">requestMatchers</span>(<span class="tp">HttpMethod</span>.DELETE, <span class="st">"/produtos/**"</span>).<span class="fn">hasRole</span>(<span class="st">"ADMIN"</span>) <span class="cm">// senão: 403</span>
+            .<span class="fn">anyRequest</span>().<span class="fn">authenticated</span>())                               <span class="cm">// sem token: 401</span>
+        .<span class="fn">oauth2ResourceServer</span>(o -&gt; o.<span class="fn">jwt</span>(<span class="tp">Customizer</span>.<span class="fn">withDefaults</span>()))   <span class="cm">// valida JWT</span>
+        .<span class="fn">build</span>();
+}</pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Susto previsível:</strong> você adiciona o <code>spring-boot-starter-security</code> e, de repente, <strong>todos</strong> os endpoints respondem 401 e o log mostra <code>Using generated security password: ...</code>. Não quebrou nada: o Spring Security, por padrão, protege tudo. Você precisa declarar as suas regras (como acima).</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Um usuário logado, com token válido, tenta acessar uma rota só de administradores. Qual status?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">401 Unauthorized</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">403 Forbidden</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">404 Not Found</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="A API sabe quem ele é (autenticado), mas ele não tem permissão (autorização): 403. O 401 é para quando não dá para saber quem é."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Autenticação é provar quem você é; autorização é o que você pode fazer. Por isso 401 é "não sei quem você é" e 403 é "sei, mas você não pode". Em API REST eu usaria JWT: o login devolve um token assinado e o front manda no header Authorization em cada requisição, então o servidor continua stateless. Implementei isso num projeto de estudo com Spring Security, com GET público e DELETE só para ADMIN.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> a diferença em uma frase, o mapeamento para status, e o fluxo do token. <em>Se você nunca implementou</em>, troque a última frase por: "ainda não implementei do zero, mas estudei o fluxo e sei onde as regras ficam no Spring Security". Honesto e ainda mostra conhecimento.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 14. ACTUATOR ═══════════════════ -->
+  <section class="step-section" id="actuator">
+    <div class="step-header">
+      <div class="step-number sn-mint">14</div>
+      <div>
+        <div class="step-title">🩺 Actuator em noção: a API dizendo como está</div>
+        <div class="step-sub">health, métricas e o cuidado de não expor demais</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o painel do carro</div>
+        <p>Você não abre o capô a cada quilômetro para ver se o motor está bem: olha o <strong>painel</strong>. Temperatura, combustível, luz de alerta. Só que o painel fica <strong>dentro</strong> do carro, não pintado na lataria para qualquer um ver.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>Spring Boot Actuator</strong> (starter <code>spring-boot-starter-actuator</code>) adiciona endpoints de <strong>monitoramento</strong> prontos. O mais usado é <code>/actuator/health</code>, que responde <code>{"status":"UP"}</code> se a aplicação (e o banco, por exemplo) está de pé. Ferramentas de infraestrutura, como o Kubernetes (Cap 10), chamam esse endereço para saber se devem mandar tráfego ou reiniciar a aplicação.</p>
+        <p>Por padrão, só o <code>health</code> fica exposto via HTTP. Os outros você libera de propósito: <code>management.endpoints.web.exposure.include=health,info,metrics</code>. As métricas podem alimentar Prometheus e Grafana (observabilidade, Cap 10).</p>
+      </div>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="curl http://localhost:8080/actuator/health"></span><span class="cursor"></span><br><span class="out">{"status":"UP"}</span></div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">Não libere <code>include=*</code> em produção sem proteção: endpoints como <code>env</code> e <code>heapdump</code> podem revelar configurações e dados da memória. Painel dentro do carro, não na lataria.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 15. LIGA PONTOS 2 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-main">15</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · parada 2: segurança e erros</div>
+        <div class="step-sub">o crachá e a central de atendimento</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Mesmo tabuleiro, novas missões: como a tela prova quem é o usuário, e como um erro de regra vira uma resposta decente.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP03" data-cap="cap03" data-so="front-seg,service-advice"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 16. ENTREVISTA SIMULADA ═══════════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-purple">16</div>
+      <div>
+        <div class="step-title">📹 Entrevista simulada: "PUT ou PATCH? E o que é idempotência?"</div>
+        <div class="step-sub">a resposta confiante e errada × a resposta certa e honesta</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead, o Beto é o candidato e o Tico pausa a gravação para comentar. Assista primeiro tentando responder junto, em voz alta.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-rest" aria-labelledby="v-entrevista-rest"><video controls preload="none" playsinline poster="video/entrevista-rest-capa.jpg" width="1920" height="1080"><source src="video/entrevista-rest.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-rest"><b>📹 Entrevista simulada · Entrevista simulada · PUT, PATCH e idempotência</b> (1 min 32 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, numa API REST, quando você usa PUT e quando usa PATCH? E o que é idempotência?</li><li><strong>Beto (candidato):</strong> Fácil! PUT é pra criar e PATCH é pra atualizar.</li><li><strong>Beto (candidato):</strong> E idempotência é a API não guardar estado entre as requisições. Por isso todo REST é idempotente.</li><li><strong>Tico (narrador):</strong> Pausa! O Beto respondeu com muita segurança, mas trocou os conceitos.</li><li><strong>Tico (narrador):</strong> Quem cria é o POST. E não guardar estado é ser stateless. Idempotência é outra coisa.</li><li><strong>Beto (candidato):</strong> PUT troca o recurso inteiro; PATCH muda só alguns campos. No meu projeto de estudo, usei PATCH pra mudar só o preço.</li><li><strong>Beto (candidato):</strong> Idempotente é: repetir a requisição deixa o servidor no mesmo estado. PUT é. POST não: dois cliques criam dois pedidos.</li><li><strong>Tico (narrador):</strong> Agora sim! Definição certa, um exemplo honesto do projeto dele e a consequência prática do clique duplo.</li><li><strong>Lia (tech lead):</strong> Boa. E o PATCH, é idempotente?</li><li><strong>Beto (candidato):</strong> Depende. Mudar o preço para 50 é. Somar 10 ao estoque não, porque cada repetição soma de novo.</li><li><strong>Tico (narrador):</strong> A regra: na dúvida, defina devagar e dê um exemplo. Confiança com conceito errado derruba mais que um não sei honesto.</li></ol></details></figure>
+
+      <h3 class="mt-md">O que aconteceu (para quem está sem som)</h3>
+      <div class="lado-a-lado">
+        <div class="robot-box" style="margin:0">
+          <div class="robot-title">❌ Tentativa 1: errar o conceito com confiança</div>
+          <div class="robot-quote">"Fácil! PUT é pra criar e PATCH é pra atualizar. E idempotência é a API não guardar estado entre as requisições. Por isso todo REST é idempotente."</div>
+          <ul style="margin-top:10px;font-size:.9rem">
+            <li><strong>Trocou PUT por POST</strong>: quem cria é o POST. PUT substitui.</li>
+            <li><strong>Confundiu idempotência com stateless</strong>: são ideias diferentes (seção 3).</li>
+            <li><strong>Certeza sem conferir</strong>: o "fácil!" aumenta o estrago. Um entrevistador perdoa um "deixa eu pensar"; não perdoa erro de conceito dito como verdade absoluta.</li>
+          </ul>
+        </div>
+        <div class="talk-box" style="margin:0">
+          <div class="talk-title">✅ Tentativa 2: definição + exemplo seu + consequência</div>
+          <div class="talk-quote">PUT troca o recurso inteiro; PATCH muda só alguns campos. No meu projeto de estudo, usei PATCH pra mudar só o preço. Idempotente é: repetir a requisição deixa o servidor no mesmo estado. PUT é. POST não: dois cliques criam dois pedidos.</div>
+          <div class="talk-why"><strong>Por que funcionou:</strong> definição curta e correta; um exemplo honesto (projeto de estudo, dito como projeto de estudo); e uma consequência prática que todo tech lead já viu acontecer: o pedido duplicado.</div>
+        </div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>O aprofundamento.</strong> A Lia puxa: "E o PATCH, é idempotente?". Boa resposta: <em>"Depende da implementação: 'preço = 50' é; 'estoque + 10' não é, porque cada repetição soma de novo."</em> Dizer "depende" e explicar <strong>do que depende</strong> é sinal de quem entendeu, não de quem decorou uma tabela.</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A regra do Tico:</strong> na dúvida, defina devagar e dê um exemplo. Confiança com conceito errado derruba mais do que um "não sei" honesto seguido de "mas eu raciocinaria assim...".</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 17. PERGUNTAS ═══════════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-blue">17</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>🟢 básica · 🟡 intermediária · 🔴 avançada/diferencial. As respostas usam a <strong>técnica da ponte</strong>: conceito em uma frase → "na prática, quando eu..." → resultado. Troque o exemplo pelo <strong>seu</strong>.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> O que é uma API REST?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É uma API que segue o estilo REST sobre HTTP: cada recurso tem uma URL com substantivo, a ação vem do verbo (GET, POST, PUT, PATCH, DELETE), a resposta usa status codes com significado e o servidor é stateless. Na minha API de produtos de estudo, /produtos e /produtos/{id} cobriam todo o CRUD só trocando o verbo. Resultado: rotas previsíveis, que o front entendia sem precisar perguntar."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Quais status codes você mais usa, e quando?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Penso por família: 2xx deu certo, 4xx erro de quem pediu, 5xx erro do servidor. No dia a dia: 200 para leitura, 201 com Location ao criar, 204 no DELETE, 400 para validação, 401 sem autenticação, 403 sem permissão, 404 quando não existe, 409 em conflito como nome duplicado, e 500 só para o inesperado. No meu projeto, deixei o status contar a verdade, e o front decidia a mensagem só olhando o código."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Qual a diferença entre PUT e PATCH? O que é idempotência?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"PUT substitui o recurso inteiro; PATCH altera só os campos enviados. Idempotente é quando repetir a mesma requisição deixa o servidor no mesmo estado: GET, PUT e DELETE são, POST não. Na prática, usei PATCH para mudar só o preço de um produto. E é por isso que um clique duplo num POST pode criar dois pedidos se ninguém tratar."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> O que o Spring Boot traz em relação ao Spring?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O Spring é o framework; o Boot é o Spring com a configuração padrão já decidida: starters que trazem dependências compatíveis, auto-configuração que olha o classpath e configura sozinha, e o Tomcat embutido, então a aplicação roda como um jar. Na prática, com o starter web e o de JPA e a URL do banco no application.yml, a minha API subiu em minutos, e eu uso profiles para separar dev e prod."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> O que é injeção de dependência? Por que por construtor?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É a classe declarar do que precisa e o container do Spring entregar pronto, em vez de ela fazer new: é a inversão de controle. Prefiro por construtor porque a dependência fica explícita, o campo pode ser final e o teste não precisa do Spring. No meu projeto, testei o Service passando um repositório falso no construtor, sem banco."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Como você organiza as camadas de uma API? Onde fica a regra de negócio?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Controller traduz HTTP, Service tem a regra de negócio, Repository acessa o banco. A regra fica no Service porque ele não depende de HTTP: dá para testar sozinho e reaproveitar se a mesma regra for chamada por outra entrada, como uma fila. No meu projeto, 'nome não repete' ficou no Service com existsByNome, e o Controller ficou só com o mapeamento."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Por que usar DTO em vez de devolver a entidade?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Para separar o contrato da API do modelo do banco: evita vazar campo sensível e evita que uma mudança na tabela quebre o front. Eu uso records: um Request com as validações de entrada e um Response para saída, com um método de conversão. Resultado: o front recebe só o que precisa e eu posso mudar a entidade com tranquilidade."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Como você valida os dados de entrada e trata os erros?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Formato eu valido com Bean Validation no DTO e @Valid no Controller; regra de negócio, no Service, lançando exceções com significado. Um @RestControllerAdvice converte cada exceção no status certo com ProblemDetail: 400 com os campos inválidos, 404, 409. Assim não tem try/catch nos controllers e todos os erros têm o mesmo formato."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Qual a diferença entre 401 e 403? O que é JWT?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"401 é falha de autenticação, 'não sei quem você é'; 403 é falha de autorização, 'sei quem é, mas você não pode'. JWT é um token assinado com os dados do usuário e a validade; o front manda no header Authorization: Bearer e o servidor só confere a assinatura, sem guardar sessão. Ele é assinado, não criptografado, então nada sensível vai dentro. (Se você não implementou: diga que estudou o fluxo e como faria.)"</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> O que significa a API ser stateless? Por que isso importa?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Significa que o servidor não guarda sessão do cliente: cada requisição traz tudo o que precisa, inclusive a identidade, no token. Isso importa para escalar: posso ter várias instâncias atrás de um balanceador e qualquer uma atende qualquer pedido. Por isso também nunca guardo dado de usuário em campo de um Service, que é singleton."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span> Como você versionaria uma API que já tem clientes?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Mudança compatível, como um campo novo opcional, não precisa de versão nova. Mudança que quebra, como renomear ou remover campo, vai para uma nova versão, normalmente na URL (/api/v2/produtos), mantendo a v1 por um período e avisando quem consome. O objetivo é não quebrar quem já depende da API. Também existe versão por header, mas na URL é mais fácil de ver e de testar."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span> Para que serve o Actuator? E a documentação com OpenAPI?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O Actuator expõe endpoints de saúde e métricas: o /actuator/health é o que o Kubernetes ou o balanceador chamam para saber se a aplicação está de pé, e as métricas podem ir para o Prometheus. Exponho só o necessário, porque alguns endpoints revelam detalhes internos. A documentação eu gero com springdoc: a especificação OpenAPI sai dos controllers e o Swagger UI deixa o front testar sozinho."</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 18. REVISÃO ═══════════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-yellow">18</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">clique na carta para virar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">As 4 partes de uma requisição HTTP?</div><div class="flip-v">Método, URL, headers e corpo (body).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">4xx × 5xx?</div><div class="flip-v">4xx: erro de quem pediu. 5xx: erro do servidor.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Idempotente, em uma frase?</div><div class="flip-v">Repetir a requisição deixa o servidor no mesmo estado. PUT e DELETE sim; POST não.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Stateless?</div><div class="flip-v">O servidor não guarda sessão: cada requisição traz tudo o que precisa.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que o Spring Boot adiciona ao Spring?</div><div class="flip-v">Starters, auto-configuração, Tomcat embutido e configuração externa.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que injeção por construtor?</div><div class="flip-v">Dependência explícita, campo final e teste sem Spring.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">JPA × Hibernate × Spring Data?</div><div class="flip-v">Especificação × implementação × camada que gera o Repository a partir da interface.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">401 × 403?</div><div class="flip-v">401: não sei quem você é. 403: sei, mas você não pode.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 19. TABULEIRO FINAL ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-main">19</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">a API inteira: ligue o que falta</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Todas as peças do capítulo no mesmo tabuleiro. Faltam as ligações do banco, da validação e da documentação. Se conseguir ligar tudo sem errar, você consegue desenhar essa API num quadro branco durante a entrevista.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP03" data-cap="cap03" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 20. CHECKLIST ═══════════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-green">20</div>
+      <div>
+        <div class="step-title">✅ Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue falar em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap03">
+        <li><label><input type="checkbox"> Sei explicar uma requisição e uma resposta HTTP (método, URL, headers, corpo, status) com um exemplo.</label></li>
+        <li><label><input type="checkbox"> Sei escolher o status certo (200, 201, 204, 400, 401, 403, 404, 409, 500) e explicar 4xx × 5xx.</label></li>
+        <li><label><input type="checkbox"> Sei explicar REST: recurso, verbos, URLs com substantivo, stateless e versionamento.</label></li>
+        <li><label><input type="checkbox"> Sei responder PUT × PATCH e o que é idempotência, sem confundir com stateless.</label></li>
+        <li><label><input type="checkbox"> Sei explicar o que o Spring Boot adiciona ao Spring (starters, auto-configuração, Tomcat embutido, profiles).</label></li>
+        <li><label><input type="checkbox"> Sei explicar injeção de dependência e por que prefiro injeção por construtor.</label></li>
+        <li><label><input type="checkbox"> Sei narrar a viagem de um pedido por Controller → Service → Repository → banco e dizer onde fica a regra.</label></li>
+        <li><label><input type="checkbox"> Sei explicar Spring Data JPA, métodos derivados e a diferença entre JPA e Hibernate.</label></li>
+        <li><label><input type="checkbox"> Sei responder por que usar DTO com Bean Validation e como centralizar erros com @RestControllerAdvice.</label></li>
+        <li><label><input type="checkbox"> Sei explicar autenticação × autorização, 401 × 403 e o fluxo de um JWT.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../02-java-moderno/" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 02 · Java 17 moderno</span></a>
+    <a href="../04-arquitetura-clean-code-solid/" class="next"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 04 · Arquitetura, Clean Code e SOLID</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga03.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

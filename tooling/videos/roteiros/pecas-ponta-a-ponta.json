@@ -1,0 +1,374 @@
+{
+  "tipo": "pecas",
+  "capitulo": "11-ia-ponta-a-ponta-simulado",
+  "titulo": "Uma entrega de ponta a ponta",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Uma entrega não começa no código nem termina no deploy. Vamos montar o caminho inteiro, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo começa numa história de usuário, com critérios de aceite combinados no refinamento."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E quem pega essa história pra fazer?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O dev. Antes de codar, ele desenha a solução: o contrato da á pê í, as tabelas, o que muda.",
+      "legenda": "O dev. Antes de codar, ele desenha a solução: o contrato da API, as tabelas, o que muda."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E eu posso pedir ajuda pro assistente de í á?",
+      "legenda": "E eu posso pedir ajuda pro assistente de IA?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Pode. Com um prompt claro e sem nenhum segredo. Mas tudo o que ele sugere, você lê e testa."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O código vai pro repositório numa branch, e o dev abre um pull request."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E quem confere esse código antes de entrar?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Um colega, no code review. E a pipeline: build, testes e análise de qualidade a cada push."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Opa! Um teste falhou!"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ótimo que falhou aqui, e não na mão do usuário. O Beto corrige, sobe de novo, e agora passa."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Aprovado, o deploy leva a nova versão pra produção, na nuvem."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Pronto, então acabou?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ainda não. O monitoramento mostra logs, métricas e alertas: a feature funciona de verdade?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "E o usuário usa, reclama, elogia. Esse feedback vira uma nova história no backlog."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Isso é visão de ponta a ponta: do refinamento ao monitoramento, e de volta ao começo."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "historia",
+      "nome": "História",
+      "sub": "com critérios de aceite",
+      "forma": "placa",
+      "cor": "#f7b731",
+      "x": -6,
+      "z": -2.5,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "dev",
+      "nome": "Dev",
+      "sub": "desenha e implementa",
+      "forma": "pessoa",
+      "cor": "#6c63ff",
+      "x": -2.5,
+      "z": -2.5,
+      "em": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "ia",
+      "nome": "Assistente de IA",
+      "sub": "sugere, o dev decide",
+      "forma": "caixa",
+      "cor": "#c084fc",
+      "x": -5.5,
+      "z": 1.5,
+      "em": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "repo",
+      "nome": "Repositório Git",
+      "sub": "branch + pull request",
+      "forma": "caixa",
+      "cor": "#f05032",
+      "x": 1,
+      "z": -2.5,
+      "em": [
+        7,
+        4
+      ]
+    },
+    {
+      "id": "ci",
+      "nome": "Pipeline CI/CD",
+      "sub": "build, testes, qualidade",
+      "forma": "engrenagem",
+      "cor": "#4e9bcd",
+      "x": 4.5,
+      "z": -2.5,
+      "em": [
+        9,
+        7
+      ]
+    },
+    {
+      "id": "prod",
+      "nome": "Produção",
+      "sub": "a versão no ar",
+      "forma": "nuvem",
+      "cor": "#0078d4",
+      "x": 5.5,
+      "z": 1.5,
+      "em": [
+        12,
+        8
+      ]
+    },
+    {
+      "id": "mon",
+      "nome": "Monitoramento",
+      "sub": "logs, métricas, alertas",
+      "forma": "tela",
+      "cor": "#06d6a0",
+      "x": 2,
+      "z": 2.5,
+      "em": [
+        14,
+        3
+      ]
+    },
+    {
+      "id": "user",
+      "nome": "Usuário",
+      "sub": "usa e dá feedback",
+      "forma": "pessoa",
+      "cor": "#ff6b6b",
+      "x": -1.5,
+      "z": 2.5,
+      "em": [
+        15,
+        2
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "historia",
+      "para": "dev",
+      "rotulo": "refinamento",
+      "em": [
+        4,
+        4
+      ]
+    },
+    {
+      "de": "dev",
+      "para": "ia",
+      "rotulo": "prompt + revisão",
+      "em": [
+        6,
+        3
+      ]
+    },
+    {
+      "de": "dev",
+      "para": "repo",
+      "rotulo": "pull request",
+      "em": [
+        7,
+        12
+      ]
+    },
+    {
+      "de": "repo",
+      "para": "ci",
+      "rotulo": "a cada push",
+      "em": [
+        9,
+        16
+      ]
+    },
+    {
+      "de": "ci",
+      "para": "prod",
+      "rotulo": "deploy",
+      "em": [
+        12,
+        2
+      ]
+    },
+    {
+      "de": "prod",
+      "para": "mon",
+      "rotulo": "logs + métricas",
+      "em": [
+        14,
+        5
+      ]
+    },
+    {
+      "de": "user",
+      "para": "historia",
+      "rotulo": "feedback",
+      "em": [
+        15,
+        7
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "historia",
+      "para": "dev",
+      "texto": "critérios",
+      "em": [
+        4,
+        6
+      ]
+    },
+    {
+      "de": "dev",
+      "para": "ia",
+      "texto": "prompt",
+      "em": [
+        6,
+        4
+      ]
+    },
+    {
+      "de": "ia",
+      "para": "dev",
+      "texto": "sugestão",
+      "em": [
+        6,
+        16
+      ]
+    },
+    {
+      "de": "dev",
+      "para": "repo",
+      "texto": "commit",
+      "em": [
+        7,
+        6
+      ]
+    },
+    {
+      "de": "ci",
+      "para": "prod",
+      "texto": "versão 1.4",
+      "em": [
+        12,
+        5
+      ]
+    },
+    {
+      "de": "user",
+      "para": "historia",
+      "texto": "nova ideia",
+      "em": [
+        15,
+        8
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "historia",
+      "em": [
+        2,
+        7
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "ci",
+      "em": [
+        10,
+        2
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "ci",
+      "em": [
+        11,
+        18
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "mon",
+      "em": [
+        14,
+        11
+      ],
+      "tipo": "brilho"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        3,
+        6
+      ],
+      "texto": "O combinado vem antes",
+      "sub": "história + critérios de aceite"
+    },
+    {
+      "em": [
+        11,
+        18
+      ],
+      "texto": "A pipeline protege a main",
+      "sub": "falhou aqui, não na mão do usuário"
+    },
+    {
+      "em": [
+        16,
+        15
+      ],
+      "texto": "Visão de ponta a ponta",
+      "sub": "do refinamento ao feedback"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        7,
+        1
+      ],
+      "arquivo": "PedidoServiceTest.java",
+      "codigo": "@Test\nvoid filtraPedidosPorPeriodo() {\n  var lista = service.filtrar(inicio, fim);\n  assertEquals(2, lista.size());\n}"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "Uma entrega, de ponta a ponta"
+  }
+}

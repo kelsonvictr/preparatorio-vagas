@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Git, testes com JUnit 5 e Mockito, SonarQube e CI/CD explicados do zero, com o que costuma cair na entrevista e como responder.">
+<title>Cap 09 · Git, testes, qualidade e CI/CD | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas em toda fonte mono deste capítulo (regra do workspace) */
+  pre, code, .terminal, .terminal-body, .git-trilho, .sonar-painel{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  /* comandos longos não estouram a tela do celular */
+  .terminal-body{overflow-x:auto}
+  .terminal-body .typed{max-width:none}
+  .terminal-body .err{color:#ff7b7b}
+  .terminal-body .ok{color:var(--accent7)}
+  /* listas numeradas de passos */
+  ol.steps, ol.passos{margin:10px 0 14px 22px;display:grid;gap:6px;color:var(--text-dim)}
+  ol.steps li strong, ol.passos li strong{color:var(--text)}
+  /* selos das linguagens que o shared não tem */
+  .lang-badge.java{background:rgba(248,152,32,.16);color:#ffb35c}
+  .lang-badge.yaml{background:rgba(203,23,30,.16);color:#ff8a8a}
+  .lang-badge.ts{background:rgba(49,120,198,.18);color:#7fb0ee}
+  /* nível das perguntas */
+  .nivel{font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(255,255,255,.07)}
+  /* trilho do git desenhado em texto */
+  .git-trilho{background:var(--code-bg);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px 18px;margin:14px 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;white-space:pre;overflow-x:auto;color:#cdd6f4}
+  .git-trilho .m{color:var(--accent7);font-weight:700}
+  .git-trilho .f{color:var(--accent5);font-weight:700}
+  /* mini painel do Sonar */
+  .sonar-painel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+  .sonar-painel div{background:rgba(78,155,205,.08);border:1px solid rgba(78,155,205,.3);border-radius:12px;padding:10px 12px;font-size:.82rem;color:var(--text-dim)}
+  .sonar-painel b{display:block;font-size:1.05rem;color:var(--text);font-family:'Nunito',sans-serif}
+  .sonar-painel .falha{border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.08)}
+  .sonar-painel .falha b{color:var(--accent2)}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>✅ Cap 09 · Git, testes e CI/CD</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('git-basico')"><span class="dot" style="background:var(--accent2)"></span> Git do zero: commit</a>
+    <a class="sidebar-link" onclick="goTo('branches')"><span class="dot" style="background:var(--accent2)"></span> Branch, merge, rebase e conflito</a>
+    <a class="sidebar-link" onclick="goTo('pr-review')"><span class="dot" style="background:var(--accent6)"></span> Pull request e fluxos de trabalho</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('piramide')"><span class="dot" style="background:var(--accent3)"></span> A pirâmide de testes</a>
+    <a class="sidebar-link" onclick="goTo('junit-mockito')"><span class="dot" style="background:var(--accent7)"></span> JUnit 5 + Mockito</a>
+    <a class="sidebar-link" onclick="goTo('cobertura-tdd')"><span class="dot" style="background:var(--accent3)"></span> Cobertura, TDD e Angular</a>
+    <a class="sidebar-link" onclick="goTo('sonar')"><span class="dot" style="background:var(--sonar)"></span> SonarQube e quality gate</a>
+    <a class="sidebar-link" onclick="goTo('devops-cicd')"><span class="dot" style="background:var(--accent4)"></span> DevOps e CI/CD</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent7)"></span> Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent5)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent6)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🌿 🧪 📡 🚀</div>
+  <span class="hero-badge">Cap 09 · Preparatório Vagas</span>
+  <h1>Git, testes, qualidade e CI/CD</h1>
+  <p class="subtitle">O caminho de uma mudança no código: do seu commit, passando pela revisão do time, pelos testes e pelo SonarQube, até chegar em produção. E como contar isso numa entrevista sem decorar nem inventar.</p>
+  <div class="vaga-pede"><span>Git</span><span>Testes unitários</span><span>JUnit 5 + Mockito</span><span>SonarQube</span><span>DevOps</span><span>CI/CD</span><span class="dif">Azure Pipelines (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+<div class="tldr-box">
+  <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+  <ul>
+    <li><strong>Git</strong> guarda o histórico do código em <strong>commits</strong> (fotos com mensagem). Cada tarefa vive numa <strong>branch</strong> e volta para a <strong>main</strong> por <strong>merge</strong> ou <strong>rebase</strong>.</li>
+    <li>Nada entra na main sem <strong>pull request</strong>: alguém do time revisa (code review) e o pipeline precisa estar verde.</li>
+    <li><strong>Pirâmide de testes</strong>: muitos <strong>unitários</strong> (rápidos, isolados), alguns de <strong>integração</strong> (com banco, Spring de pé), poucos <strong>e2e</strong> (navegador de ponta a ponta).</li>
+    <li>No unitário de um service, o repository vira um <strong>mock</strong> do Mockito: <code>when(...).thenReturn(...)</code> ensaia a resposta, <code>verify</code> confere a chamada, e o teste segue o <strong>AAA</strong> (Arrange, Act, Assert).</li>
+    <li><strong>SonarQube</strong> lê o código sem executá-lo e acha bugs, vulnerabilidades, code smells, duplicação e mede cobertura. O <strong>quality gate</strong> é a catraca: falhou, o pipeline para.</li>
+    <li><strong>CI/CD</strong>: a cada push, uma esteira faz build → testes → Sonar → empacota → deploy. <strong>Entrega contínua</strong> deixa pronto para produção com um clique; <strong>implantação contínua</strong> vai sozinha.</li>
+  </ul>
+</div>
+
+<!-- ══════════════ 1. POR QUE CAI ══════════════ -->
+<section class="step-section" id="por-que">
+  <div class="step-header">
+    <div class="step-number sn-yellow">1</div>
+    <div>
+      <div class="step-title">🎯 Por que isso cai na entrevista</div>
+      <div class="step-sub">o entrevistador quer saber se você trabalha em time sem quebrar nada</div>
+    </div>
+  </div>
+  <div class="card">
+    <p>Java, Spring e Angular mostram que você sabe <strong>escrever</strong> código. Este capítulo mostra que você sabe <strong>entregar</strong> código num time. Por trás das perguntas sobre Git, testes e pipeline, o entrevistador está tentando descobrir três coisas:</p>
+    <ol class="steps">
+      <li><strong>Você trabalha bem com outras pessoas no mesmo código?</strong> Sabe criar branch, resolver conflito, abrir pull request e receber comentário de review sem drama.</li>
+      <li><strong>Você se preocupa em não quebrar o que já funciona?</strong> Escreve teste, entende por que existe mock, olha o relatório do Sonar.</li>
+      <li><strong>Você enxerga o caminho até produção?</strong> Vagas desse perfil pedem "visão de ponta a ponta, do refinamento à implantação". Saber explicar um pipeline é a prova mais rápida disso.</li>
+    </ol>
+    <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Boa notícia: este é o assunto em que dá para ter <strong>experiência real</strong> antes do primeiro emprego. Um projeto seu no GitHub com branches, PRs, testes e um pipeline do GitHub Actions rodando é algo que você pode mostrar na tela. Ao longo do capítulo, a sugestão é: faça isso num projeto de estudo e fale <em>dele</em> na entrevista.</div></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 2. GIT DO ZERO ══════════════ -->
+<section class="step-section" id="git-basico">
+  <div class="step-header">
+    <div class="step-number sn-red">2</div>
+    <div>
+      <div class="step-title">Git do zero: repositório e commit</div>
+      <div class="step-sub">o "salvar jogo" do código, com data, autor e motivo</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: os pontos de salvamento do videogame</div>
+      <p>No videogame você salva antes do chefão. Se der errado, volta para aquele ponto. Agora imagine que cada salvamento guarda também <strong>quem salvou</strong>, <strong>quando</strong> e uma <strong>frase dizendo o que tinha acontecido</strong> ("passei da fase 3"). E que você pode voltar para qualquer salvamento antigo, ou comparar dois deles para ver exatamente o que mudou. Isso é o Git.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>Git</strong> é um <strong>sistema de controle de versão</strong>: um programa que guarda o histórico de mudanças de uma pasta de projeto. Ele é <strong>distribuído</strong>: cada pessoa tem o histórico completo no próprio computador, não só no servidor.</p>
+      <p style="margin-top:10px"><strong>Repositório</strong> é a pasta do projeto que o Git acompanha (o histórico fica escondido na subpasta <code>.git</code>). <strong>Commit</strong> é um ponto de salvamento: uma "foto" de como os arquivos estavam, com autor, data, mensagem e um identificador único (o <em>hash</em>, como <code>3f2a1c9</code>).</p>
+      <p style="margin-top:10px">Onde a analogia não é literal: o Git não salva o jogo inteiro a cada vez de um jeito burro. Ele guarda os arquivos de forma eficiente e consegue mostrar só a diferença (o <strong>diff</strong>) entre dois commits.</p>
+    </div>
+
+    <h3 style="margin:22px 0 8px">As três áreas: por que existe o <code>git add</code></h3>
+    <p>Iniciante sempre pergunta: "por que preciso de <code>add</code> <em>e</em> de <code>commit</code>?". Porque o Git tem três lugares:</p>
+    <ol class="passos">
+      <li><strong>Diretório de trabalho</strong>: os arquivos que você edita no editor.</li>
+      <li><strong>Staging area</strong> (área de preparação): onde você escolhe <em>o que</em> vai entrar no próximo commit. O <code>git add</code> põe arquivos aqui.</li>
+      <li><strong>Repositório local</strong>: o histórico. O <code>git commit</code> pega o que está no staging e grava como um ponto de salvamento.</li>
+    </ol>
+    <p>Isso permite fazer commits pequenos e com um assunto só, mesmo que você tenha mexido em várias coisas. Veja o primeiro commit de uma API de produtos, comando por comando, com o que aparece na tela:</p>
+
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · pasta api-produtos</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="git init"></span><br><span class="out">Initialized empty Git repository in /home/dev/api-produtos/.git/</span><br><span class="prompt">$</span> <span class="typed" data-text="git status"></span><br><span class="out">On branch main</span><br><span class="out">No commits yet</span><br><span class="out">Untracked files:</span><br><span class="out">&nbsp;&nbsp;(use "git add &lt;file&gt;..." to include in what will be committed)</span><br><span class="out err">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pom.xml</span><br><span class="out err">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;src/</span><br><span class="prompt">$</span> <span class="typed" data-text="git add ."></span><br><span class="prompt">$</span> <span class="typed" data-text='git commit -m "feat: cadastro de produtos"'></span><br><span class="out">[main (root-commit) 3f2a1c9] feat: cadastro de produtos</span><br><span class="out">&nbsp;5 files changed, 120 insertions(+)</span><br><span class="prompt">$</span> <span class="typed" data-text="git log --oneline"></span><span class="cursor"></span><br><span class="out">3f2a1c9 (HEAD -&gt; main) feat: cadastro de produtos</span></div>
+    </div>
+    <p>Lendo a tela: <code>Untracked files</code> são arquivos que o Git vê mas ainda não acompanha (aparecem em vermelho). <code>root-commit</code> avisa que é o primeiro commit. <code>HEAD -&gt; main</code> quer dizer "você está aqui, na branch main".</p>
+
+    <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível do primeiro commit:</strong> <code>Author identity unknown *** Please tell me who you are.</code> O Git não sabe quem você é. Rode uma vez na máquina: <code>git config --global user.name "Seu Nome"</code> e <code>git config --global user.email "voce@email.com"</code>. <br>E se aparecer <code>On branch master</code> em vez de <code>main</code>: é só a configuração padrão da sua versão do Git. <code>git config --global init.defaultBranch main</code> resolve para os próximos projetos.</div></div>
+
+    <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Local × remoto.</strong> Até aqui tudo está só no seu computador. O <strong>repositório remoto</strong> é a cópia no servidor (GitHub, GitLab, Azure Repos). <code>git push</code> envia seus commits para lá; <code>git pull</code> traz os commits dos colegas para a sua máquina; <code>git clone</code> baixa um repositório inteiro pela primeira vez.</div></div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Git é o controle de versão: cada commit é um ponto do histórico com autor e motivo. Na prática, no meu projeto de estudo da API de produtos, eu faço commits pequenos, de um assunto só, com mensagem clara. Isso me ajudou quando precisei achar em que momento um bug entrou: com o <code>git log</code> e o diff eu encontrei o commit em minutos.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> definição em uma frase, um hábito concreto e um resultado. Se você ainda não passou por isso, troque o final por algo que viveu de verdade, mesmo que pequeno.</div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 3. BRANCHES ══════════════ -->
+<section class="step-section" id="branches">
+  <div class="step-header">
+    <div class="step-number sn-red">3</div>
+    <div>
+      <div class="step-title">Branch, merge, rebase e conflito</div>
+      <div class="step-sub">trabalhar em paralelo sem pisar no pé de ninguém</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: o rascunho ao lado do documento oficial</div>
+      <p>Um time escreve um relatório. Ninguém edita direto a versão oficial: cada pessoa tira uma cópia, escreve a parte dela no rascunho e, quando fica bom, junta no oficial. Se duas pessoas mudaram <strong>a mesma frase</strong> de jeitos diferentes, alguém precisa sentar e decidir qual fica.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>Branch</strong> (ramo) é uma linha de desenvolvimento separada. A <strong>main</strong> é a linha oficial; cada tarefa ganha a sua branch (ex.: <code>feat/baixa-estoque</code>). Onde a analogia não é literal: a branch não copia os arquivos. Ela é só um <strong>ponteiro</strong> leve para um commit, por isso criar branch no Git é instantâneo.</p>
+      <p style="margin-top:10px"><strong>Merge</strong> junta o trabalho de uma branch em outra. <strong>Conflito</strong> acontece quando as duas branches mudaram as mesmas linhas e o Git não tem como adivinhar qual versão está certa.</p>
+    </div>
+
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · criando a branch da tarefa</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="git switch -c feat/baixa-estoque"></span><br><span class="out">Switched to a new branch 'feat/baixa-estoque'</span><br><span class="prompt">$</span> <span class="typed" data-text="git add src/"></span><br><span class="prompt">$</span> <span class="typed" data-text='git commit -m "feat: baixa de estoque no service"'></span><br><span class="out">[feat/baixa-estoque 8b1d4e2] feat: baixa de estoque no service</span><br><span class="out">&nbsp;2 files changed, 34 insertions(+)</span><br><span class="prompt">$</span> <span class="typed" data-text="git push -u origin feat/baixa-estoque"></span><span class="cursor"></span><br><span class="out">To github.com:dev/api-produtos.git</span><br><span class="out">&nbsp;* [new branch]      feat/baixa-estoque -&gt; feat/baixa-estoque</span><br><span class="out">branch 'feat/baixa-estoque' set up to track 'origin/feat/baixa-estoque'.</span></div>
+    </div>
+    <p><code>git switch -c</code> cria a branch e já muda para ela (em tutoriais antigos você vai ver <code>git checkout -b</code>, que faz o mesmo). O <code>-u</code> do push liga a sua branch local à remota, para os próximos <code>git push</code> irem sem argumentos. <code>origin</code> é o apelido padrão do repositório remoto.</p>
+
+    <div class="filme" data-filme data-titulo="🎬 A vida de uma branch: do switch ao merge">
+      <div class="filme-palco" style="height:320px">
+        <div class="ator rotulo" data-x="8" data-y="24">main</div>
+        <div class="ator caixa" data-x="22" data-y="24">🟢<b>A</b></div>
+        <div class="ator caixa" data-x="38" data-y="24">🟢<b>B</b></div>
+        <div class="ator caixa" data-x="58" data-y="24" data-passos="4-8" data-brilha="4">🟢<b>C</b><small>colega</small></div>
+        <div class="ator caixa" data-x="84" data-y="24" data-passos="7-8" data-brilha="7">🔀<b>M</b><small>merge</small></div>
+        <div class="ator rotulo" data-x="14" data-y="70" data-passos="2-8" data-apaga="8">feat/estoque</div>
+        <div class="ator caixa" data-x="40" data-y="70" data-passos="2-8" data-brilha="2" data-apaga="8">🟡<b>D</b></div>
+        <div class="ator caixa" data-x="58" data-y="70" data-passos="3-8" data-brilha="3" data-apaga="8">🟡<b>E</b></div>
+        <div class="ator caixa" data-x="84" data-y="70" data-passos="5-8" data-troca="6:✅<b>Revisora</b><small>aprovou</small>">👀<b>Revisora</b><small>lendo...</small></div>
+        <div class="ator pacote roxo" data-x="58" data-y="70" data-passos="5" data-pos="5:72,58">PR #12</div>
+        <div class="ator pacote verde" data-x="58" data-y="70" data-passos="7" data-pos="7:76,40">merge</div>
+        <div class="ator rotulo" data-x="50" data-y="92" data-passos="8">a branch some, o histórico fica</div>
+      </div>
+      <ol class="filme-legendas">
+        <li>A <b>main</b> tem dois commits, A e B. É a versão oficial, que todo mundo considera "o que funciona".</li>
+        <li>Você cria a branch <b>feat/estoque</b> a partir do B e faz o commit <b>D</b>. A main não muda nada.</li>
+        <li>Mais um commit na sua branch: <b>E</b>. Você trabalha em paz, sem atrapalhar ninguém.</li>
+        <li>Enquanto isso, uma colega juntou o trabalho dela: a main ganhou o commit <b>C</b>. As duas linhas andaram em paralelo.</li>
+        <li>Você abre um <b>Pull Request</b>: um pedido para juntar a sua branch na main. A revisora começa a ler o diff.</li>
+        <li>Ela comenta, você ajusta, e ela <b>aprova</b>. O pipeline também ficou verde (você verá isso na seção de CI/CD).</li>
+        <li>O <b>merge</b> cria o commit <b>M</b>, que junta as duas histórias: agora a main tem C (da colega) e D, E (seus).</li>
+        <li>A branch pode ser apagada. Os commits D e E continuam no histórico da main; só o nome "feat/estoque" sumiu.</li>
+      </ol>
+    </div>
+
+    <h3 style="margin:22px 0 8px">Merge × rebase: duas formas de juntar</h3>
+    <p>No filme, o merge criou um commit extra (M) que "costura" as duas linhas. O <strong>rebase</strong> faz diferente: ele <strong>reaplica</strong> os seus commits em cima da ponta atual da main, como se você tivesse começado a branch agora. O histórico fica uma linha reta, mas os commits ganham <strong>hashes novos</strong> (D vira D', E vira E'), porque são commits novos.</p>
+<div class="git-trilho"><span class="m">merge</span>  (histórico verdadeiro, com o commit de junção M)
+  A---B---C-------M      <span class="m">main</span>
+       \         /
+        D-------E        <span class="f">feat/estoque</span>
+
+<span class="m">rebase</span> (linha reta, commits reescritos)
+  A---B---C---D'---E'    <span class="f">feat/estoque</span> em cima da main</div>
+
+    <div class="tabela-wrap"><table class="tabela">
+      <tr><th></th><th>git merge</th><th>git rebase</th></tr>
+      <tr><td>O que faz</td><td>junta as duas linhas com um commit de merge</td><td>reaplica seus commits em cima da outra branch</td></tr>
+      <tr><td>Histórico</td><td>verdadeiro, mostra que houve paralelo</td><td>linear, mais fácil de ler</td></tr>
+      <tr><td>Reescreve commits?</td><td>não</td><td><strong>sim</strong> (hashes novos)</td></tr>
+      <tr><td>Quando usar</td><td>juntar branch compartilhada, PR na main</td><td>atualizar a <em>sua</em> branch local antes do PR</td></tr>
+    </table></div>
+    <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A regra de ouro do rebase:</strong> não faça rebase de commits que outras pessoas já baixaram (branch compartilhada, main). Como o rebase troca os hashes, o histórico do colega deixa de bater com o seu e vira bagunça. Rebase é para arrumar a <strong>sua</strong> branch antes de mostrar para o time.</div></div>
+
+    <div class="quiz">
+      <div class="quiz-q"><span class="q-emoji">🧠</span> Sua branch <code>feat/estoque</code> está só na sua máquina e a main andou. Você quer atualizá-la e deixar o histórico em linha reta antes de abrir o PR. O que faz mais sentido?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Fazer rebase da main em cima da sua branch e dar push na main</button>
+        <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)"><code>git rebase main</code> estando na sua branch</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Apagar a branch e começar de novo a partir da main</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)"><code>git commit --amend</code> em todos os commits</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="A branch é só sua (ninguém baixou), então rebase é seguro: seus commits são reaplicados em cima da ponta da main. Mexer no histórico da main, que é compartilhada, é justamente o que não se faz."></div>
+    </div>
+
+    <h3 style="margin:22px 0 8px">Conflito: o Git pede ajuda</h3>
+    <p>Você e a colega mudaram a mesma linha. Ao trazer a main para a sua branch, aparece:</p>
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · conflito</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="git merge main"></span><span class="cursor"></span><br><span class="out">Auto-merging src/main/java/com/exemplo/produtos/ProdutoService.java</span><br><span class="out err">CONFLICT (content): Merge conflict in src/main/java/com/exemplo/produtos/ProdutoService.java</span><br><span class="out err">Automatic merge failed; fix conflicts and then commit the result.</span></div>
+    </div>
+    <p>O Git marca o trecho em disputa dentro do próprio arquivo:</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoService.java (com conflito)</span><span class="lang-badge java">Java</span></div>
+<pre><span class="op">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+    <span class="kw">private static final int</span> ESTOQUE_MINIMO <span class="op">=</span> <span class="num">5</span><span class="punc">;</span>    <span class="cm">// a sua versão</span>
+<span class="op">=======</span>
+    <span class="kw">private static final int</span> ESTOQUE_MINIMO <span class="op">=</span> <span class="num">10</span><span class="punc">;</span>   <span class="cm">// a versão que veio da main</span>
+<span class="op">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></pre>
+    </div>
+    <ol class="passos">
+      <li><strong>Entenda</strong> as duas versões. Se não souber qual vale, <strong>pergunte</strong> a quem fez a outra mudança (o <code>git log</code> diz quem foi). Conflito é conversa, não adivinhação.</li>
+      <li><strong>Edite</strong> o arquivo deixando só o código final e <strong>apague as três marcas</strong> (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>).</li>
+      <li><strong>Compile e rode os testes</strong>. Depois <code>git add</code> no arquivo e <code>git commit</code> para concluir o merge.</li>
+    </ol>
+    <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro clássico:</strong> esquecer uma marca <code>=======</code> no arquivo e commitar. O projeto nem compila, e o pipeline fica vermelho no primeiro push. Antes de commitar a resolução, procure por <code>&lt;&lt;&lt;&lt;</code> no projeto. Se travou no meio e quer desistir, <code>git merge --abort</code> volta tudo como estava.</div></div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Merge junta as branches preservando o histórico real, com um commit de junção; rebase reaplica meus commits em cima da main e deixa o histórico linear, mas reescreve os commits. Por isso eu uso rebase só na minha branch local, para atualizar antes do PR, e merge para o que é compartilhado. Quando dá conflito, eu não escolho sozinho: vejo quem mexeu na outra parte e confirmo com a pessoa, resolvo e rodo os testes antes de commitar.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> mostra a diferença técnica, a regra de quando usar cada um e uma postura de time no conflito. É exatamente o que a pergunta quer descobrir.</div>
+    </div>
+    <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Rebase é melhor que merge, eu sempre faço rebase e force push na main, fica mais limpo."</div></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 4. PULL REQUEST E FLUXOS ══════════════ -->
+<section class="step-section" id="pr-review">
+  <div class="step-header">
+    <div class="step-number sn-purple">4</div>
+    <div>
+      <div class="step-title">Pull request, code review e fluxos de trabalho</div>
+      <div class="step-sub">as regras de trânsito do time: gitflow, trunk-based e conventional commits</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: a revisão do artigo antes de publicar</div>
+      <p>Num jornal, a matéria não vai direto para a capa. Outra pessoa lê, marca trechos ("essa frase está confusa", "confere esse número?"), o autor ajusta, e só depois a editora aprova a publicação. Ninguém se ofende: é assim que o jornal evita erro na capa.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>Pull Request (PR)</strong>, chamado de <strong>Merge Request</strong> no GitLab, é um pedido formal para juntar a sua branch na main, feito na plataforma (GitHub, GitLab, Azure Repos). Ele mostra o <strong>diff</strong>, permite comentários linha a linha e roda o pipeline automaticamente.</p>
+      <p style="margin-top:10px"><strong>Code review</strong> é a leitura do código por outra pessoa antes do merge. Ela procura: a regra de negócio está certa? Tem teste? O nome das coisas é claro? Tem algo inseguro (senha no código, SQL concatenado)? O PR é pequeno o bastante para ser revisado de verdade?</p>
+    </div>
+    <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Bom PR, na prática:</strong> pequeno (um assunto), descrição dizendo o quê e por quê, como testar, print se mexeu em tela, e pipeline verde. Ao <em>receber</em> comentário, responda o ponto técnico; ao <em>fazer</em> review, comente o código, nunca a pessoa ("essa variável poderia se chamar X" em vez de "você nomeou mal").</div></div>
+
+    <h3 style="margin:22px 0 8px">Gitflow × trunk-based</h3>
+    <p>São estratégias de branch: as combinações do time sobre quais branches existem e por quanto tempo vivem.</p>
+    <div class="tabela-wrap"><table class="tabela">
+      <tr><th></th><th>Gitflow</th><th>Trunk-based</th></tr>
+      <tr><td>Branches</td><td><code>main</code> (produção), <code>develop</code> (integração), <code>feature/*</code>, <code>release/*</code>, <code>hotfix/*</code></td><td>só a <code>main</code> (o "tronco") e branches curtíssimas</td></tr>
+      <tr><td>Vida da branch</td><td>dias ou semanas</td><td>horas, no máximo um ou dois dias</td></tr>
+      <tr><td>Bom para</td><td>releases com data marcada, várias versões mantidas</td><td>entrega contínua, deploy várias vezes por dia</td></tr>
+      <tr><td>Custo</td><td>merges grandes, conflitos maiores</td><td>exige testes automatizados fortes e <em>feature flags</em> para esconder o que não está pronto</td></tr>
+    </table></div>
+    <p>Não existe "o certo". Na entrevista, o que conta é mostrar que você entende o <strong>trade-off</strong>: quanto mais tempo a branch vive longe da main, maior o conflito na volta. <em>Feature flag</em> é um liga/desliga no código que permite mandar uma funcionalidade incompleta para produção escondida.</p>
+
+    <h3 style="margin:22px 0 8px">Conventional commits: mensagem com padrão</h3>
+    <p>É uma convenção de mensagem: <code>tipo(escopo opcional): descrição</code>. Exemplo: <code>fix(estoque): impede baixa maior que o saldo</code>. Ajuda a ler o histórico e permite que ferramentas gerem changelog e número de versão automaticamente.</p>
+
+    <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada tipo de commit ao que ele significa" data-sub="Clique à esquerda e depois no par à direita.">
+      <ul class="liga2-esq">
+        <li data-par="a" data-porque="feat = funcionalidade nova para quem usa o sistema.">feat</li>
+        <li data-par="b" data-porque="fix = correção de bug.">fix</li>
+        <li data-par="c" data-porque="refactor muda a estrutura sem mudar o comportamento.">refactor</li>
+        <li data-par="d" data-porque="test = só testes, sem mexer no código de produção.">test</li>
+        <li data-par="e" data-porque="docs = documentação (README, comentários de API).">docs</li>
+        <li data-par="f" data-porque="chore = manutenção: dependências, build, configuração.">chore</li>
+      </ul>
+      <ul class="liga2-dir">
+        <li data-par="a">nova funcionalidade: "cadastro de categorias"</li>
+        <li data-par="b">corrige um erro: "estoque ficava negativo"</li>
+        <li data-par="c">reorganiza o código sem mudar o que ele faz</li>
+        <li data-par="d">adiciona ou ajusta testes</li>
+        <li data-par="e">muda o README ou a documentação</li>
+        <li data-par="f">atualiza versão de dependência no pom.xml</li>
+      </ul>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Eu trabalho com uma branch por tarefa e abro PR pequeno, com descrição e passos para testar. No projeto que fiz com dois colegas da faculdade, a gente combinou que nada entrava na main sem um review e sem o pipeline verde, e usava conventional commits. Em code review eu olho primeiro se a regra está certa e se tem teste; estilo de código eu deixo para o linter e para o Sonar.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> descreve um processo real e mostra critério de revisão. Se o seu projeto foi solo, diga isso e conte como você simulou o fluxo (branch + PR para você mesmo + pipeline), sem fingir que tinha time.</div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 5. LIGA PONTOS 1 ══════════════ -->
+<section class="step-section lp-secao" id="liga-1">
+  <div class="step-header">
+    <div class="step-number sn-main">5</div>
+    <div>
+      <div class="step-title">🔗 Liga Pontos · parada 1: do seu computador à revisão</div>
+      <div class="step-sub">as três primeiras pontes do caminho de uma mudança</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (o commit que vira push, que vira PR, que dispara o pipeline) passa a impressão de quem já trabalhou num fluxo de verdade. Aqui você treina exatamente isso: cada ponte é uma pergunta "o que liga esta peça àquela?".</div>
+    <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+    <div class="lp-area" data-liga3d="LIGA_CAP09" data-cap="cap09" data-so="dev-local,local-remoto,remoto-revisor"></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 6. PIRÂMIDE DE TESTES ══════════════ -->
+<section class="step-section" id="piramide">
+  <div class="step-header">
+    <div class="step-number sn-green">6</div>
+    <div>
+      <div class="step-title">A pirâmide de testes</div>
+      <div class="step-sub">unitário, integração e e2e: o que cada um prova e quanto custa</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: a fábrica de carros</div>
+      <p>Uma fábrica testa cada <strong>peça</strong> sozinha numa bancada (o freio aperta? a lâmpada acende?): é rápido, barato e feito milhares de vezes. Depois testa <strong>peças montadas juntas</strong> (o pedal aciona o freio de verdade?). Por fim, um piloto faz um <strong>test drive</strong> com o carro inteiro na pista: é o teste mais realista, mas caro e demorado, então é feito poucas vezes.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>Teste automatizado</strong> é código que executa o seu código e confere o resultado, sem ninguém clicar em nada. Ele roda em segundos, quantas vezes você quiser, e avisa quando uma mudança quebrou algo que funcionava (isso se chama <strong>regressão</strong>).</p>
+      <p style="margin-top:10px">A <strong>pirâmide de testes</strong> diz a proporção saudável:</p>
+      <ol class="passos">
+        <li><strong>Unitário</strong> (base larga): testa uma unidade, normalmente uma classe ou método, <strong>isolada</strong> do resto (sem banco, sem rede, sem Spring). Milissegundos. São a maioria.</li>
+        <li><strong>Integração</strong> (meio): testa peças <strong>juntas de verdade</strong>: o repository com um banco real de teste, o controller com o Spring de pé (<code>@SpringBootTest</code>, <code>MockMvc</code>), a mensagem chegando na fila. Segundos.</li>
+        <li><strong>E2E</strong> (<em>end-to-end</em>, ponta a ponta, topo estreito): um robô abre o navegador, clica na tela Angular, que chama a API, que grava no banco. Prova o fluxo do usuário, mas é lento e quebra por motivos bobos (um botão que mudou de lugar). Poucos e só nos fluxos críticos.</li>
+      </ol>
+      <p style="margin-top:10px">Onde a analogia não é literal: no software, você pode rodar milhares de unitários a cada push, de graça. Por isso a base da pirâmide é tão larga.</p>
+    </div>
+    <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>O anti-padrão do sorvete:</strong> quase nenhum unitário e muitos testes manuais e e2e. O resultado é uma suíte lenta, que quebra sem motivo e que ninguém roda. Quando a pirâmide fica de cabeça para baixo, o time para de confiar nos testes.</div></div>
+
+    <div class="classifica" data-classifica data-titulo="🗂️ Que tipo de teste é esse?" data-sub="Clique numa carta e depois no balde do tipo de teste.">
+      <div class="cl-baldes">
+        <div class="cl-balde" data-b="uni"><span class="cl-balde-nome">🧱 Unitário</span></div>
+        <div class="cl-balde" data-b="int"><span class="cl-balde-nome">🔗 Integração</span></div>
+        <div class="cl-balde" data-b="e2e"><span class="cl-balde-nome">🧭 E2E</span></div>
+      </div>
+      <div class="cl-cartas">
+        <button class="cl-carta" data-b="uni" data-porque="o repository é um mock; só a regra do service roda." data-dica="Tem banco de verdade aqui? Ou só um dublê?">baixarEstoque lança exceção quando a quantidade passa do saldo, com o repository mockado</button>
+        <button class="cl-carta" data-b="uni" data-porque="função pura, sem dependência nenhuma: unitário puro." data-dica="Essa função depende de banco, rede ou tela?">Uma função que formata CPF com pontos e traço</button>
+        <button class="cl-carta" data-b="uni" data-porque="o pipe é testado isolado, sem navegador e sem API." data-dica="Precisa abrir navegador para testar um pipe sozinho?">Um pipe do Angular que formata preço, testado sozinho</button>
+        <button class="cl-carta" data-b="int" data-porque="repository + banco real juntos: integração." data-dica="Aqui o banco é de verdade, ainda que de teste.">O ProdutoRepository salvando e buscando num PostgreSQL de teste (Testcontainers)</button>
+        <button class="cl-carta" data-b="int" data-porque="o contexto do Spring sobe e o controller atende de verdade." data-dica="O Spring está de pé, mas não há navegador.">POST /produtos com MockMvc, conferindo o 201 e o JSON de resposta</button>
+        <button class="cl-carta" data-b="int" data-porque="o service conversa com um broker real de teste." data-dica="Duas peças reais conversando, sem tela.">O service publica a mensagem num RabbitMQ de teste e ela chega na fila</button>
+        <button class="cl-carta" data-b="e2e" data-porque="navegador + front + API + banco: ponta a ponta." data-dica="Tem um robô clicando na tela?">Um robô abre o navegador, faz login e finaliza uma compra na tela Angular</button>
+        <button class="cl-carta" data-b="e2e" data-porque="o fluxo do usuário inteiro, com tudo rodando junto." data-dica="Quantas camadas estão rodando juntas aqui?">Cadastrar um produto pela tela e vê-lo aparecer na listagem, com front e API rodando</button>
+      </div>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Eu penso na pirâmide: muitos testes unitários, rápidos e isolados, para as regras de negócio; alguns de integração para provar que as peças conversam, como o repository com um banco de teste; e poucos e2e, só nos fluxos críticos, porque são lentos e frágeis. No meu projeto de estudo, os unitários do service rodam em menos de um segundo e eu rodo a cada mudança; o de integração com Testcontainers eu deixo para o pipeline.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> não é só a definição: você diz o porquê da proporção e como ela muda o seu dia a dia.</div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 7. JUNIT + MOCKITO ══════════════ -->
+<section class="step-section" id="junit-mockito">
+  <div class="step-header">
+    <div class="step-number sn-mint">7</div>
+    <div>
+      <div class="step-title">Teste unitário com JUnit 5 + Mockito</div>
+      <div class="step-sub">o AAA, o mock, o when, o verify e o assertThrows, um de cada vez</div>
+    </div>
+  </div>
+  <div class="card">
+    <p>Primeiro, o código que vamos testar. É um service de uma API de produtos (as camadas Controller → Service → Repository são do Cap 03). A regra: dar baixa no estoque, mas nunca deixar ficar negativo.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoService.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Service</span>
+<span class="kw">public class</span> <span class="tp">ProdutoService</span> <span class="punc">{</span>
+    <span class="kw">private final</span> <span class="tp">ProdutoRepository</span> repository<span class="punc">;</span>   <span class="cm">// a dependência</span>
+
+    <span class="kw">public</span> <span class="fn">ProdutoService</span><span class="punc">(</span><span class="tp">ProdutoRepository</span> repository<span class="punc">)</span> <span class="punc">{</span>
+        <span class="kw">this</span><span class="punc">.</span>repository <span class="op">=</span> repository<span class="punc">;</span>          <span class="cm">// injeção pelo construtor</span>
+    <span class="punc">}</span>
+
+    <span class="kw">public</span> <span class="tp">Produto</span> <span class="fn">baixarEstoque</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">,</span> <span class="kw">int</span> quantidade<span class="punc">)</span> <span class="punc">{</span>
+        <span class="tp">Produto</span> produto <span class="op">=</span> repository<span class="punc">.</span><span class="fn">findById</span><span class="punc">(</span>id<span class="punc">)</span>
+            <span class="punc">.</span><span class="fn">orElseThrow</span><span class="punc">(()</span> <span class="op">-&gt;</span> <span class="kw">new</span> <span class="tp">ProdutoNaoEncontradoException</span><span class="punc">(</span>id<span class="punc">));</span>
+        <span class="kw">if</span> <span class="punc">(</span>quantidade <span class="op">&gt;</span> produto<span class="punc">.</span><span class="fn">getEstoque</span><span class="punc">())</span> <span class="punc">{</span>
+            <span class="kw">throw new</span> <span class="tp">EstoqueInsuficienteException</span><span class="punc">(</span>id<span class="punc">);</span>
+        <span class="punc">}</span>
+        produto<span class="punc">.</span><span class="fn">setEstoque</span><span class="punc">(</span>produto<span class="punc">.</span><span class="fn">getEstoque</span><span class="punc">()</span> <span class="op">-</span> quantidade<span class="punc">);</span>
+        <span class="kw">return</span> repository<span class="punc">.</span><span class="fn">save</span><span class="punc">(</span>produto<span class="punc">);</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+    </div>
+    <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A seta da lambda: <code>-&gt;</code></strong>. Em <code>() -&gt; new ...</code> aparece a primeira lambda do capítulo (uma função curta passada como argumento: "se não achar, crie esta exceção"). Na sua IDE (IntelliJ, VS Code), a fonte pode desenhar isso como uma seta única <code>→</code>. Não copie o símbolo: digite <strong>hífen</strong> <code>-</code> seguido de <strong>maior que</strong> <code>&gt;</code>.</div></div>
+
+    <h3 style="margin:22px 0 8px">O problema: o service depende do banco</h3>
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: o dublê de cinema</div>
+      <p>Na cena da explosão, o ator principal não se arrisca: entra um <strong>dublê</strong> que faz exatamente o que o roteiro manda, do jeito combinado. A cena fica igual na tela, sem risco e sem depender do humor do ator. E no fim alguém confere: o dublê pulou da janela certa?</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p>Um <strong>mock</strong> é um objeto falso que finge ser uma dependência (aqui, o <code>ProdutoRepository</code>). Você <strong>ensaia</strong> o que ele responde ("quando pedirem o produto 1, devolva esta caneca") e depois <strong>confere</strong> como ele foi chamado ("o save foi chamado?"). Assim o teste roda só a regra do service, sem banco, em milissegundos. O <strong>Mockito</strong> é a biblioteca de mocks mais usada em Java; o <strong>JUnit 5</strong> é quem roda os testes e faz as asserções.</p>
+      <p style="margin-top:10px">Onde a analogia não é literal: o dublê do cinema faz a cena de verdade. O mock não faz nada sozinho: ele só devolve o que você ensaiou e anota as chamadas que recebeu.</p>
+    </div>
+
+    <p><strong>Passo 1: a montagem da classe de teste.</strong> Ela fica em <code>src/test/java</code>, no mesmo pacote do service.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoServiceTest.java · a montagem</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@ExtendWith</span><span class="punc">(</span><span class="tp">MockitoExtension</span><span class="punc">.</span><span class="kw">class</span><span class="punc">)</span>   <span class="cm">// liga o Mockito no JUnit 5</span>
+<span class="kw">class</span> <span class="tp">ProdutoServiceTest</span> <span class="punc">{</span>
+
+    <span class="dec">@Mock</span>
+    <span class="tp">ProdutoRepository</span> repository<span class="punc">;</span>   <span class="cm">// o dublê: não toca no banco</span>
+
+    <span class="dec">@InjectMocks</span>
+    <span class="tp">ProdutoService</span> service<span class="punc">;</span>         <span class="cm">// o service DE VERDADE, com o dublê dentro</span>
+
+    <span class="cm">// os testes vêm aqui</span>
+<span class="punc">}</span></pre>
+    </div>
+    <div class="keyword-grid">
+      <div class="keyword-chip"><span class="emoji">🔌</span><span class="kw-name">@ExtendWith(MockitoExtension.class)</span><span class="kw-desc">avisa o JUnit 5 que o Mockito vai criar os mocks desta classe</span></div>
+      <div class="keyword-chip"><span class="emoji">🎭</span><span class="kw-name">@Mock</span><span class="kw-desc">cria um objeto falso da interface ou classe</span></div>
+      <div class="keyword-chip"><span class="emoji">💉</span><span class="kw-name">@InjectMocks</span><span class="kw-desc">cria o objeto real e injeta os mocks nele (pelo construtor)</span></div>
+    </div>
+
+    <p style="margin-top:16px"><strong>Passo 2: o caminho feliz, no formato AAA.</strong> AAA quer dizer <strong>Arrange</strong> (preparar o cenário), <strong>Act</strong> (executar o que está sendo testado) e <strong>Assert</strong> (conferir o resultado). Um bloco de cada, nessa ordem, deixa qualquer teste legível.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoServiceTest.java · caminho feliz</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Test</span>
+<span class="kw">void</span> <span class="fn">deveBaixarEstoqueQuandoHaSaldo</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="cm">// Arrange: uma caneca com 10 no estoque, e o dublê ensaiado</span>
+    <span class="tp">Produto</span> caneca <span class="op">=</span> <span class="kw">new</span> <span class="tp">Produto</span><span class="punc">(</span><span class="num">1L</span><span class="punc">,</span> <span class="st">"Caneca"</span><span class="punc">,</span> <span class="num">10</span><span class="punc">);</span>
+    <span class="fn">when</span><span class="punc">(</span>repository<span class="punc">.</span><span class="fn">findById</span><span class="punc">(</span><span class="num">1L</span><span class="punc">)).</span><span class="fn">thenReturn</span><span class="punc">(</span><span class="tp">Optional</span><span class="punc">.</span><span class="fn">of</span><span class="punc">(</span>caneca<span class="punc">));</span>
+    <span class="fn">when</span><span class="punc">(</span>repository<span class="punc">.</span><span class="fn">save</span><span class="punc">(</span>caneca<span class="punc">)).</span><span class="fn">thenReturn</span><span class="punc">(</span>caneca<span class="punc">);</span>
+
+    <span class="cm">// Act: chama o método de verdade</span>
+    <span class="tp">Produto</span> resultado <span class="op">=</span> service<span class="punc">.</span><span class="fn">baixarEstoque</span><span class="punc">(</span><span class="num">1L</span><span class="punc">,</span> <span class="num">3</span><span class="punc">);</span>
+
+    <span class="cm">// Assert: o estoque caiu para 7 e o save foi chamado</span>
+    <span class="fn">assertEquals</span><span class="punc">(</span><span class="num">7</span><span class="punc">,</span> resultado<span class="punc">.</span><span class="fn">getEstoque</span><span class="punc">());</span>
+    <span class="fn">verify</span><span class="punc">(</span>repository<span class="punc">).</span><span class="fn">save</span><span class="punc">(</span>caneca<span class="punc">);</span>
+<span class="punc">}</span></pre>
+    </div>
+    <ol class="passos">
+      <li><code>when(...).thenReturn(...)</code>: "quando alguém chamar <code>findById(1L)</code> neste dublê, devolva esta caneca". É o ensaio.</li>
+      <li><code>assertEquals(esperado, atual)</code>: do JUnit. Se for diferente, o teste falha mostrando os dois valores.</li>
+      <li><code>verify(repository).save(caneca)</code>: do Mockito. Confere que o service realmente chamou o <code>save</code> com a caneca. Sem isso, um service que esquecesse de salvar passaria no teste.</li>
+    </ol>
+    <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Os métodos <code>when</code>, <code>verify</code>, <code>assertEquals</code> vêm de <em>imports estáticos</em>: <code>import static org.mockito.Mockito.*;</code>, <code>import static org.mockito.ArgumentMatchers.any;</code> e <code>import static org.junit.jupiter.api.Assertions.*;</code>. No Spring Boot, o <code>spring-boot-starter-test</code> já traz JUnit 5 e Mockito.</div></div>
+
+    <div class="filme" data-filme data-titulo="🎬 O teste com mock, passo a passo">
+      <div class="filme-palco" style="height:330px">
+        <div class="ator caixa" data-x="12" data-y="45" data-brilha="2,7">🧪<b>Teste</b><small>JUnit 5</small></div>
+        <div class="ator caixa" data-x="48" data-y="45" data-brilha="6">⚙️<b>Service</b><small>código real</small></div>
+        <div class="ator caixa" data-x="86" data-y="25" data-brilha="4" data-troca="6:🎭<b>Mock</b><small>anotou: save ✔</small>">🎭<b>Mock</b><small>Repository</small></div>
+        <div class="ator caixa" data-x="86" data-y="75" data-apaga="1-8">🗄️<b>Banco</b><small>nem é chamado</small></div>
+        <div class="ator pacote roxo" data-x="12" data-y="25" data-passos="2" data-pos="2:70,18">thenReturn(caneca)</div>
+        <div class="ator pacote" data-x="12" data-y="62" data-passos="3" data-pos="3:36,62">baixarEstoque(1, 3)</div>
+        <div class="ator pacote azul" data-x="48" data-y="25" data-passos="4" data-pos="4:70,30">findById(1)</div>
+        <div class="ator pacote verde" data-x="86" data-y="40" data-passos="5" data-pos="5:60,32">Caneca · estoque 10</div>
+        <div class="ator pacote azul" data-x="48" data-y="62" data-passos="6" data-pos="6:72,42">save(estoque 7)</div>
+        <div class="ator pacote verde" data-x="48" data-y="62" data-passos="7" data-pos="7:16,72">estoque = 7 ✔</div>
+        <div class="ator rotulo" data-x="45" data-y="92" data-troca="2:ARRANGE · ensaiando o dublê;3:ACT · chamando o método;7:ASSERT · conferindo;8:0 acessos ao banco · 15 ms">o cenário</div>
+      </div>
+      <ol class="filme-legendas">
+        <li>O teste quer provar a regra do <b>Service</b>, que é código real. O Repository foi trocado por um <b>mock</b>, e o <b>banco</b> de verdade fica fora da cena.</li>
+        <li><b>Arrange</b>: o teste ensaia o dublê com <code>when(...).thenReturn(caneca)</code>. A caneca tem 10 unidades no estoque.</li>
+        <li><b>Act</b>: o teste chama <code>baixarEstoque(1, 3)</code> no service, como um controller faria.</li>
+        <li>O service pede o produto ao repository. Quem atende é o <b>mock</b>, não o banco.</li>
+        <li>O mock devolve exatamente o que foi ensaiado: a caneca com estoque 10.</li>
+        <li>O service calcula 10 menos 3 e chama <code>save</code>. O mock <b>anota</b> essa chamada (é o que o <code>verify</code> vai conferir).</li>
+        <li><b>Assert</b>: o resultado volta para o teste, que confere com <code>assertEquals(7, ...)</code> e com <code>verify(repository).save(caneca)</code>.</li>
+        <li>O banco nunca foi tocado. Por isso o teste roda em milissegundos e só falha se a <b>regra</b> estiver errada.</li>
+      </ol>
+    </div>
+
+    <p><strong>Passo 3: o caminho triste, com <code>assertThrows</code>.</strong> Testar só o caminho feliz é metade do trabalho. A regra mais importante aqui é justamente <em>não deixar o estoque ficar negativo</em>.</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoServiceTest.java · caminho triste</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Test</span>
+<span class="kw">void</span> <span class="fn">deveRecusarBaixaMaiorQueOEstoque</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="tp">Produto</span> caneca <span class="op">=</span> <span class="kw">new</span> <span class="tp">Produto</span><span class="punc">(</span><span class="num">1L</span><span class="punc">,</span> <span class="st">"Caneca"</span><span class="punc">,</span> <span class="num">2</span><span class="punc">);</span>
+    <span class="fn">when</span><span class="punc">(</span>repository<span class="punc">.</span><span class="fn">findById</span><span class="punc">(</span><span class="num">1L</span><span class="punc">)).</span><span class="fn">thenReturn</span><span class="punc">(</span><span class="tp">Optional</span><span class="punc">.</span><span class="fn">of</span><span class="punc">(</span>caneca<span class="punc">));</span>
+
+    <span class="cm">// a lambda é o "Act": o assertThrows a executa e espera a exceção</span>
+    <span class="fn">assertThrows</span><span class="punc">(</span><span class="tp">EstoqueInsuficienteException</span><span class="punc">.</span><span class="kw">class</span><span class="punc">,</span>
+        <span class="punc">()</span> <span class="op">-&gt;</span> service<span class="punc">.</span><span class="fn">baixarEstoque</span><span class="punc">(</span><span class="num">1L</span><span class="punc">,</span> <span class="num">5</span><span class="punc">));</span>
+
+    <span class="fn">verify</span><span class="punc">(</span>repository<span class="punc">,</span> <span class="fn">never</span><span class="punc">()).</span><span class="fn">save</span><span class="punc">(</span><span class="fn">any</span><span class="punc">());</span>   <span class="cm">// nada foi salvo</span>
+<span class="punc">}</span></pre>
+    </div>
+    <p>Por que a lambda? Se você chamasse <code>service.baixarEstoque(1L, 5)</code> direto, a exceção estouraria <em>antes</em> do <code>assertThrows</code> conseguir pegá-la. Passando uma lambda, o JUnit executa o código por você, dentro de um "try", e confere se a exceção certa apareceu. E o <code>verify(..., never())</code> garante que nada foi gravado no caminho de erro.</p>
+
+    <p>Rodando os dois testes no terminal:</p>
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · rodando os testes</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="mvn test"></span><span class="cursor"></span><br><span class="out">[INFO] Running com.exemplo.produtos.ProdutoServiceTest</span><br><span class="out">[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.41 s</span><br><span class="out ok">[INFO] BUILD SUCCESS</span></div>
+    </div>
+    <p>E se alguém mudar a regra sem querer (trocar o <code>-</code> por <code>+</code> na conta, por exemplo), o mesmo comando mostra:</p>
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · um teste pegando a regressão</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="mvn test"></span><span class="cursor"></span><br><span class="out err">[ERROR] Failures:</span><br><span class="out err">[ERROR]   ProdutoServiceTest.deveBaixarEstoqueQuandoHaSaldo:31 expected: &lt;7&gt; but was: &lt;13&gt;</span><br><span class="out err">[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0</span><br><span class="out err">[INFO] BUILD FAILURE</span></div>
+    </div>
+    <p>Leia a linha do meio: o nome do teste, a <strong>linha</strong> do arquivo (31), o valor <strong>esperado</strong> (7) e o que <strong>veio</strong> (13). Isso aponta o bug sem precisar depurar nada.</p>
+
+    <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Os dois erros previsíveis com Mockito:</strong><br>1. <strong><code>NullPointerException</code> no <code>service</code> ou no <code>repository</code></strong>: você esqueceu o <code>@ExtendWith(MockitoExtension.class)</code>. Sem ele, ninguém cria os mocks e os campos ficam <code>null</code>.<br>2. <strong><code>UnnecessaryStubbingException</code></strong>: você ensaiou um <code>when(...)</code> que o código nunca usou. O Mockito (no modo estrito, o padrão da extensão) avisa porque isso costuma indicar teste errado ou sobra de copiar e colar. Apague o <code>when</code> que sobrou.</div></div>
+
+    <div class="quiz">
+      <div class="quiz-q"><span class="q-emoji">🧠</span> Na classe de teste, qual anotação vai no <strong>ProdutoService</strong> (o objeto que você quer testar de verdade)?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this,false)"><code>@Mock</code>, porque tudo no teste deve ser falso</button>
+        <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)"><code>@InjectMocks</code>: cria o service real e injeta os mocks nele</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)"><code>@Autowired</code>, igual no código de produção</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Nenhuma, o JUnit descobre sozinho</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Se o service fosse @Mock, você estaria testando um dublê, não a sua regra. @Mock vai nas dependências; @InjectMocks vai em quem você testa. @Autowired só funciona com o Spring de pé, o que já seria teste de integração."></div>
+    </div>
+
+    <div class="relampago" data-min="2">
+      <p><strong>Em voz alta, 2 minutos:</strong> explique como você testaria o <code>baixarEstoque</code> para um entrevistador, sem mostrar código. Diga o que é isolado, como, quais cenários e o que você confere.</p>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Eu faria um teste unitário isolando o service: o repository vira um mock do Mockito, então não preciso de banco. Sigo o AAA. No caminho feliz, ensaio o <code>findById</code> devolvendo um produto com 10 no estoque, chamo a baixa de 3 e confiro que ficou 7, e com <code>verify</code> confiro que o <code>save</code> foi chamado. No caminho triste, peço mais do que tem e uso <code>assertThrows</code> para esperar a exceção de estoque insuficiente, e confiro que o <code>save</code> nunca foi chamado. Eu também testaria o produto inexistente. O repository com banco de verdade eu testaria à parte, num teste de integração."</p></div>
+      </div>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Mock é um dublê de uma dependência: eu ensaio o que ele responde com <code>when</code> e confiro as chamadas com <code>verify</code>. Eu uso para testar a regra do service sem banco. No projeto da API de produtos, o teste de baixa de estoque tem o caminho feliz e o caso de estoque insuficiente com <code>assertThrows</code>; os dois rodam em menos de um segundo, então eu rodo a cada mudança.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> conceito com analogia curta, as duas ferramentas pelo nome e um resultado mensurável (o tempo). Se ainda não escreveu esse teste, escreva antes da entrevista: leva meia hora e vira uma história verdadeira.</div>
+    </div>
+    <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Eu mocko tudo, inclusive a classe que estou testando, e coloco <code>when</code> em todos os métodos para garantir."</div></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 8. COBERTURA, TDD, ANGULAR ══════════════ -->
+<section class="step-section" id="cobertura-tdd">
+  <div class="step-header">
+    <div class="step-number sn-green">8</div>
+    <div>
+      <div class="step-title">Cobertura, TDD e testes no Angular</div>
+      <div class="step-sub">três assuntos que aparecem em noção, mas costumam virar pergunta</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:8px">📏 Cobertura de testes</h3>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>Cobertura</strong> é a porcentagem do código que foi <strong>executada</strong> pelos testes. Em Java, quem mede é o <strong>JaCoCo</strong> (um plugin do Maven/Gradle), que gera um relatório linha a linha e por <em>branch</em> de <code>if</code> (cada caminho possível de um <code>if</code>/<code>else</code>).</p>
+      <p style="margin-top:10px">O ponto que a entrevista quer ouvir: cobertura diz o que <strong>não</strong> foi testado, mas não garante que o que foi executado foi bem testado. Um teste que chama o método e não confere nada (sem <code>assert</code>) aumenta a cobertura e não prova coisa nenhuma. Por isso times usam uma meta razoável (é comum ver 80% no código novo) em vez de perseguir 100%.</p>
+    </div>
+
+    <h3 style="margin:22px 0 8px">🔴🟢🔵 TDD em noção</h3>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>TDD</strong> (<em>Test-Driven Development</em>, desenvolvimento guiado por testes) inverte a ordem: você escreve o teste <strong>antes</strong> do código, num ciclo curto:</p>
+      <ol class="passos">
+        <li><strong>Red</strong>: escreve um teste para o comportamento que ainda não existe. Ele falha (vermelho).</li>
+        <li><strong>Green</strong>: escreve o mínimo de código para o teste passar (verde).</li>
+        <li><strong>Refactor</strong>: melhora o código com a segurança de que os testes avisam se algo quebrar.</li>
+      </ol>
+      <p style="margin-top:10px">Benefícios: força pensar no comportamento antes da implementação e já nasce com teste. Custo: exige prática e nem sempre compensa em código exploratório. Se você não pratica TDD, diga isso com honestidade e mostre que entende o ciclo.</p>
+    </div>
+
+    <h3 style="margin:22px 0 8px">🅰️ E no Angular?</h3>
+    <p>O front também tem testes unitários. Por padrão, o Angular CLI cria arquivos <code>.spec.ts</code> e roda com <strong>Jasmine</strong> (a biblioteca de asserções) e <strong>Karma</strong> (que roda num navegador), pelo comando <code>ng test</code>. Muitos times trocam por <strong>Jest</strong>, que roda mais rápido sem abrir navegador. A estrutura é a mesma ideia do JUnit:</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">preco.pipe.spec.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="fn">describe</span><span class="punc">(</span><span class="st">'PrecoPipe'</span><span class="punc">,</span> <span class="punc">()</span> <span class="op">=&gt;</span> <span class="punc">{</span>                      <span class="cm">// agrupa os testes</span>
+  <span class="fn">it</span><span class="punc">(</span><span class="st">'formata 1990 centavos como R$ 19,90'</span><span class="punc">,</span> <span class="punc">()</span> <span class="op">=&gt;</span> <span class="punc">{</span>  <span class="cm">// um caso</span>
+    <span class="kw">const</span> pipe <span class="op">=</span> <span class="kw">new</span> <span class="tp">PrecoPipe</span><span class="punc">();</span>                 <span class="cm">// Arrange</span>
+    <span class="kw">const</span> texto <span class="op">=</span> pipe<span class="punc">.</span><span class="fn">transform</span><span class="punc">(</span><span class="num">1990</span><span class="punc">);</span>           <span class="cm">// Act</span>
+    <span class="fn">expect</span><span class="punc">(</span>texto<span class="punc">).</span><span class="fn">toBe</span><span class="punc">(</span><span class="st">'R$ 19,90'</span><span class="punc">);</span>           <span class="cm">// Assert</span>
+  <span class="punc">});</span>
+<span class="punc">});</span></pre>
+    </div>
+    <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A seta do TypeScript: <code>=&gt;</code></strong>. A IDE pode desenhar como <code>⇒</code>. Digite <strong>igual</strong> <code>=</code> seguido de <strong>maior que</strong> <code>&gt;</code>. Em testes de componente, o Angular usa o <code>TestBed</code> para montar o componente; e um serviço que chama a API é testado com o <code>HttpClient</code> falso (<code>provideHttpClientTesting</code>), a mesma ideia do mock. Mais de Angular no Cap 07.</div></div>
+
+    <div class="quiz">
+      <div class="quiz-q"><span class="q-emoji">🧠</span> O projeto tem 95% de cobertura, mas um bug simples de cálculo chegou em produção. Qual a explicação mais provável?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">O JaCoCo mediu errado; com 95% isso é impossível</button>
+        <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O código foi executado pelos testes, mas eles não conferiram o resultado certo (asserts fracos ou ausentes)</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Faltou chegar a 100% de cobertura</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Testes unitários não pegam bug de cálculo, só e2e pega</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Cobertura mede o que foi executado, não o que foi verificado. Um teste sem assert bom 'cobre' a linha e deixa o bug passar. Qualidade do teste importa mais que o número."></div>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Eu uso cobertura como um mapa do que ficou sem teste, não como meta absoluta, porque dá para ter cobertura alta com teste que não confere nada. TDD eu conheço o ciclo red, green, refactor e já pratiquei em exercícios; no dia a dia eu ainda escrevo o teste logo depois do código, mas na correção de bug eu começo pelo teste que reproduz o problema, e isso já me ajudou a não reintroduzir o mesmo bug.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> mostra senso crítico sobre a métrica e honestidade sobre o quanto pratica TDD, com um uso concreto. Ajuste à sua realidade.</div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 9. SONARQUBE ══════════════ -->
+<section class="step-section" id="sonar">
+  <div class="step-header">
+    <div class="step-number sn-blue">9</div>
+    <div>
+      <div class="step-title">SonarQube e o quality gate</div>
+      <div class="step-sub">um revisor automático que lê todo o código, a cada push</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: o corretor do texto + a vistoria do carro</div>
+      <p>O corretor do editor de texto sublinha erros enquanto você escreve, sem precisar que alguém leia em voz alta. E na vistoria do carro, existe uma lista mínima: se o farol não acende, o carro <strong>não passa</strong>, por mais bonito que seja.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 O que é, de verdade</div>
+      <p><strong>SonarQube</strong> é uma ferramenta de <strong>análise estática</strong>: ela lê o código-fonte <strong>sem executá-lo</strong> e aplica centenas de regras por linguagem (Java, TypeScript e muitas outras). O resultado aparece num painel por projeto, e também dentro do pull request. Existe a versão que a empresa instala (SonarQube Server) e a versão em nuvem (SonarQube Cloud, antigo SonarCloud). O <strong>SonarLint</strong> (hoje SonarQube for IDE) é o plugin que mostra os mesmos avisos dentro da sua IDE.</p>
+      <p style="margin-top:10px">O que ela encontra:</p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🐞</span><span class="kw-name">Bugs</span><span class="kw-desc">código que provavelmente faz a coisa errada (ex.: comparar String com <code>==</code>)</span></div>
+        <div class="keyword-chip"><span class="emoji">🔓</span><span class="kw-name">Vulnerabilidades</span><span class="kw-desc">brechas de segurança (SQL montado com texto do usuário, senha no código)</span></div>
+        <div class="keyword-chip"><span class="emoji">👃</span><span class="kw-name">Code smells</span><span class="kw-desc">funciona, mas é difícil de manter (método gigante, nome ruim, catch vazio)</span></div>
+        <div class="keyword-chip"><span class="emoji">📏</span><span class="kw-name">Cobertura</span><span class="kw-desc">lida do relatório do JaCoCo gerado pelos testes</span></div>
+        <div class="keyword-chip"><span class="emoji">📑</span><span class="kw-name">Duplicação</span><span class="kw-desc">% de linhas copiadas e coladas</span></div>
+      </div>
+      <p style="margin-top:10px">Nas versões mais novas, o painel agrupa esses achados em três qualidades: <strong>Segurança</strong> (vulnerabilidades), <strong>Confiabilidade</strong> (bugs) e <strong>Manutenibilidade</strong> (code smells). Se você vir esses nomes, é a mesma ideia.</p>
+    </div>
+
+    <h3 style="margin:22px 0 8px">O quality gate: a catraca</h3>
+    <p>O <strong>quality gate</strong> é um conjunto de condições que o código precisa cumprir para "passar". O padrão do Sonar (chamado <em>Sonar way</em>) olha o <strong>código novo</strong> (o que mudou recentemente): nenhum problema novo sem tratar, cobertura do código novo de pelo menos 80% e duplicação no código novo de no máximo 3%. Ligado ao pipeline, o gate falhando deixa o pipeline vermelho e bloqueia o merge.</p>
+    <div class="sonar-painel">
+      <div class="falha"><b>❌ Quality Gate: Failed</b>1 condição não atendida</div>
+      <div><b>0 bugs novos</b>confiabilidade A</div>
+      <div><b>0 vulnerabilidades</b>segurança A</div>
+      <div><b>0 code smells novos</b>manutenibilidade A</div>
+      <div class="falha"><b>62,5% cobertura</b>no código novo (meta: 80%)</div>
+      <div><b>0,0% duplicação</b>no código novo</div>
+    </div>
+    <p>Lendo o painel acima: o código não tem bug nem vulnerabilidade, mas o gate falhou porque o código novo tem pouco teste. O que fazer? <strong>Escrever os testes que faltam</strong> e subir de novo. Não é "desligar o gate", nem marcar o aviso como falso positivo sem analisar.</p>
+    <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível: "cobertura 0,0%" mesmo com testes passando.</strong> O Sonar não roda seus testes: ele lê o relatório que o JaCoCo gera. Se o plugin <code>jacoco-maven-plugin</code> não está configurado no <code>pom.xml</code> (ou o relatório é gerado depois da análise), o Sonar não acha o arquivo e mostra zero. Confira se o <code>jacoco.xml</code> existe em <code>target/site/jacoco/</code> antes da análise.</div></div>
+
+    <div class="classifica" data-classifica data-titulo="🗂️ O Sonar achou. Em que categoria cai?" data-sub="Clique numa carta e depois no balde.">
+      <div class="cl-baldes">
+        <div class="cl-balde" data-b="bug"><span class="cl-balde-nome">🐞 Bug</span></div>
+        <div class="cl-balde" data-b="vul"><span class="cl-balde-nome">🔓 Vulnerabilidade</span></div>
+        <div class="cl-balde" data-b="smell"><span class="cl-balde-nome">👃 Code smell</span></div>
+      </div>
+      <div class="cl-cartas">
+        <button class="cl-carta" data-b="bug" data-porque="== compara referência, não conteúdo: o resultado pode estar errado." data-dica="Isso pode dar resultado errado em produção?">Comparar duas Strings com == em vez de equals</button>
+        <button class="cl-carta" data-b="bug" data-porque="vai estourar NullPointerException em algum caminho." data-dica="O que acontece quando a variável vier nula?">Variável que pode ser nula sendo usada sem checagem</button>
+        <button class="cl-carta" data-b="vul" data-porque="quem lê o repositório lê a senha. Segredo vai em variável de ambiente ou cofre." data-dica="Isso é um risco de segurança?">Senha do banco escrita direto no código</button>
+        <button class="cl-carta" data-b="vul" data-porque="é a porta do SQL injection. Use parâmetros (PreparedStatement, JPA)." data-dica="Um usuário mal-intencionado poderia se aproveitar disso?">SQL montado concatenando o texto que o usuário digitou</button>
+        <button class="cl-carta" data-b="smell" data-porque="funciona, mas ninguém consegue manter: complexidade cognitiva alta." data-dica="Dá resultado errado ou só é difícil de manter?">Método com 200 linhas e seis ifs aninhados</button>
+        <button class="cl-carta" data-b="smell" data-porque="não quebra nada, mas engana quem lê e quem depura." data-dica="Isso causa erro ou só atrapalha a leitura?">Variável chamada x2 e import que ninguém usa</button>
+        <button class="cl-carta" data-b="smell" data-porque="esconde erros e dificulta a manutenção: no mínimo, registre no log." data-dica="O sistema quebra por causa disso, ou o problema fica escondido?">catch vazio que engole a exceção</button>
+      </div>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">O SonarQube faz análise estática: acha bugs, vulnerabilidades e code smells, e mostra cobertura e duplicação. O quality gate é a régua mínima, normalmente sobre o código novo. Eu liguei o SonarQube Cloud no pipeline do meu projeto de estudo e o primeiro gate falhou por cobertura do código novo; em vez de baixar a meta, eu escrevi os testes do service que faltavam, e de quebra achei um caso de estoque negativo que eu não tinha tratado.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> você fala do Sonar como ferramenta de time, mostra a atitude certa diante do gate vermelho e conta um resultado. É uma história fácil de criar de verdade num fim de semana.</div>
+    </div>
+    <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"O Sonar é aquela ferramenta que fica reclamando. Quando o gate falha eu marco como falso positivo pra liberar o merge."</div></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 10. DEVOPS E CI/CD ══════════════ -->
+<section class="step-section" id="devops-cicd">
+  <div class="step-header">
+    <div class="step-number sn-blue">10</div>
+    <div>
+      <div class="step-title">DevOps e CI/CD</div>
+      <div class="step-sub">a esteira que junta tudo: build → testes → Sonar → pacote → deploy</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="analogy">
+      <div class="analogy-title">💡 Analogia: a linha de produção com inspeção em cada estação</div>
+      <p>Numa fábrica moderna, o produto passa por uma esteira com estações: montagem, teste, inspeção, embalagem, expedição. Se uma estação reprova, a esteira para ali e ninguém embala um produto com defeito. E quem projeta o produto conversa todo dia com quem cuida da esteira: não existe "joguei por cima do muro, agora é problema seu".</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 DevOps, de verdade</div>
+      <p><strong>DevOps</strong> (<em>Development</em> + <em>Operations</em>) é uma <strong>cultura</strong>, não uma ferramenta nem um cargo só: quem desenvolve e quem opera o sistema trabalham juntos, com responsabilidade compartilhada pelo software em produção, automatizando tudo o que é repetitivo e medindo o resultado. Na prática, aparece como: pipeline automatizado, infraestrutura descrita em código, monitoramento (Cap 10) e entregas pequenas e frequentes.</p>
+    </div>
+    <div class="concept">
+      <div class="concept-title">📘 CI × entrega contínua × implantação contínua</div>
+      <p>Os três termos ficam escondidos atrás da sigla <strong>CI/CD</strong>:</p>
+      <ol class="passos">
+        <li><strong>CI, Integração Contínua</strong> (<em>Continuous Integration</em>): todo mundo integra o código na main com frequência, e <strong>cada push</strong> dispara build e testes automáticos. O objetivo é descobrir o problema minutos depois de ele nascer.</li>
+        <li><strong>CD, Entrega Contínua</strong> (<em>Continuous Delivery</em>): além disso, toda versão que passa na esteira fica <strong>pronta</strong> para ir a produção. O último passo é um <strong>clique de aprovação humana</strong>.</li>
+        <li><strong>CD, Implantação Contínua</strong> (<em>Continuous Deployment</em>): não há clique. Passou em tudo, vai para produção <strong>sozinho</strong>. Exige muita confiança nos testes e no monitoramento.</li>
+      </ol>
+    </div>
+    <p><strong>Pipeline</strong> é a esteira em si: a sequência de etapas automáticas, descrita num arquivo dentro do repositório. A ordem típica numa API Java:</p>
+    <ol class="passos">
+      <li><strong>Gatilho</strong>: um push ou um PR acorda o pipeline.</li>
+      <li><strong>Build</strong>: baixa as dependências e compila (<code>mvn</code>).</li>
+      <li><strong>Testes</strong>: unitários e de integração. Um falhou, a esteira para.</li>
+      <li><strong>Análise do Sonar + quality gate</strong>. Falhou, para.</li>
+      <li><strong>Empacotar</strong>: gera o <strong>artefato</strong> com versão (o <code>.jar</code>, ou a imagem Docker do Cap 10) e guarda num registro.</li>
+      <li><strong>Deploy</strong>: instala o mesmo artefato em homologação (o ambiente de teste do time) e depois em produção.</li>
+    </ol>
+
+    <div class="filme" data-filme data-titulo="🎬 A esteira de CI/CD e o quality gate">
+      <div class="filme-palco" style="height:330px">
+        <div class="ator caixa" data-x="10" data-y="30" data-brilha="1,6">📥<b>Push</b><small>gatilho</small></div>
+        <div class="ator caixa" data-x="30" data-y="30" data-brilha="2">🔨<b>Build</b><small>mvn</small></div>
+        <div class="ator caixa" data-x="50" data-y="30" data-brilha="3" data-troca="3:🧪<b>Testes</b><small>✅ 48 passaram</small>">🧪<b>Testes</b><small>JUnit</small></div>
+        <div class="ator caixa" data-x="70" data-y="30" data-treme="4" data-brilha="6" data-troca="4:📡<b>Sonar</b><small>❌ gate falhou</small>;6:📡<b>Sonar</b><small>✅ gate passou</small>">📡<b>Sonar</b><small>quality gate</small></div>
+        <div class="ator caixa" data-x="90" data-y="30" data-apaga="1-5" data-brilha="7">📦<b>Pacote</b><small>v1.4.0</small></div>
+        <div class="ator caixa" data-x="70" data-y="76" data-apaga="1-7" data-brilha="8">🚀<b>Deploy</b><small>homolog → prod</small></div>
+        <div class="ator pacote" data-x="10" data-y="52" data-passos="1-5" data-pos="2:30,52;3:50,52;4:70,52" data-troca="4:commit 8b1d ❌">commit 8b1d</div>
+        <div class="ator pacote verde" data-x="10" data-y="52" data-passos="6-8" data-pos="6:70,52;7:90,52;8:70,92">commit c4e7</div>
+        <div class="ator rotulo" data-x="30" data-y="78" data-passos="5" data-treme="5">🛑 esteira parada · merge bloqueado</div>
+        <div class="ator rotulo" data-x="28" data-y="78" data-passos="6-8">✅ tudo verde</div>
+      </div>
+      <ol class="filme-legendas">
+        <li>O dev faz <b>push</b> na branch e abre o PR. O gatilho acorda o pipeline sozinho, sem ninguém clicar em nada.</li>
+        <li><b>Build</b>: a esteira baixa as dependências e compila. Se não compilasse, pararia aqui.</li>
+        <li><b>Testes</b>: os 48 testes automatizados rodam e passam. A esteira segue.</li>
+        <li><b>Sonar</b>: a análise acha cobertura de 62,5% no código novo, abaixo dos 80% do gate. O <b>quality gate falhou</b>.</li>
+        <li>A esteira <b>para</b>. O PR fica marcado em vermelho e não pode ser juntado. Nada chega perto de produção.</li>
+        <li>O dev escreve os testes que faltavam e faz um novo push. A esteira roda tudo de novo e, agora, o <b>gate passa</b>.</li>
+        <li><b>Empacotar</b>: gera o artefato <b>v1.4.0</b>, o mesmo arquivo que vai para todos os ambientes.</li>
+        <li><b>Deploy</b>: o pacote vai para homologação e depois para produção. Com entrega contínua alguém aprova esse passo; com implantação contínua, vai sozinho.</li>
+      </ol>
+    </div>
+
+    <h3 style="margin:22px 0 8px">O pipeline em YAML: GitHub Actions</h3>
+    <p>O pipeline é um arquivo <strong>YAML</strong> (um formato de configuração baseado em indentação, onde os espaços importam) dentro do repositório. No GitHub Actions ele mora em <code>.github/workflows/</code>. Este roda build, testes e Sonar em todo push na main e em todo PR:</p>
+    <div class="code-block">
+      <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">.github/workflows/ci.yml</span><span class="lang-badge yaml">YAML</span></div>
+<pre><span class="var">name</span><span class="punc">:</span> <span class="st">CI</span>
+<span class="var">on</span><span class="punc">:</span>                                   <span class="cm"># o gatilho</span>
+  <span class="var">push</span><span class="punc">:</span>
+    <span class="var">branches</span><span class="punc">:</span> <span class="punc">[</span> <span class="st">main</span> <span class="punc">]</span>
+  <span class="var">pull_request</span><span class="punc">:</span>
+<span class="var">jobs</span><span class="punc">:</span>
+  <span class="var">build</span><span class="punc">:</span>
+    <span class="var">runs-on</span><span class="punc">:</span> <span class="st">ubuntu-latest</span>             <span class="cm"># máquina temporária do GitHub</span>
+    <span class="var">steps</span><span class="punc">:</span>
+      <span class="punc">-</span> <span class="var">uses</span><span class="punc">:</span> <span class="st">actions/checkout@v4</span>
+        <span class="var">with</span><span class="punc">:</span> <span class="punc">{</span> <span class="var">fetch-depth</span><span class="punc">:</span> <span class="num">0</span> <span class="punc">}</span>          <span class="cm"># o Sonar precisa do histórico</span>
+      <span class="punc">-</span> <span class="var">uses</span><span class="punc">:</span> <span class="st">actions/setup-java@v4</span>
+        <span class="var">with</span><span class="punc">:</span> <span class="punc">{</span> <span class="var">distribution</span><span class="punc">:</span> <span class="st">temurin</span><span class="punc">,</span> <span class="var">java-version</span><span class="punc">:</span> <span class="st">'17'</span> <span class="punc">}</span>
+      <span class="punc">-</span> <span class="var">name</span><span class="punc">:</span> <span class="st">Build, testes e Sonar</span>
+        <span class="var">run</span><span class="punc">:</span> <span class="st">mvn -B verify sonar:sonar -Dsonar.qualitygate.wait=true</span>
+        <span class="var">env</span><span class="punc">:</span>
+          <span class="var">SONAR_TOKEN</span><span class="punc">:</span> <span class="st">${{ secrets.SONAR_TOKEN }}</span>       <span class="cm"># nunca no código!</span>
+          <span class="var">SONAR_HOST_URL</span><span class="punc">:</span> <span class="st">${{ secrets.SONAR_HOST_URL }}</span></pre>
+    </div>
+    <ol class="passos">
+      <li><code>on</code>: quando roda. <code>jobs.build.steps</code>: o que roda, em ordem.</li>
+      <li><code>mvn -B verify</code> compila e roda os testes (e gera o relatório do JaCoCo, se configurado). <code>-B</code> é modo não interativo, próprio para máquinas.</li>
+      <li><code>sonar:sonar</code> envia a análise. <code>-Dsonar.qualitygate.wait=true</code> faz o passo <strong>esperar o veredito do gate</strong> e falhar se ele falhar. Sem isso, o pipeline fica verde mesmo com o gate vermelho.</li>
+      <li><code>secrets.SONAR_TOKEN</code>: o token fica guardado nos <em>Secrets</em> do repositório, nunca escrito no YAML.</li>
+    </ol>
+    <p>Quando o gate falha, o fim do log do passo mostra:</p>
+    <div class="terminal" data-typewriter>
+      <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">log do GitHub Actions · passo "Build, testes e Sonar"</span></div>
+      <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="mvn -B verify sonar:sonar -Dsonar.qualitygate.wait=true"></span><span class="cursor"></span><br><span class="out">[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0</span><br><span class="out">[INFO] ------------- Check Quality Gate status</span><br><span class="out">[INFO] Waiting for the analysis report to be processed (max 300s)</span><br><span class="out err">[ERROR] QUALITY GATE STATUS: FAILED - View details on https://sonar.exemplo.dev/dashboard?id=api-produtos</span><br><span class="out err">[INFO] BUILD FAILURE</span><br><span class="out err">Error: Process completed with exit code 1.</span></div>
+    </div>
+    <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erros previsíveis no primeiro pipeline:</strong><br>1. <strong>YAML com indentação errada</strong> (tab no lugar de espaço, um nível a mais): o GitHub nem inicia o workflow e mostra "Invalid workflow file". YAML só aceita espaços.<br>2. <strong>Esqueceu de cadastrar o <code>SONAR_TOKEN</code> nos Secrets</strong>: a análise falha com erro de autenticação ou "not authorized".<br>3. <strong>Testes passam na sua máquina e falham no pipeline</strong>: geralmente dependem de algo só seu (um banco local ligado, um arquivo no seu disco, o fuso horário). O pipeline começa do zero toda vez; por isso ele é a prova de que o projeto roda em qualquer lugar.</div></div>
+
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span>☁️ Ver o mesmo raciocínio no Azure Pipelines (diferencial da vaga)</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body">
+        <p>No <strong>Azure DevOps</strong>, o arquivo se chama <code>azure-pipelines.yml</code> e fica na raiz do repositório. Os nomes mudam, a ideia é a mesma: <code>trigger</code> (o gatilho), <code>pool</code> (a máquina) e <code>steps</code> com <em>tasks</em> prontas. Para o Sonar existem as tasks da extensão do SonarQube (preparar, analisar e publicar o resultado do gate).</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">azure-pipelines.yml</span><span class="lang-badge yaml">YAML</span></div>
+<pre><span class="var">trigger</span><span class="punc">:</span>
+  <span class="punc">-</span> <span class="st">main</span>                       <span class="cm"># roda a cada push na main</span>
+<span class="var">pool</span><span class="punc">:</span>
+  <span class="var">vmImage</span><span class="punc">:</span> <span class="st">ubuntu-latest</span>
+<span class="var">steps</span><span class="punc">:</span>
+  <span class="punc">-</span> <span class="var">task</span><span class="punc">:</span> <span class="st">Maven@4</span>              <span class="cm"># task pronta do Maven</span>
+    <span class="var">inputs</span><span class="punc">:</span>
+      <span class="var">goals</span><span class="punc">:</span> <span class="st">'verify'</span>
+      <span class="var">publishJUnitResults</span><span class="punc">:</span> <span class="kw">true</span>   <span class="cm"># mostra os testes na tela do pipeline</span></pre>
+        </div>
+        <p>Na entrevista: "nunca usei o Azure Pipelines em produção, mas montei o mesmo fluxo no GitHub Actions; os conceitos de gatilho, agente, steps e secrets são os mesmos, muda a sintaxe". Honesto e mostra transferência.</p>
+      </div>
+    </div>
+
+    <div class="quiz">
+      <div class="quiz-q"><span class="q-emoji">🧠</span> No time, toda versão que passa no pipeline fica pronta, mas só vai para produção quando a líder clica em "aprovar". Isso é:</div>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Implantação contínua (continuous deployment)</button>
+        <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Entrega contínua (continuous delivery)</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Só integração contínua, porque tem passo manual</button>
+        <button class="quiz-opt" onclick="checkQuiz(this,false)">Gitflow</button>
+      </div>
+      <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Entrega contínua: tudo automatizado até ficar PRONTO para produção, com um aprovador no último passo. Na implantação contínua não existe esse clique. Gitflow é estratégia de branch, outro assunto."></div>
+    </div>
+
+    <p>Agora que você viu todas as peças uma a uma, veja o quadro inteiro se montando, do commit ao deploy:</p>
+    <figure class="video-8bit" data-video-pronto="pecas-pipeline" aria-labelledby="v-pecas-pipeline"><video controls preload="none" playsinline poster="video/pecas-pipeline-capa.jpg" width="1920" height="1080"><source src="video/pecas-pipeline.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-pipeline"><b>🧩 Peça por peça · Do commit ao deploy, peça por peça</b> (1 min 56 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Do commit ao deploy: vamos montar a esteira de entrega de software, peça por peça.</li><li><strong>Tico:</strong> Primeiro, quem escreve o código: o Beto, o dev, numa branch só dele.</li><li><strong>Beto:</strong> Terminei a tarefa! Faço um commit, que é uma foto do código, e mando com git push para o GitHub.</li><li><strong>Lia:</strong> E quem confere esse código antes de ele entrar na main?</li><li><strong>Tico:</strong> O Pull Request. Outra pessoa do time lê, comenta e aprova. Isso é o code review.</li><li><strong>Tico:</strong> Abriu o PR, a esteira automática acorda sozinha. Essa esteira se chama pipeline.</li><li><strong>Tico:</strong> Primeira parada: compilar e rodar os testes automatizados, com JUnit e Mockito.</li><li><strong>Beto:</strong> Opa, um teste quebrou! Ainda bem que foi aqui, e não na mão do cliente.</li><li><strong>Tico:</strong> O Beto corrige, faz push de novo, e agora os testes passam.</li><li><strong>Lia:</strong> Passou nos testes. Então já pode ir para produção?</li><li><strong>Tico:</strong> Ainda não. Agora o Sonar lê o código procurando bugs, falhas de segurança e código duplicado.</li><li><strong>Tico:</strong> E aplica o quality gate, a catraca: cobertura baixa ou bug grave? A esteira para ali.</li><li><strong>Tico:</strong> Tudo verde? A esteira empacota a aplicação num artefato com versão, um .jar ou uma imagem.</li><li><strong>Tico:</strong> Por fim, o deploy: o mesmo pacote vai para homologação e depois para produção.</li><li><strong>Lia:</strong> E se der problema em produção?</li><li><strong>Tico:</strong> Como cada versão é um pacote guardado, dá para voltar para a anterior rapidinho.</li><li><strong>Tico:</strong> Essa esteira inteira é o CI/CD: integrar sempre, testar sempre e entregar com segurança.</li></ol></details></figure>
+
+    <div class="relampago" data-min="2">
+      <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pede "me descreve o caminho de uma mudança sua, do commit até produção". Fale cada etapa e diga o que acontece se ela falhar.</p>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Eu crio uma branch para a tarefa, faço commits pequenos e dou push. Abro um pull request com descrição; isso dispara o pipeline: build, testes unitários e de integração, e a análise do Sonar com quality gate. Se algum teste ou o gate falha, o PR fica bloqueado e eu corrijo antes de qualquer coisa. Com o pipeline verde e o review aprovado, faço o merge. Na main, o pipeline empacota um artefato com versão e faz o deploy em homologação; depois de validado, o mesmo artefato vai para produção, com aprovação manual se for entrega contínua. Se der problema em produção, dá para voltar para a versão anterior, porque cada versão é um pacote guardado. No meu projeto de estudo eu tenho essa esteira até o build e o Sonar no GitHub Actions; a parte de deploy eu estudei e sei explicar, mas ainda não montei."</p></div>
+      </div>
+    </div>
+
+    <div class="talk-box">
+      <div class="talk-title">🎤 Na entrevista, fale assim</div>
+      <div class="talk-quote">Para mim CI/CD é transformar a entrega numa esteira automática e repetível: CI é cada push sendo compilado e testado na hora; entrega contínua é deixar toda versão pronta para produção com um clique, e implantação contínua é ir sem clique. No meu projeto pessoal, o GitHub Actions roda os testes e o Sonar em cada PR, e eu configurei para o merge só liberar com tudo verde. Isso me pegou duas vezes subindo teste quebrado que na minha máquina passava.</div>
+      <div class="talk-why"><strong>Por que funciona:</strong> separa os três termos (o que muita gente confunde), mostra um pipeline real e um ganho concreto. Diga só o que você montou de fato.</div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 11. LIGA PONTOS 2 ══════════════ -->
+<section class="step-section lp-secao" id="liga-2">
+  <div class="step-header">
+    <div class="step-number sn-main">11</div>
+    <div>
+      <div class="step-title">🔗 Liga Pontos · parada 2: a esteira acorda</div>
+      <div class="step-sub">o gatilho, os testes e o quality gate</div>
+    </div>
+  </div>
+  <div class="card">
+    <p>As pontes da parada 1 continuam no tabuleiro. Agora ligue o repositório à esteira e a esteira às duas verificações automáticas.</p>
+    <div class="lp-area" data-liga3d="LIGA_CAP09" data-cap="cap09" data-so="remoto-pipeline,pipeline-testes,pipeline-sonar"></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 12. ENTREVISTA SIMULADA ══════════════ -->
+<section class="step-section" id="entrevista">
+  <div class="step-header">
+    <div class="step-number sn-mint">12</div>
+    <div>
+      <div class="step-title">📹 Entrevista simulada: testando um service</div>
+      <div class="step-sub">a mesma pergunta, respondida mal e depois bem</div>
+    </div>
+  </div>
+  <div class="card">
+    <p>A Lia faz a tech lead e pergunta ao Beto: <strong>"Como você testa um service que depende do repository?"</strong>. É uma das perguntas mais comuns sobre testes, porque separa quem já escreveu teste unitário de quem só ouviu falar.</p>
+    <figure class="video-8bit" data-video-pronto="entrevista-testes" aria-labelledby="v-entrevista-testes"><video controls preload="none" playsinline poster="video/entrevista-testes-capa.jpg" width="1920" height="1080"><source src="video/entrevista-testes.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-testes"><b>📹 Entrevista simulada · Entrevista simulada · testando um service</b> (1 min 22 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, como você testa um service que depende do repository?</li><li><strong>Beto (candidato):</strong> Fácil! Eu subo o banco, cadastro uns produtos e chamo o endpoint pelo Postman.</li><li><strong>Beto (candidato):</strong> Se voltou 200, está testado. Esse é o meu teste unitário.</li><li><strong>Tico (narrador):</strong> Pausa! Ele falou com muita certeza, mas descreveu um teste manual. Não é unitário e nem é automatizado.</li><li><strong>Tico (narrador):</strong> E com o banco de verdade no meio, o teste fica lento e frágil. A regra do service não fica isolada.</li><li><strong>Beto (candidato):</strong> No unitário eu isolo o service: troco o repository por um mock do Mockito e digo o que ele devolve.</li><li><strong>Beto (candidato):</strong> No projeto da API de produtos do curso, preparo o mock, chamo a baixa de estoque e confiro. O banco fica para a integração.</li><li><strong>Tico (narrador):</strong> Agora sim! Conceito certo, a ferramenta certa, o passo a passo e um exemplo honesto do projeto dele.</li><li><strong>Lia (tech lead):</strong> Boa. E como você sabe que o service chamou o save?</li><li><strong>Tico (narrador):</strong> A regra: diga o que você isola, como isola e o que fica para outro tipo de teste.</li></ol></details></figure>
+
+    <h3 style="margin:22px 0 8px">O que aconteceu (para quem está sem som)</h3>
+    <div class="tabela-wrap"><table class="tabela">
+      <tr><th>❌ Tentativa 1</th><th>✅ Tentativa 2</th></tr>
+      <tr><td>"Subo o banco, cadastro uns produtos e chamo o endpoint pelo Postman. Se voltou 200, está testado. Esse é o meu teste unitário."</td><td>"No unitário eu isolo o service: troco o repository por um mock do Mockito e digo o que ele devolve. No projeto da API de produtos do curso, preparo o mock, chamo a baixa de estoque e confiro. O banco fica para a integração."</td></tr>
+      <tr><td><strong>Errou o conceito com confiança:</strong> descreveu um teste manual e chamou de unitário.</td><td><strong>Conceito certo:</strong> unitário = isolado, e o isolamento é feito com mock.</td></tr>
+      <tr><td><strong>Nada automatizado:</strong> depende de alguém clicar no Postman toda vez; não roda no pipeline.</td><td><strong>Ferramenta pelo nome</strong> (Mockito) e o passo a passo, que é o AAA sem precisar recitar a sigla.</td></tr>
+      <tr><td><strong>Banco no meio:</strong> lento, frágil e não isola a regra; se falhar, não se sabe se foi a regra ou o banco.</td><td><strong>Exemplo honesto</strong> de um projeto de estudo e a fronteira clara: o banco tem o seu lugar, no teste de integração.</td></tr>
+    </table></div>
+    <p>A Lia ainda puxa um aprofundamento: <em>"E como você sabe que o service chamou o save?"</em>. A resposta esperada é o <code>verify(repository).save(...)</code>, e quem escreveu o teste da seção 7 responde de primeira.</p>
+    <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>A regra do Tico:</strong> diga <em>o que</em> você isola, <em>como</em> isola e <em>o que fica</em> para outro tipo de teste. Essa estrutura serve para qualquer pergunta de teste: controller (MockMvc), repository (banco de teste), front (TestBed).</div></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 13. PERGUNTAS ══════════════ -->
+<section class="step-section" id="perguntas">
+  <div class="step-header">
+    <div class="step-number sn-yellow">13</div>
+    <div>
+      <div class="step-title">📋 Perguntas que costumam cair</div>
+      <div class="step-sub">tente responder em voz alta antes de abrir · 🟢 básica · 🟡 intermediária · 🔴 avançada</div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="text-dim">As respostas estão em 1ª pessoa e citam um projeto de estudo. Troque pelo que <strong>você</strong> fez. Se não fez, diga "ainda não fiz isso, mas faria assim" e explique o raciocínio.</p>
+
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>"Qual a diferença entre merge e rebase?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">O merge junta duas branches criando um commit de junção e preserva o histórico como ele aconteceu. O rebase reaplica meus commits em cima da outra branch: o histórico fica linear, mas os commits são reescritos. Na prática eu uso rebase só na minha branch local para atualizá-la antes do PR, e nunca em branch que outras pessoas já baixaram.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>"Deu conflito. O que você faz?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Primeiro eu entendo as duas versões. Se a outra mudança não é minha, eu vejo no log quem fez e confirmo com a pessoa qual comportamento vale. Aí edito o arquivo, tiro as marcações, compilo e rodo os testes antes de commitar. Para evitar conflito grande, eu mantenho a branch curta e atualizo com a main com frequência.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>"O que você olha num code review?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Primeiro se a regra de negócio está certa e se tem teste para ela, inclusive o caso de erro. Depois legibilidade: nomes, tamanho dos métodos, duplicação. E segurança: segredo no código, SQL concatenado, dado sensível em log. Formatação eu deixo para o linter e o Sonar. E comento o código, não a pessoa, de preferência com sugestão.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>"Gitflow ou trunk-based? Qual você prefere?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Depende de como o time entrega. Gitflow, com develop, release e hotfix, funciona para releases com data e várias versões mantidas, mas as branches vivem mais e os merges ficam maiores. Trunk-based, com branches curtas direto na main, combina com entrega contínua, mas exige testes automatizados fortes e feature flags. No meu projeto eu usei branches curtas na main, porque era um time pequeno e o pipeline segurava a qualidade. Eu me adapto ao que o time já usa.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>"Qual a diferença entre teste unitário, de integração e e2e?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">O unitário testa uma classe isolada, com as dependências mockadas, e roda em milissegundos. O de integração testa peças reais juntas, como o repository com um banco de teste ou o controller com o Spring de pé. O e2e testa o fluxo do usuário de ponta a ponta, pelo navegador. Eu sigo a pirâmide: muitos unitários, alguns de integração e poucos e2e, porque os de cima são mais lentos e frágeis.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>"Como você testa um service que depende do repository?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Com JUnit 5 e Mockito: <code>@ExtendWith(MockitoExtension.class)</code>, o repository como <code>@Mock</code> e o service com <code>@InjectMocks</code>. Sigo o AAA: ensaio o mock com <code>when(...).thenReturn(...)</code>, chamo o método e confiro com <code>assertEquals</code>, e uso <code>verify</code> para garantir que o save foi chamado. Para o caso de erro, <code>assertThrows</code>. No meu projeto da API de produtos eu fiz isso com a baixa de estoque.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>"Cobertura de 100% garante que não tem bug?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Não. Cobertura mede o que foi executado, não o que foi verificado: um teste sem assert bom cobre a linha e deixa o bug passar. Eu uso a cobertura como mapa do que ficou sem teste e prefiro uma meta razoável no código novo, como os 80% do gate do Sonar, com testes que conferem resultado e casos de erro.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>"O que é o SonarQube? O que você faz quando o quality gate falha?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">É análise estática: lê o código sem executar e aponta bugs, vulnerabilidades e code smells, além de cobertura e duplicação. O quality gate é a régua mínima sobre o código novo; ligado ao pipeline, ele bloqueia o merge. Quando falha, eu abro o painel, vejo qual condição quebrou e corrijo: se é cobertura, escrevo os testes; se é vulnerabilidade, trato. Falso positivo existe, mas eu só marco depois de analisar e explicar no PR.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>"O que é CI/CD?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">CI é integração contínua: cada push compila e roda os testes automaticamente, para achar o problema cedo. CD pode ser entrega contínua, quando toda versão fica pronta para produção e alguém aprova o último passo, ou implantação contínua, quando vai sozinha. O pipeline típico é build, testes, Sonar, empacotar e deploy. No meu projeto eu tenho a parte de CI no GitHub Actions.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>"O que é DevOps para você?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">É uma cultura em que quem desenvolve e quem opera dividem a responsabilidade pelo sistema em produção. Na prática isso vira automação, com pipeline e infraestrutura como código, entregas pequenas e frequentes, e monitoramento para saber se a entrega funcionou. Para mim, como dev, significa que meu trabalho não termina no merge: termina quando a funcionalidade está rodando bem em produção.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span>"Você pratica TDD?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Eu conheço o ciclo: red, escrevo um teste que falha; green, o mínimo de código para passar; refactor, melhoro com os testes me protegendo. Já pratiquei em exercícios e uso sempre em correção de bug: primeiro o teste que reproduz o bug, depois a correção. No desenvolvimento normal ainda escrevo o teste logo depois do código, e tenho interesse em praticar TDD com mais disciplina num time que use.</div></div></div>
+    </div>
+    <div class="toggler">
+      <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span>"E como você testa o front em Angular?"</span><span class="toggler-arrow">▼</span></div>
+      <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Com testes unitários nos arquivos spec, com Jasmine e Karma, que é o padrão do CLI, ou Jest, que muitos times preferem por ser mais rápido. Pipe e serviço eu testo isolados; componente eu monto com o TestBed; e serviço que chama a API eu testo com o HttpClient de teste, a mesma ideia do mock no back. Fluxos críticos ficam para um e2e com Cypress ou Playwright. Confesso que no front eu tenho menos prática que no back, e é algo que estou estudando.</div></div></div>
+    </div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 14. REVISÃO ══════════════ -->
+<section class="step-section" id="revisao">
+  <div class="step-header">
+    <div class="step-number sn-purple">14</div>
+    <div>
+      <div class="step-title">🃏 Revisão relâmpago</div>
+      <div class="step-sub">vire as cartas e feche o tabuleiro do capítulo</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="flips">
+      <button class="flip"><div class="flip-in"><div class="flip-f">Commit × push?</div><div class="flip-v">Commit grava um ponto no histórico <strong>local</strong>. Push envia os commits para o repositório <strong>remoto</strong>.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">Quando NÃO usar rebase?</div><div class="flip-v">Em branch compartilhada (que outras pessoas já baixaram). Rebase reescreve os commits.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">O que é a pirâmide de testes?</div><div class="flip-v">Muitos unitários (rápidos, isolados), alguns de integração, poucos e2e.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">@Mock × @InjectMocks?</div><div class="flip-v"><code>@Mock</code> na dependência (o dublê). <code>@InjectMocks</code> em quem você testa (o objeto real, com os dublês dentro).</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">O que significa AAA?</div><div class="flip-v">Arrange (prepara), Act (executa), Assert (confere). A ordem de todo teste legível.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">Para que serve o verify?</div><div class="flip-v">Confere se o mock foi chamado (e como). Ex.: <code>verify(repository).save(caneca)</code>, ou <code>never()</code>.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">O que é o quality gate?</div><div class="flip-v">A régua mínima do Sonar sobre o código novo (cobertura, problemas, duplicação). Falhou, o pipeline para.</div></div></button>
+      <button class="flip"><div class="flip-in"><div class="flip-f">Entrega × implantação contínua?</div><div class="flip-v">Entrega: pronto para produção, com um clique de aprovação. Implantação: vai sozinho, sem clique.</div></div></button>
+    </div>
+
+    <div class="liga2" data-liga2 data-titulo="🔌 Ligue o problema à ferramenta que pega" data-sub="Clique à esquerda e depois no par à direita.">
+      <ul class="liga2-esq">
+        <li data-par="a" data-porque="é o teste unitário que prova a regra.">A baixa de estoque deixou o saldo negativo</li>
+        <li data-par="b" data-porque="análise estática acha o == sem executar nada.">Comparação de String com ==</li>
+        <li data-par="c" data-porque="o pipeline roda do zero e revela dependências escondidas.">"Na minha máquina funciona"</li>
+        <li data-par="d" data-porque="o diff no PR é lido por outra pessoa antes do merge.">Regra de negócio entendida errado</li>
+        <li data-par="e" data-porque="o histórico mostra quando e por que a linha mudou.">Descobrir quando um bug entrou</li>
+      </ul>
+      <ul class="liga2-dir">
+        <li data-par="a">teste unitário com assertThrows</li>
+        <li data-par="b">SonarQube</li>
+        <li data-par="c">pipeline de CI</li>
+        <li data-par="d">code review no pull request</li>
+        <li data-par="e">git log e diff</li>
+      </ul>
+    </div>
+
+    <h3 style="margin:22px 0 8px">🔗 O tabuleiro completo</h3>
+    <p>Feche as pontes que faltam: do pipeline ao artefato e do artefato aos ambientes. No fim, o caminho inteiro de uma mudança estará ligado.</p>
+    <div class="lp-area" data-liga3d="LIGA_CAP09" data-cap="cap09" data-final></div>
+  </div>
+</section>
+<div class="section-connector"><div class="line"></div></div>
+
+<!-- ══════════════ 15. CHECKLIST ══════════════ -->
+<section class="step-section" id="checklist">
+  <div class="step-header">
+    <div class="step-number sn-green">✅</div>
+    <div>
+      <div class="step-title">Checklist do capítulo</div>
+      <div class="step-sub">marque só o que você consegue falar em voz alta</div>
+    </div>
+  </div>
+  <div class="card">
+    <ul class="checklist" data-cap="cap09">
+      <li><label><input type="checkbox"> Sei explicar o que é commit, branch e push, e por que existe o <code>git add</code>.</label></li>
+      <li><label><input type="checkbox"> Sei explicar merge × rebase e quando não usar rebase.</label></li>
+      <li><label><input type="checkbox"> Sei responder o que faço quando dá conflito, passo a passo.</label></li>
+      <li><label><input type="checkbox"> Sei explicar pull request, o que olho num code review, gitflow × trunk-based e conventional commits.</label></li>
+      <li><label><input type="checkbox"> Sei explicar a pirâmide de testes e dar um exemplo de unitário, integração e e2e.</label></li>
+      <li><label><input type="checkbox"> Sei descrever um teste com JUnit 5 + Mockito: <code>@Mock</code>, <code>@InjectMocks</code>, <code>when</code>, <code>verify</code>, <code>assertThrows</code> e o AAA.</label></li>
+      <li><label><input type="checkbox"> Sei responder por que cobertura alta não garante ausência de bug, e explicar o ciclo do TDD.</label></li>
+      <li><label><input type="checkbox"> Sei explicar o que o SonarQube analisa e o que faço quando o quality gate falha.</label></li>
+      <li><label><input type="checkbox"> Sei descrever um pipeline (build → testes → Sonar → pacote → deploy) e diferenciar CI, entrega contínua e implantação contínua.</label></li>
+      <li><label><input type="checkbox"> Sei contar, com honestidade, o que eu mesmo já montei de Git, testes e pipeline num projeto meu.</label></li>
+    </ul>
+    <div class="warning" style="margin-top:16px"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Tarefa que vale mais que reler:</strong> num projeto seu, crie uma branch, escreva dois testes com Mockito, abra um PR e ligue um pipeline do GitHub Actions com o Sonar. Em uma tarde você passa a ter uma história verdadeira para cada pergunta deste capítulo.</div></div>
+  </div>
+</section>
+
+<div class="chapter-nav">
+  <a href="../08-node-micro-frontend/index.html" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 08 · Node.js e Micro Front-end</span></a>
+  <a href="../10-nuvem-docker-kubernetes-observabilidade/index.html" class="next"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 10 · Docker, Kubernetes, Azure e observabilidade</span></a>
+</div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga09.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

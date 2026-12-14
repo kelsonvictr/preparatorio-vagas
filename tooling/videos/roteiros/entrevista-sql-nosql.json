@@ -1,0 +1,81 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "05-bancos-sql-nosql",
+  "titulo": "Entrevista simulada · SQL ou NoSQL?",
+  "tema": "SQL e NoSQL",
+  "pergunta": "Quando você usaria MongoDB em vez de um banco relacional?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia é a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, quando você usaria Mongo dê bê em vez de um banco relacional?",
+      "legenda": "Beto, quando você usaria MongoDB em vez de um banco relacional?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Sempre! Mongo é mais moderno e muito mais rápido. Relacional é coisa de sistema antigo."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Sem tabela, sem esquema, sem join. Eu colocaria tudo no Mongo, até o saldo das contas.",
+      "legenda": "Sem tabela, sem esquema, sem JOIN. Eu colocaria tudo no Mongo, até o saldo das contas."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Ele falou com muita confiança, mas errou: nenhum banco é sempre mais rápido. Depende de como o dado é lido."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "E saldo de conta pede transação e consistência forte. Ele mostrou que segue a moda, não um critério."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Depende do dado. Se tem muita relação entre as partes e preciso de transação forte, como pedido e pagamento, uso relacional."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Num projeto de estudo, deixei os pedidos no Póstgres e testei o catálogo no Mongo: cada produto tinha campos diferentes.",
+      "legenda": "Num projeto de estudo, deixei os pedidos no PostgreSQL e testei o catálogo no Mongo: cada produto tinha campos diferentes."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Critério claro, um exemplo honesto de projeto de estudo e o lado bom de cada banco."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Gostei. E no Mongo, os itens do pedido ficariam embutidos ou em outra coleção?"
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: não existe banco melhor, existe banco certo para o jeito que o dado é usado. Diga o critério e mostre onde aplicou."
+    }
+  ],
+  "ruim": [
+    "Sempre Mongo: seguiu a moda",
+    "Nenhum banco é sempre mais rápido",
+    "Saldo sem transação forte"
+  ],
+  "boa": [
+    "Critério: formato e acesso",
+    "Exemplo honesto de estudo",
+    "Trade-off dos dois lados"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Não existe banco melhor: <b>critério</b> + <b>onde eu usei</b> + trade-off."
+  }
+}

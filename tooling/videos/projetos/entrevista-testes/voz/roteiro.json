@@ -1,0 +1,69 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, como você testa um service que depende do repository?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Fácil! Eu subo o banco, cadastro uns produtos e chamo o endpoint pelo Postman."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Se voltou duzentos, está testado. Esse é o meu teste unitário.",
+      "legenda": "Se voltou 200, está testado. Esse é o meu teste unitário."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele falou com muita certeza, mas descreveu um teste manual. Não é unitário e nem é automatizado."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "E com o banco de verdade no meio, o teste fica lento e frágil. A regra do service não fica isolada."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "No unitário eu isolo o service: troco o repository por um mock do Mockito e digo o que ele devolve."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "No projeto da API de produtos do curso, preparo o mock, chamo a baixa de estoque e confiro. O banco fica para a integração."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Conceito certo, a ferramenta certa, o passo a passo e um exemplo honesto do projeto dele."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Boa. E como você sabe que o service chamou o save?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "A regra: diga o que você isola, como isola e o que fica para outro tipo de teste."
+    }
+  ]
+}

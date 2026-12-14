@@ -1,0 +1,68 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, imagina: a API ficou lenta em produção e os usuários estão reclamando. O que você faz?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Fácil! Eu reinicio os servidores e aumento a memória. Quase sempre é isso. Se não resolver, aí eu vou olhar o código."
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele chutou a solução sem medir nada. E reiniciar tudo apaga justamente as pistas do problema."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "A Lia queria ver como ele investiga. Ouviu um palpite dito com muita confiança."
+    }
+  ],
+  "06": [
+    {
+      "role": "BETO",
+      "text": "Ainda não vivi isso em produção, mas eu seguiria um roteiro: métricas primeiro. Lento em tudo ou num endpoint? Desde quando?"
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Aí o trace de uma requisição lenta mostra onde ela demorou. No meu projeto de estudo, achei assim uma consulta sem índice."
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Foi honesto sobre produção, mostrou um roteiro em ordem e citou só o que fez de verdade."
+    }
+  ],
+  "09": [
+    {
+      "role": "LIA",
+      "text": "Gostei. E enquanto você investiga, o usuário continua sofrendo?"
+    }
+  ],
+  "10": [
+    {
+      "role": "BETO",
+      "text": "Não. Primeiro eu estanco: se bateu com um deploy, volto a versão. A causa raiz vem depois, com um alerta pra avisar antes."
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "A regra: meça antes de mexer. Métrica diz quanto, trace diz onde, log diz por quê."
+    }
+  ]
+}

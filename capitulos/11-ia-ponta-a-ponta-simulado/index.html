@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Como usar IA no desenvolvimento com responsabilidade, enxergar uma entrega do refinamento ao monitoramento e treinar tudo num simulado final com perguntas de todos os capítulos.">
+<title>Cap 11 · IA, visão de ponta a ponta e simulado final | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<link rel="stylesheet" href="./simulado.css">
+<style>
+  /* Ligaduras desligadas em classes novas que usam fonte mono (regra do workspace) */
+  pre, code, .parte-tag{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  /* Faixa que abre cada parte do capítulo */
+  .parte{display:flex;align-items:center;gap:14px;margin:46px 0 18px;padding:16px 20px;border-radius:16px;
+    background:linear-gradient(135deg,rgba(192,132,252,.14),rgba(69,183,209,.06));border:1px solid rgba(192,132,252,.35)}
+  .parte .parte-ico{font-size:2rem;line-height:1}
+  .parte .parte-tag{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gen)}
+  .parte h2{font-size:1.3rem;font-weight:900;margin:0}
+  .parte p{margin:2px 0 0;font-size:.88rem;color:var(--text-dim)}
+  /* Dois extremos lado a lado */
+  .extremos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .extremos .robot-box{margin:0}
+  /* Etiqueta de nível nas perguntas */
+  .nv{font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);margin-right:6px;white-space:nowrap}
+  .card ol.passos{margin:10px 0 14px 22px;color:var(--text-dim)}
+  .card ol.passos li{margin:6px 0}
+  .card ol.passos li strong{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🤖 Cap 11 · IA, ponta a ponta e simulado</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Abertura</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que isso cai</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Parte 1 · IA no desenvolvimento</div>
+    <a class="sidebar-link" onclick="goTo('llm')"><span class="dot" style="background:var(--gen)"></span> O que é um LLM</a>
+    <a class="sidebar-link" onclick="goTo('assistentes')"><span class="dot" style="background:var(--gen)"></span> Assistentes de código</a>
+    <a class="sidebar-link" onclick="goTo('responsavel')"><span class="dot" style="background:var(--gen)"></span> Uso responsável</a>
+    <a class="sidebar-link" onclick="goTo('genai-produto')"><span class="dot" style="background:var(--gen)"></span> GenAI no produto e RAG</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('falar-ia')"><span class="dot" style="background:var(--accent7)"></span> Como falar de IA</a>
+    <a class="sidebar-link" onclick="goTo('entrevista-ia')"><span class="dot" style="background:var(--accent2)"></span> 📹 Entrevista: IA no dia a dia</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Parte 2 · Ponta a ponta</div>
+    <a class="sidebar-link" onclick="goTo('ciclo')"><span class="dot" style="background:var(--accent4)"></span> O ciclo de uma entrega</a>
+    <a class="sidebar-link" onclick="goTo('refinamento')"><span class="dot" style="background:var(--accent4)"></span> História e critérios de aceite</a>
+    <a class="sidebar-link" onclick="goTo('design-deploy')"><span class="dot" style="background:var(--accent4)"></span> Do design ao feedback</a>
+    <a class="sidebar-link" onclick="goTo('agil')"><span class="dot" style="background:var(--accent4)"></span> Ágil em noção</a>
+    <a class="sidebar-link" onclick="goTo('autonomia')"><span class="dot" style="background:var(--accent7)"></span> Autonomia no dia a dia</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('entrevista-ponta')"><span class="dot" style="background:var(--accent2)"></span> 📹 Entrevista: projeto de ponta a ponta</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Parte 3 · Simulado final</div>
+    <a class="sidebar-link" onclick="goTo('simulado')"><span class="dot" style="background:var(--accent5)"></span> 🎯 Simulado final</a>
+    <a class="sidebar-link" onclick="goTo('vespera')"><span class="dot" style="background:var(--accent5)"></span> Véspera e dia da entrevista</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent7)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> 🔗 Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent6)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🤖 🚀 🎯</div>
+  <span class="hero-badge">Cap 11 · Preparatório Vagas</span>
+  <h1>IA, visão de ponta a ponta e simulado final</h1>
+  <p class="subtitle">Usar IA como ferramenta sem terceirizar a responsabilidade, enxergar uma entrega inteira (do pedido ao feedback) e treinar em voz alta tudo o que você estudou.</p>
+  <div class="vaga-pede"><span class="dif">Desenvolvimento apoiado por IA (diferencial)</span><span class="dif">GenAI (diferencial)</span><span>Visão de ponta a ponta</span><span>Do refinamento à implantação</span><span>Autonomia</span><span>Ágil</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>LLM</strong> (modelo de linguagem grande) gera texto prevendo o próximo pedaço mais provável. Escreve muito bem e pode inventar com confiança: o que ele produz é <strong>rascunho</strong>, não verdade.</li>
+      <li><strong>IA no dia a dia</strong>: explicar código, sugerir testes, revisar, documentar. Sempre com <strong>revisão, testes e nenhum segredo colado</strong>. Quem responde pelo código é você.</li>
+      <li><strong>RAG</strong>: o sistema busca trechos dos documentos certos e entrega ao modelo junto com a pergunta. É GenAI dentro do produto, sem treinar modelo.</li>
+      <li><strong>Ponta a ponta</strong>: refinamento (história + critérios de aceite) → design → implementação → testes → code review → CI/CD → deploy → monitoramento → feedback, e de volta ao começo.</li>
+      <li><strong>Autonomia</strong> não é fazer tudo sozinho: é pedir ajuda com contexto, chegar com proposta e avisar risco cedo.</li>
+      <li><strong>Simulado final</strong>: perguntas de todos os capítulos, 2 minutos cada, em voz alta. O placar mostra o que revisar.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ POR QUE CAI ═══════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-yellow">🎯</div>
+      <div>
+        <div class="step-title">Por que isso cai na entrevista</div>
+        <div class="step-sub">três perguntas escondidas atrás de qualquer pergunta</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Vagas desse perfil costumam listar <strong>"desenvolvimento apoiado por IA/GenAI"</strong> como diferencial e pedir <strong>"autonomia e visão de ponta a ponta, do refinamento à implantação"</strong>. Parece frase de efeito, mas o entrevistador transforma isso em perguntas bem concretas:</p>
+      <ol class="passos">
+        <li><strong>"Você usa IA com critério?"</strong> Ele quer saber se você ganha velocidade sem colocar no ar código que não entende, e sem vazar dados.</li>
+        <li><strong>"Você enxerga além do seu pedaço de código?"</strong> Quem entende de onde a tarefa veio e para onde ela vai erra menos e precisa de menos supervisão.</li>
+        <li><strong>"Dá para confiar uma tarefa a você?"</strong> Isso é autonomia: saber quando seguir sozinho, quando pedir ajuda e quando avisar que vai atrasar.</li>
+      </ol>
+      <p>Este é o último capítulo, então ele também fecha o material: no fim há um <strong>simulado</strong> com perguntas de todos os capítulos, para você treinar a fala com cronômetro e descobrir o que ainda precisa revisar.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Se você ainda não usou IA no trabalho, ou nunca participou de um time ágil, tudo bem. Ao longo do capítulo você vai ver como responder <strong>com honestidade</strong>, ligando ao que fez em curso, faculdade ou projeto pessoal. Inventar experiência é o erro que mais derruba candidato.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ PARTE 1 ═══════════════ -->
+  <div class="parte">
+    <span class="parte-ico">🤖</span>
+    <div><div class="parte-tag">Parte 1</div><h2>Desenvolvimento apoiado por IA</h2><p>do zero: o que é, como usar no dia a dia, os cuidados e a IA dentro do produto.</p></div>
+  </div>
+
+  <!-- ═══════════════ LLM ═══════════════ -->
+  <section class="step-section" id="llm">
+    <div class="step-header">
+      <div class="step-number sn-purple">1</div>
+      <div>
+        <div class="step-title">O que é um LLM, em noção</div>
+        <div class="step-sub">o autocompletar que leu quase tudo</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o autocompletar do celular, turbinado</div>
+        <p>Quando você digita "bom" no celular, o teclado sugere "dia". Ele não sabe que horas são: só aprendeu que, depois de "bom", "dia" aparece muito. Agora imagine um autocompletar que leu uma quantidade gigantesca de livros, sites e códigos, e que, em vez de sugerir uma palavra, continua escrevendo parágrafos inteiros, pedaço por pedaço, sempre escolhendo o que tem mais chance de vir a seguir.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>IA generativa</strong> (GenAI) é a IA que <em>gera</em> conteúdo novo: texto, código, imagem. O tipo que importa aqui é o <strong>LLM</strong> (<em>Large Language Model</em>, modelo de linguagem grande): um modelo treinado com muito texto que, dado um texto de entrada, calcula qual é o próximo pedaço mais provável, escreve esse pedaço e repete.</p>
+        <p>Três palavras que você vai ouvir:</p>
+        <ul>
+          <li><strong>Prompt</strong>: o texto que você envia, o seu pedido.</li>
+          <li><strong>Token</strong>: o "pedaço" com que o modelo trabalha. Pode ser uma palavra inteira ou parte dela ("pro", "gra", "mar"). Serviços de IA costumam cobrar por token.</li>
+          <li><strong>Janela de contexto</strong>: quanto texto o modelo consegue considerar de uma vez (o seu pedido, os arquivos colados e a conversa até ali). O que fica de fora, ele simplesmente não vê.</li>
+        </ul>
+        <p>Onde a analogia não é literal: o LLM não guarda frases prontas como o teclado. Ele aprendeu padrões tão ricos de linguagem e de código que consegue explicar, resumir, traduzir e programar. Mas o mecanismo de fundo continua sendo <strong>prever texto provável</strong>, não consultar a verdade.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Como um LLM monta uma resposta">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="14" data-y="28" data-brilha="6" data-troca="6:🔍<b>Você confere</b><small>docs + testes</small>">🧑‍💻<b>Você</b><small>escreve o prompt</small></div>
+          <div class="ator caixa" data-x="50" data-y="28" data-brilha="3-4">🧠<b>LLM</b><small>prevê o próximo pedaço</small></div>
+          <div class="ator caixa" data-x="84" data-y="28" data-passos="4-6">📝<b>Resposta</b><small>pedaço por pedaço</small></div>
+          <div class="ator pacote azul" data-x="14" data-y="62" data-passos="1-2" data-pos="2:50,62" data-troca="2:Ex · pli · que · re · cord">Explique record</div>
+          <div class="ator rotulo" data-x="50" data-y="62" data-passos="3">“Um” 62% · “O” 21% · “É” 9%</div>
+          <div class="ator pacote verde" data-x="50" data-y="62" data-passos="4-6" data-pos="4:80,62">Um record é...</div>
+          <div class="ator pacote vermelho" data-x="74" data-y="78" data-passos="5-6" data-treme="5" data-apaga="6">record.validar()</div>
+          <div class="ator rotulo" data-x="34" data-y="90" data-passos="5">parece certo... mas esse método não existe</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Você escreve um pedido em texto, o <b>prompt</b>: "Explique o que é um record em Java".</li>
+          <li>O texto é picado em <b>tokens</b> (palavras ou partes de palavras) e entra no modelo.</li>
+          <li>O <b>LLM</b> calcula a chance de cada pedaço possível vir em seguida. Não é uma busca na internet: é estatística sobre o que ele viu no treino.</li>
+          <li>Ele escolhe um pedaço, escreve, junta ao texto e repete, um pedaço por vez, até a resposta ficar pronta.</li>
+          <li>Quando falta informação, ele não "sabe que não sabe": completa com algo <b>plausível</b>. Aqui inventou um método que não existe. Isso se chama <b>alucinação</b>.</li>
+          <li>Por isso <b>você confere</b>: documentação, compilador e testes. O texto do LLM é um rascunho, não uma fonte da verdade.</li>
+        </ol>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Alucinação</strong> é a palavra que o entrevistador quer ouvir quando pergunta "quais os riscos?". O modelo pode inventar um método, uma biblioteca, uma versão ou uma regra de negócio, e escrever isso com o mesmo tom confiante de quando acerta. Por isso a confiança do texto não diz nada sobre a correção dele.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O assistente sugeriu um método de uma biblioteca que, conferindo, não existe. Por que isso acontece?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque a biblioteca foi apagada da internet depois do treino</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque o modelo gera o texto mais provável, sem checar se ele é verdade</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o prompt foi escrito em português e o modelo só entende inglês</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Um nome de método que &quot;parece&quot; certo é estatisticamente provável, mesmo sem existir. Isso é alucinação, e é por isso que compilador e testes continuam mandando."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">LLM é um modelo treinado com muito texto que gera a resposta prevendo o próximo pedaço mais provável. Por isso ele escreve bem, mas pode inventar com confiança. Na prática, quando uso um assistente para estudar, eu trato a resposta como rascunho: confiro na documentação e rodo o código antes de acreditar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito em uma frase, a consequência (alucinação) e o hábito concreto que você tem por causa dela. Mostra que você entende a ferramenta, não só que já usou.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ ASSISTENTES ═══════════════ -->
+  <section class="step-section" id="assistentes">
+    <div class="step-header">
+      <div class="step-number sn-purple">2</div>
+      <div>
+        <div class="step-title">Assistentes de código</div>
+        <div class="step-sub">um par de programação muito rápido que nunca viu o seu sistema</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o colega novo que leu todos os livros</div>
+        <p>Imagine que entrou no time um colega que leu todos os livros de programação, digita numa velocidade absurda e nunca se cansa. Mas ele chegou hoje: não conhece as regras do negócio, não sabe por que aquela tabela tem aquele nome estranho e, quando não sabe, às vezes chuta sem avisar. Você aproveita muito esse colega <strong>se explicar bem o que quer e conferir o que ele entrega</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>assistente de código</strong> é uma ferramenta que usa um LLM para ajudar quem programa. Elas aparecem em três formas (os nomes comerciais mudam toda hora; entenda as formas):</p>
+        <ul>
+          <li><strong>Autocompletar na IDE</strong>: enquanto você digita, ele sugere a linha ou o bloco seguinte. Você aceita com uma tecla ou ignora.</li>
+          <li><strong>Chat</strong>: você conversa, cola um trecho e pede explicação, alternativa ou revisão.</li>
+          <li><strong>Agente</strong>: recebe uma tarefa maior, lê arquivos do projeto, edita vários deles e pode rodar comandos (como os testes). Mais poder, mais necessidade de revisar.</li>
+        </ul>
+        <p>Usos que costumam valer a pena para quem está começando:</p>
+        <div class="keyword-grid">
+          <div class="keyword-chip"><span class="emoji">🔎</span><span class="kw-name">Explicar</span><span class="kw-desc">um erro, um stack trace ou um código legado que você não entendeu</span></div>
+          <div class="keyword-chip"><span class="emoji">🧪</span><span class="kw-name">Testes</span><span class="kw-desc">sugerir cenários de teste que você esqueceu (nulo, vazio, limite)</span></div>
+          <div class="keyword-chip"><span class="emoji">👀</span><span class="kw-name">Revisão</span><span class="kw-desc">uma segunda leitura antes do PR: nomes, duplicação, casos de erro</span></div>
+          <div class="keyword-chip"><span class="emoji">📝</span><span class="kw-name">Documentação</span><span class="kw-desc">rascunho de README, Javadoc ou descrição de pull request</span></div>
+          <div class="keyword-chip"><span class="emoji">♻️</span><span class="kw-name">Refatoração</span><span class="kw-desc">propor uma versão mais limpa, que os testes vão confirmar</span></div>
+          <div class="keyword-chip"><span class="emoji">🧱</span><span class="kw-name">Rascunho</span><span class="kw-desc">o esqueleto chato (um DTO, um mapper) que você vai ler e ajustar</span></div>
+        </div>
+      </div>
+
+      <h3>O prompt é uma especificação</h3>
+      <p>O assistente só sabe o que está na janela de contexto. Um pedido vago gera uma resposta genérica, e você perde mais tempo corrigindo do que ganhou. Escrever um bom prompt é igual a escrever uma boa tarefa para um colega: <strong>contexto</strong> (tecnologias, versão), <strong>tarefa</strong>, <strong>regras</strong> (o que pode e o que não pode) e <strong>formato</strong> da resposta.</p>
+
+      <div class="prompt-card">
+        <div class="pc-head"><span class="pc-title">❌ Prompt vago</span></div>
+<pre>faz uns testes pro meu service</pre>
+      </div>
+      <div class="prompt-card">
+        <div class="pc-head"><span class="pc-title">✅ Prompt como especificação</span><button class="pc-copy" onclick="copyPrompt(this)">📋 Copiar</button></div>
+<pre>Contexto: API Spring Boot 3 com Java 17, JUnit 5, Mockito e AssertJ.
+A classe CupomService (código abaixo) aplica 10% de desconto com o cupom PROMO10.
+
+Tarefa: escreva testes unitários para o método aplicarCupom.
+Regras:
+- um teste por cenário, com nome em português (deveFazerXQuandoY)
+- cubra: cupom válido, cupom inválido, cupom nulo e total zero
+- sem Spring (nada de @SpringBootTest): só JUnit e AssertJ
+Formato: só a classe de teste, sem explicação.
+
+[cole aqui o código da classe, sem senhas, chaves ou dados reais]</pre>
+      </div>
+      <p>Repare que o prompt bom é quase um <strong>critério de aceite</strong> (você vai ver isso na Parte 2). Não é coincidência: quem sabe especificar bem para uma pessoa sabe especificar bem para uma ferramenta.</p>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Peça <strong>pequeno e em passos</strong>. "Gera o CRUD inteiro com tela, testes e deploy" produz um monte de código que ninguém revisa direito. "Escreva os cenários de teste deste método" produz algo que você lê em dois minutos.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Uso assistente de código como um par de programação: para entender um erro, sugerir cenários de teste ou revisar antes do pull request. No meu projeto de estudo, eu escrevo o pedido como se fosse uma tarefa para um colega, com a versão do Java, as regras e o formato, e peço uma coisa pequena por vez. Assim eu consigo revisar tudo o que volta.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> diz <em>para que</em> você usa (não "para tudo"), mostra método (prompt como especificação, passos pequenos) e já sinaliza revisão. Troque o exemplo pelo seu uso real; se você ainda não usa, diga isso e descreva como usaria.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ USO RESPONSÁVEL ═══════════════ -->
+  <section class="step-section" id="responsavel">
+    <div class="step-header">
+      <div class="step-number sn-red">3</div>
+      <div>
+        <div class="step-title">Uso responsável: o dev continua responsável</div>
+        <div class="step-sub">revisar, testar, proteger dados, respeitar a política</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o GPS</div>
+        <p>O GPS acerta o caminho quase sempre. Mesmo assim, se ele mandar você entrar na contramão, quem leva a multa é você, não o aplicativo. Você usa o GPS, mas continua olhando a rua. Com IA é igual: ela sugere, <strong>você decide e responde</strong> pelo que foi para produção.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As cinco regras do uso responsável</div>
+        <ol>
+          <li><strong>Entenda antes de aceitar.</strong> Se você não consegue explicar uma linha para um colega, ela não entra.</li>
+          <li><strong>Teste.</strong> Código da IA passa pelos mesmos testes, code review e pipeline que o seu. Ele não tem "crédito de confiança".</li>
+          <li><strong>Nunca cole segredo nem dado pessoal.</strong> Senha, token, chave de API, arquivo <code>.env</code>, CPF, dado de cliente: nada disso vai para uma ferramenta externa. O texto que você envia sai da sua máquina.</li>
+          <li><strong>Siga a política da empresa.</strong> Muitas empresas aprovam ferramentas específicas e proíbem colar código interno em outras. Na dúvida, pergunte antes.</li>
+          <li><strong>Desconfie de segurança e dependências.</strong> Confira SQL montado com concatenação de texto, validação faltando e bibliotecas que você nunca ouviu falar (podem nem existir, ou ser maliciosas).</li>
+        </ol>
+      </div>
+
+      <p>Veja um caso bem real. O dev pediu ajuda para aplicar um cupom de desconto, e o assistente sugeriu isto:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">CupomService.java (sugestão da IA)</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public</span> <span class="tp">BigDecimal</span> <span class="fn">aplicarCupom</span><span class="punc">(</span><span class="tp">BigDecimal</span> total<span class="punc">,</span> <span class="tp">String</span> cupom<span class="punc">)</span> <span class="punc">{</span>
+    <span class="kw">if</span> <span class="punc">(</span>cupom <span class="op">==</span> <span class="st">"PROMO10"</span><span class="punc">)</span> <span class="punc">{</span>   <span class="cm">// compara o OBJETO, não o texto</span>
+        <span class="kw">return</span> total<span class="punc">.</span><span class="fn">multiply</span><span class="punc">(</span><span class="kw">new</span> <span class="tp">BigDecimal</span><span class="punc">(</span><span class="st">"0.90"</span><span class="punc">));</span>
+    <span class="punc">}</span>
+    <span class="kw">return</span> total<span class="punc">;</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>Compila, parece certo e até funciona se você testar à mão com o texto digitado direto no código. Mas o cupom de verdade chega da tela, num objeto <code>String</code> novo, e o <code>==</code> compara se são <strong>o mesmo objeto</strong> na memória, não se têm o mesmo texto (isso é do Cap 02). Um teste simples pega:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">CupomServiceTest.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Test</span>
+<span class="kw">void</span> <span class="fn">deveDar10PorCentoComCupomPromo10</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="tp">String</span> cupomDaTela <span class="op">=</span> <span class="kw">new</span> <span class="tp">String</span><span class="punc">(</span><span class="st">"PROMO10"</span><span class="punc">);</span>  <span class="cm">// como chega do JSON</span>
+    <span class="tp">BigDecimal</span> r <span class="op">=</span> service<span class="punc">.</span><span class="fn">aplicarCupom</span><span class="punc">(</span><span class="kw">new</span> <span class="tp">BigDecimal</span><span class="punc">(</span><span class="st">"100.00"</span><span class="punc">),</span> cupomDaTela<span class="punc">);</span>
+    <span class="fn">assertThat</span><span class="punc">(</span>r<span class="punc">).</span><span class="fn">isEqualByComparingTo</span><span class="punc">(</span><span class="st">"90.00"</span><span class="punc">);</span>       <span class="cm">// AssertJ</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · saída resumida</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> mvn test<br><span class="out">[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0</span><br><span class="out">[ERROR] CupomServiceTest.deveDar10PorCentoComCupomPromo10</span><br><span class="out">expected: 90.00</span><br><span class="out"> but was: 100.00</span></div>
+      </div>
+      <p>A correção é trocar por <code>"PROMO10".equals(cupom)</code> (escrito nessa ordem, ainda funciona se <code>cupom</code> for nulo). O ponto não é o bug em si: é que <strong>o teste pegou antes do usuário</strong>. A IA acelerou o rascunho; o processo garantiu a qualidade.</p>
+
+      <div class="filme" data-filme data-titulo="🎬 Do pedido ao merge, do jeito responsável">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="10" data-y="26" data-brilha="4" data-troca="4:🔍<b>Dev lê</b><small>linha por linha</small>;6:🛠️<b>Dev corrige</b><small>usa equals</small>">🧑‍💻<b>Dev</b><small>escreve o pedido</small></div>
+          <div class="ator caixa" data-x="37" data-y="26" data-brilha="2-3">🤖<b>Assistente</b><small>de IA</small></div>
+          <div class="ator caixa" data-x="63" data-y="26" data-treme="5" data-brilha="6">🧪<b>Testes</b></div>
+          <div class="ator caixa" data-x="89" data-y="26" data-brilha="7">👀<b>Review</b><small>+ pipeline</small></div>
+          <div class="ator caixa" data-x="86" data-y="80" data-apaga="1-7" data-brilha="8" data-troca="8:🌿<b>main</b><small>+ correção</small>">🌿<b>main</b></div>
+          <div class="ator pacote azul" data-x="17" data-y="58" data-passos="1-2" data-pos="2:37,58">pedido claro</div>
+          <div class="ator pacote roxo" data-x="37" data-y="58" data-passos="3-5" data-pos="4:17,58;5:63,58">sugestão</div>
+          <div class="ator rotulo" data-x="50" data-y="80" data-passos="5">❌ comparou String com ==</div>
+          <div class="ator pacote verde" data-x="63" data-y="58" data-passos="6-7" data-pos="7:86,58">corrigido ✔</div>
+          <div class="ator rotulo" data-x="40" data-y="88" data-passos="8">quem responde pelo código: o dev</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O dev escreve o pedido com <b>contexto e regras</b>, como uma especificação, e sem nenhum segredo.</li>
+          <li>O pedido vai para o <b>assistente de IA</b>.</li>
+          <li>O assistente devolve uma <b>sugestão</b> de código. Ainda é só um rascunho.</li>
+          <li>O dev <b>lê linha por linha</b>. O que ele não entende, pergunta ou pesquisa antes de aceitar.</li>
+          <li>Os <b>testes</b> rodam e um falha: a sugestão comparava String com <b>==</b>. Ótimo que falhou aqui.</li>
+          <li>O dev <b>corrige</b> (usa equals) e os testes passam.</li>
+          <li>Abre o pull request: um colega faz o <b>code review</b> e a pipeline confere build, testes e qualidade.</li>
+          <li>Só então entra na <b>main</b>. Se der problema em produção, a pergunta será "quem aprovou?", e a resposta é o time, não a ferramenta.</li>
+        </ol>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Isso pode ir para o assistente de IA?" data-sub="Clique numa carta e depois no balde. Pense numa ferramenta externa, fora da sua máquina.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="pode"><span class="cl-balde-nome">✅ Pode, com bom senso</span></div>
+          <div class="cl-balde" data-b="nunca"><span class="cl-balde-nome">🚫 Nunca cole</span></div>
+          <div class="cl-balde" data-b="politica"><span class="cl-balde-nome">📜 Só se a política da empresa permitir</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="pode" data-porque="dúvida conceitual não expõe nada de ninguém." data-dica="Uma pergunta de conceito tem algum dado sensível?">"Qual a diferença entre PUT e PATCH?"</button>
+          <button class="cl-carta" data-b="pode" data-porque="o código é seu, de estudo, e não tem segredo." data-dica="O código é seu e de estudo.">Erro de compilação do seu projeto de estudo</button>
+          <button class="cl-carta" data-b="nunca" data-porque="senha nunca sai da sua máquina, em nenhuma ferramenta." data-dica="Pense: e se esse texto vazasse?">A senha do banco de produção</button>
+          <button class="cl-carta" data-b="nunca" data-porque="o .env guarda chaves e senhas: é exatamente o que não pode vazar." data-dica="O que costuma ficar dentro de um .env?">O arquivo .env do projeto</button>
+          <button class="cl-carta" data-b="nunca" data-porque="dado pessoal de cliente é protegido por lei (LGPD) e pelo contrato." data-dica="Dado pessoal tem dono, e não é você.">Planilha com CPF e e-mail de clientes</button>
+          <button class="cl-carta" data-b="nunca" data-porque="token de acesso no log é uma credencial: com ele, alguém entra no sistema." data-dica="O que um token de acesso permite fazer?">Log com tokens de acesso dos usuários</button>
+          <button class="cl-carta" data-b="politica" data-porque="código interno é propriedade da empresa: só na ferramenta aprovada, conforme a regra dela." data-dica="De quem é esse código?">Código do sistema interno da empresa</button>
+          <button class="cl-carta" data-b="politica" data-porque="mesmo sem dado pessoal, revela a estrutura interna; depende da regra da empresa." data-dica="Ele revela algo da estrutura interna?">Stack trace de produção, sem dados pessoais</button>
+        </div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Ah, se compilou eu subo. A IA é melhor que eu nessas coisas mesmo."</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Código gerado por IA passa pelo mesmo caminho que o meu: eu leio, entendo, rodo os testes e ele vai para code review. Num projeto de estudo, a sugestão comparava String com ==, e o teste que eu escrevi pegou na hora. E eu nunca colo senha, token ou dado de cliente; código de empresa, só na ferramenta que a empresa aprovar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra processo (revisão, teste, review), um exemplo concreto de quando a IA errou e cuidado com dados. É exatamente o medo do entrevistador, respondido antes de ele perguntar.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ GENAI NO PRODUTO / RAG ═══════════════ -->
+  <section class="step-section" id="genai-produto">
+    <div class="step-header">
+      <div class="step-number sn-blue">4</div>
+      <div>
+        <div class="step-title">GenAI dentro do produto e RAG</div>
+        <div class="step-sub">quando a IA não ajuda o dev, ela é uma funcionalidade do sistema</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Até aqui a IA ajudava <em>você</em> a programar. Outro uso, cada vez mais comum em vagas desse perfil, é colocar a IA <strong>dentro do sistema</strong>: um chatbot que responde clientes, um resumo automático de chamados, a extração de dados de um documento. Nesse caso, o back-end (a sua API Spring, por exemplo) chama um serviço de LLM pela rede, como chama qualquer outra API.</p>
+      <p>O problema aparece rápido: o modelo foi treinado com textos públicos até uma certa data. Ele não conhece a política de trocas da sua loja, nem o manual interno que mudou semana passada. Se você perguntar mesmo assim, ele <strong>alucina</strong> uma resposta educada e errada.</p>
+
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a prova com consulta</div>
+        <p>Numa prova sem consulta, você responde de memória, e às vezes chuta. Numa prova com consulta, antes de responder você abre o livro na página certa, lê o trecho e responde com base nele, citando a página. O aluno é o mesmo; o que mudou foi ter o material certo na mão na hora da pergunta.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 RAG, de verdade</div>
+        <p><strong>RAG</strong> (<em>Retrieval-Augmented Generation</em>, geração aumentada por recuperação) é esse "abrir o livro na página certa". Antes de chamar o modelo, o sistema <strong>busca</strong> nos documentos da empresa os trechos mais relevantes para a pergunta e os coloca no prompt, junto com a pergunta e a instrução "responda só com base nestes trechos".</p>
+        <p>Para achar trechos "parecidos em significado" (e não só com as mesmas palavras), os documentos costumam ser transformados em <strong>embeddings</strong>: listas de números que representam o sentido do texto, guardadas num banco que sabe buscar por proximidade (um <strong>banco vetorial</strong>). Em entrevista, essa noção basta.</p>
+        <p>Onde a analogia não é literal: o modelo não "lê o livro inteiro". Ele recebe só os poucos trechos que a busca encontrou (cabem na janela de contexto). Se a busca trouxer o trecho errado, a resposta sai errada, por isso a qualidade da busca é metade do trabalho.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 RAG: a prova com consulta">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="10" data-y="24" data-brilha="7">🙋<b>Cliente</b></div>
+          <div class="ator caixa" data-x="40" data-y="24" data-brilha="2,5">🍃<b>API</b><small>do sistema</small></div>
+          <div class="ator caixa" data-x="80" data-y="24" data-brilha="6">🧠<b>LLM</b></div>
+          <div class="ator caixa" data-x="40" data-y="82" data-brilha="3-4">📚<b>Documentos</b><small>políticas da loja</small></div>
+          <div class="ator pacote azul" data-x="17" data-y="52" data-passos="1-2" data-pos="2:40,52">prazo de troca?</div>
+          <div class="ator rotulo" data-x="76" data-y="82" data-passos="3">busca por significado</div>
+          <div class="ator pacote verde" data-x="40" data-y="62" data-passos="4-5" data-pos="5:74,52" data-troca="5:pergunta + trechos">3 trechos</div>
+          <div class="ator pacote roxo" data-x="76" data-y="52" data-passos="6-7" data-pos="7:17,52">30 dias · fonte</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O cliente pergunta no chat: "qual o prazo para trocar um produto?".</li>
+          <li>A pergunta chega à <b>API</b> do sistema. Ela não manda direto para o modelo.</li>
+          <li>Primeiro, a API faz uma <b>busca por significado</b> na base de documentos da empresa (os embeddings ajudam aqui).</li>
+          <li>A busca devolve os <b>3 trechos</b> mais relevantes da política de trocas atual.</li>
+          <li>A API monta o prompt: a <b>pergunta + os trechos</b> + a instrução "responda só com base neles" e envia ao LLM.</li>
+          <li>O <b>LLM</b> escreve a resposta usando os trechos, e pode citar de qual documento veio.</li>
+          <li>O cliente recebe "30 dias", com a <b>fonte</b>. Se a política mudar amanhã, basta atualizar o documento: nada de treinar modelo.</li>
+        </ol>
+      </div>
+
+      <p>É assim que o prompt montado pelo sistema costuma ficar (o cliente nunca vê isso):</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">prompt montado pela API</span><span class="lang-badge js">Texto</span></div>
+<pre><span class="cm">Instrução</span>
+Você é o assistente de atendimento da loja.
+Responda SOMENTE com base nos trechos abaixo.
+Se a resposta não estiver neles, diga que não sabe e indique o atendimento humano.
+
+<span class="cm">Trechos encontrados pela busca</span>
+[1] Política de Trocas v3, seção 2: "A troca pode ser pedida em até 30 dias..."
+[2] Política de Trocas v3, seção 4: "Produtos personalizados não têm troca..."
+[3] FAQ de entregas: "O prazo começa a contar na data da entrega..."
+
+<span class="cm">Pergunta do cliente</span>
+Qual o prazo para trocar um produto?</pre>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Cuidados de quem coloca GenAI no produto:</strong> a chave da API do modelo fica no <strong>back-end</strong>, guardada como segredo (nunca no código do Angular, que qualquer um abre no navegador); cada chamada custa por token e demora mais que uma consulta ao banco; respostas precisam ser avaliadas e monitoradas; e dado pessoal enviado ao modelo segue a LGPD. Em decisões sensíveis, uma pessoa revisa antes.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada termo de IA ao que ele significa" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="o modelo que gera texto prevendo o próximo pedaço.">LLM</li>
+          <li data-par="b" data-porque="o pedaço com que o modelo trabalha, e pelo qual o serviço cobra.">Token</li>
+          <li data-par="c" data-porque="soa certo, está errado: por isso você confere.">Alucinação</li>
+          <li data-par="d" data-porque="o que não cabe na janela, o modelo não vê.">Janela de contexto</li>
+          <li data-par="e" data-porque="contexto, tarefa, regras e formato: uma especificação.">Prompt</li>
+          <li data-par="f" data-porque="busca primeiro, gera depois, com base nos trechos.">RAG</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">modelo treinado com muito texto que gera a resposta prevendo o próximo pedaço</li>
+          <li data-par="b">pedaço de texto (palavra ou parte dela) que o modelo lê e escreve</li>
+          <li data-par="c">resposta inventada que soa confiante e plausível</li>
+          <li data-par="d">quanto texto o modelo consegue considerar de uma vez</li>
+          <li data-par="e">o pedido que você escreve para o modelo</li>
+          <li data-par="f">buscar trechos de documentos e entregar ao modelo junto com a pergunta</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O chatbot do sistema precisa responder sobre o manual interno, que muda todo mês. Qual caminho faz mais sentido?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Treinar um modelo novo do zero a cada mudança do manual</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Confiar que o modelo já sabe, porque ele leu a internet inteira</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">RAG: buscar os trechos atuais do manual e colocar no prompt junto com a pergunta</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="O manual interno nunca esteve no treino. Com RAG, atualizou o documento, a resposta muda, sem treinar nada, e ainda dá para mostrar a fonte."></div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Você já trabalhou com GenAI dentro de um produto?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Se não trabalhou, não invente. Mostre que entende o desenho e como começaria.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Resposta honesta que ainda pontua</div>
+            <div class="talk-quote">Em produção, ainda não. Estudei o desenho mais comum, que é o RAG: a API busca os trechos relevantes nos documentos e manda para o modelo junto com a pergunta, com a instrução de responder só com base neles. Se eu fosse começar, faria um protótipo pequeno, com poucas perguntas reais para avaliar as respostas, a chave do modelo guardada no back-end e logs para acompanhar custo e erros.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> "ainda não" dito com segurança, seguido de entendimento real e de um plano com cuidados de engenharia (avaliação, segredo, monitoramento). Isso vale mais do que um "sim" que desmorona na segunda pergunta.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · PARADA 1 ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1: onde a IA entra</div>
+        <div class="step-sub">duas ligações: a IA que ajuda o dev e a IA dentro do produto</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (quem pede, quem faz, onde o código mora, como chega ao ar e como volta o feedback) responde perguntas abertas com muito mais segurança. Aqui você liga as peças de uma entrega inteira, com a IA no lugar certo: ajudando, não decidindo.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP11" data-cap="cap11" data-so="dev-ia,prod-docs"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ COMO FALAR DE IA ═══════════════ -->
+  <section class="step-section" id="falar-ia">
+    <div class="step-header">
+      <div class="step-number sn-green">5</div>
+      <div>
+        <div class="step-title">Como falar de IA na entrevista</div>
+        <div class="step-sub">nem "a IA faz tudo por mim", nem "eu não uso IA"</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A pergunta "como você usa IA?" tem duas armadilhas, uma em cada ponta:</p>
+      <div class="extremos">
+        <div class="robot-box"><div class="robot-title">🤖 Extremo 1: "a IA faz tudo"</div><div class="robot-quote">"Hoje eu nem programo mais, peço tudo pra IA e só ajusto o que der erro."<br><br>O que o entrevistador ouve: <strong>você coloca no ar código que não entende</strong>, e ele não sabe o que você sabe fazer sozinho.</div></div>
+        <div class="robot-box"><div class="robot-title">🤖 Extremo 2: "não uso IA"</div><div class="robot-quote">"Não uso, acho que atrapalha o aprendizado e gera código ruim."<br><br>O que o entrevistador ouve: <strong>você recusa ferramenta</strong> que o time usa (e a vaga cita como diferencial) sem ter avaliado com calma.</div></div>
+      </div>
+      <p style="margin-top:16px">A resposta boa fica no meio e tem três partes, que você pode decorar como estrutura (não como texto):</p>
+      <ol class="passos">
+        <li><strong>Para que eu uso</strong>: tarefas concretas (entender um erro, sugerir testes, revisar, documentar).</li>
+        <li><strong>Como eu garanto a qualidade e a segurança</strong>: leio, testo, code review, nada de segredo ou dado real, política da empresa.</li>
+        <li><strong>Um exemplo real</strong>: de preferência um em que a IA errou e o seu processo pegou. É o que mais convence.</li>
+      </ol>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Uso como um par de programação: peço para explicar um erro, sugerir cenários de teste ou revisar antes do pull request. Mas leio cada linha, rodo os testes e não colo senha nem dado real. No meu projeto de estudo, a sugestão comparou texto com == e o teste pegou. Para mim, a IA acelera, mas quem responde pelo código sou eu.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> as três partes em menos de 40 segundos, com um exemplo verificável. Fecha com uma frase que o entrevistador lembra.</div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>E se você realmente usa pouco?</strong> Diga isso, sem pedir desculpa: "Ainda uso pouco, mais para entender erros quando estou estudando. Sei que o ponto é revisar e testar tudo e não colar dado sensível, e quero usar mais com o padrão do time." Honestidade com critério pontua. <strong>E se a empresa proíbe?</strong> "Sigo a política; a ferramenta é opcional, o critério não."</div></div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> responda "Como você usa IA no seu dia a dia de desenvolvimento?" com as três partes: para que usa, como garante qualidade e segurança, e um exemplo real seu (ou, com honestidade, como usaria).</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <p><em>"Eu uso como apoio em três momentos. Quando travo num erro, colo o stack trace (sem dados sensíveis) e peço uma explicação, e aí confiro na documentação. Quando termino um método, peço sugestões de cenários de teste: ela costuma lembrar do nulo e do limite, que eu às vezes esqueço. E antes do pull request, peço uma segunda leitura. Tudo o que volta eu leio e testo; o que eu não consigo explicar, não entra. No meu projeto de estudo, a sugestão comparava String com == e meu teste pegou na hora. Senha, token e dado de cliente eu nunca colo, e em empresa uso só a ferramenta aprovada."</em></p>
+            <p class="text-dim" style="font-size:.86rem">Repare: nenhuma ferramenta citada por nome, nenhum exagero, um exemplo verificável. Troque o exemplo pelo seu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ ENTREVISTA SIMULADA: IA ═══════════════ -->
+  <section class="step-section" id="entrevista-ia">
+    <div class="step-header">
+      <div class="step-number sn-red">📹</div>
+      <div>
+        <div class="step-title">Entrevista simulada: IA no dia a dia</div>
+        <div class="step-sub">a Lia pergunta, o Beto erra, o Tico pausa e o Beto tenta de novo</div>
+      </div>
+    </div>
+    <div class="card">
+      <figure class="video-8bit" data-video-pronto="entrevista-ia-no-dia-a-dia" aria-labelledby="v-entrevista-ia-no-dia-a-dia"><video controls preload="none" playsinline poster="video/entrevista-ia-no-dia-a-dia-capa.jpg" width="1920" height="1080"><source src="video/entrevista-ia-no-dia-a-dia.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-ia-no-dia-a-dia"><b>📹 Entrevista simulada · Entrevista simulada · IA no dia a dia</b> (1 min 35 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, como você usa inteligência artificial no seu dia a dia de desenvolvimento?</li><li><strong>Beto (candidato):</strong> Ah, uso pra tudo! Peço o código pronto, colo no projeto e, se compilar, eu subo.</li><li><strong>Beto (candidato):</strong> Uma vez colei até o arquivo de configuração inteiro, com as senhas, pra ela achar o erro.</li><li><strong>Tico (narrador):</strong> Pausa! Ele contou que não lê nem testa o que a IA gera. E ainda vazou senha numa ferramenta de fora.</li><li><strong>Tico (narrador):</strong> A Lia ouviu: esse candidato põe no ar código que não entende. Vamos de novo.</li><li><strong>Beto (candidato):</strong> Uso como um par de programação. No meu projeto de estudo, peço pra explicar um erro ou sugerir casos de teste.</li><li><strong>Beto (candidato):</strong> Mas eu leio cada linha, rodo os testes e nunca colo senha nem dado real. Uma vez ela comparou texto errado, e o teste pegou.</li><li><strong>Tico (narrador):</strong> Agora sim! Ele mostrou como usa, deu um exemplo concreto e deixou claro quem responde pelo código: ele.</li><li><strong>Lia (tech lead):</strong> Gostei. E quando a sugestão é algo que você não entende, o que você faz?</li><li><strong>Beto (candidato):</strong> Não aceito. Peço pra explicar, confiro na documentação e só uso quando consigo explicar pra um colega.</li><li><strong>Tico (narrador):</strong> A regra: IA acelera, mas a responsabilidade é sua. Mostre como usa, o cuidado que tem e um exemplo real.</li></ol></details></figure>
+      <h3>O que aconteceu na chamada</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Tentativa 1 (ruim)</th><th>Tentativa 2 (boa)</th></tr>
+        <tr><td>"Peço o código pronto, colo e, se compilar, eu subo." Ele confessou que não lê nem testa.</td><td>"Uso como um par de programação": explicar erro, sugerir casos de teste. Uso concreto e limitado.</td></tr>
+        <tr><td>Contou, quase com orgulho, que colou o arquivo de configuração com as senhas. Vazamento de segredo numa ferramenta externa.</td><td>"Leio cada linha, rodo os testes e nunca colo senha nem dado real." Processo e cuidado com dados.</td></tr>
+        <tr><td>Nenhum critério de qualidade: a Lia ouviu "esse candidato põe no ar o que não entende".</td><td>Exemplo verificável: a IA comparou texto errado e o teste pegou. Fechou dizendo quem responde pelo código: ele.</td></tr>
+      </table></div>
+      <p>Na reação, a Lia aprofundou: "e quando a sugestão é algo que você não entende?". O Beto respondeu com um critério simples, <strong>"só uso quando consigo explicar para um colega"</strong>. Prepare a sua resposta para esse aprofundamento: ele quase sempre vem.</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ PARTE 2 ═══════════════ -->
+  <div class="parte">
+    <span class="parte-ico">🚀</span>
+    <div><div class="parte-tag">Parte 2</div><h2>Visão de ponta a ponta e autonomia</h2><p>de onde a tarefa vem, para onde ela vai e como você se comporta no caminho.</p></div>
+  </div>
+
+  <!-- ═══════════════ O CICLO ═══════════════ -->
+  <section class="step-section" id="ciclo">
+    <div class="step-header">
+      <div class="step-number sn-blue">6</div>
+      <div>
+        <div class="step-title">O ciclo de uma entrega</div>
+        <div class="step-sub">do refinamento à implantação, e de volta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a reforma da cozinha</div>
+        <p>Primeiro você conversa com o dono da casa e combina o que ele quer e como vai saber que ficou bom ("a pia nova, sem vazamento, com água quente"). Depois vem a planta, a obra, a vistoria de outro profissional, a entrega das chaves e, nos dias seguintes, você ainda confere se nada vaza. Se o dono pedir uma tomada a mais, isso vira um novo pedido. O pedreiro que só sabe assentar azulejo é útil; o que entende a obra inteira é quem recebe as tarefas importantes.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As etapas, na ordem</div>
+        <p>"Visão de ponta a ponta" é enxergar todas as etapas por onde uma funcionalidade passa, mesmo as que não são "suas". Cada etapa responde a uma pergunta e deixa algo concreto para a próxima:</p>
+        <div class="tabela-wrap"><table class="tabela">
+          <tr><th>Etapa</th><th>Pergunta que ela responde</th><th>O que sai dela</th><th>Onde aprofundar</th></tr>
+          <tr><td><strong>Refinamento</strong></td><td>O que exatamente vamos entregar e como saber que ficou pronto?</td><td>história de usuário + critérios de aceite</td><td>próxima seção</td></tr>
+          <tr><td><strong>Design</strong></td><td>Como vamos construir?</td><td>contrato da API, modelo de dados, desenho simples</td><td>Caps 03, 04 e 05</td></tr>
+          <tr><td><strong>Implementação</strong></td><td>O código faz o combinado?</td><td>commits pequenos numa branch</td><td>Caps 02, 03 e 07</td></tr>
+          <tr><td><strong>Testes</strong></td><td>Funciona nos cenários dos critérios?</td><td>testes automatizados passando</td><td>Cap 09</td></tr>
+          <tr><td><strong>Code review</strong></td><td>Outra pessoa entende e concorda?</td><td>pull request aprovado</td><td>Cap 09</td></tr>
+          <tr><td><strong>CI/CD</strong></td><td>A mudança quebrou algo? Como vai ao ar?</td><td>pipeline verde e um artefato pronto</td><td>Cap 09</td></tr>
+          <tr><td><strong>Deploy</strong></td><td>A versão chegou ao ar?</td><td>a nova versão rodando (container, cluster, nuvem)</td><td>Cap 10</td></tr>
+          <tr><td><strong>Monitoramento</strong></td><td>Está funcionando para o usuário de verdade?</td><td>logs, métricas, traces e alertas</td><td>Cap 10</td></tr>
+          <tr><td><strong>Feedback</strong></td><td>O que aprendemos? O que vem depois?</td><td>novos itens no backlog</td><td>volta ao começo</td></tr>
+        </table></div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">A armadilha do iniciante é achar que o trabalho acaba no <code>git push</code>. Para o time, a tarefa só termina quando está <strong>no ar, funcionando e sendo acompanhada</strong>. Quem fala "subi, agora é com o pessoal de infra" mostra visão de um pedaço só.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ REFINAMENTO ═══════════════ -->
+  <section class="step-section" id="refinamento">
+    <div class="step-header">
+      <div class="step-number sn-yellow">7</div>
+      <div>
+        <div class="step-title">Refinamento: história de usuário e critérios de aceite</div>
+        <div class="step-sub">combinar o "pronto" antes de escrever a primeira linha</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a encomenda do bolo</div>
+        <p>"Quero um bolo para a festa" pode virar qualquer coisa. "Bolo de chocolate, para 30 pessoas, sem lactose, escrito 'Parabéns, Ana', entregue sábado às 15h" não deixa dúvida, e o confeiteiro consegue conferir item por item antes de entregar. A primeira frase é o pedido; a lista é o <strong>critério de aceite</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Refinamento</strong> é a conversa em que o time pega um pedido ainda vago e o transforma em algo que dá para construir e testar: entende o problema, tira dúvidas com quem pediu, quebra em partes menores e estima o esforço.</p>
+        <p>O resultado costuma ser uma <strong>história de usuário</strong>: uma descrição curta do ponto de vista de quem usa, no formato <em>"Como [quem], quero [o quê], para [por quê]"</em>. O "para" é o mais importante: é ele que permite escolher a melhor solução.</p>
+        <p>Junto vêm os <strong>critérios de aceite</strong>: condições <strong>testáveis</strong> que dizem quando a história está pronta. Um formato muito usado é <em>Dado</em> (a situação) / <em>Quando</em> (a ação) / <em>Então</em> (o resultado esperado).</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">historia-42.md</span><span class="lang-badge js">Texto</span></div>
+<pre><span class="kw">História #42</span> · Filtrar pedidos por período
+
+<span class="kw">Como</span> atendente,
+<span class="kw">quero</span> filtrar os pedidos por data de início e de fim,
+<span class="kw">para</span> achar rápido o pedido de que o cliente está reclamando.
+
+<span class="cm">Critérios de aceite</span>
+1. <span class="kw">Dado</span> que existem pedidos de 01/03 a 31/03,
+   <span class="kw">quando</span> eu filtro de 10/03 a 12/03,
+   <span class="kw">então</span> vejo só os pedidos desses três dias, do mais novo ao mais antigo.
+2. <span class="kw">Dado</span> um período sem pedidos,
+   <span class="kw">quando</span> eu filtro,
+   <span class="kw">então</span> vejo a mensagem <span class="st">"Nenhum pedido no período"</span>.
+3. <span class="kw">Dado</span> que a data de início é depois da data de fim,
+   <span class="kw">quando</span> eu filtro,
+   <span class="kw">então</span> vejo o erro <span class="st">"A data de início deve ser antes da data de fim"</span>.</pre>
+      </div>
+      <p>Repare como cada critério já é quase um teste: o 1 vira um teste de integração do repositório, o 2 e o 3 viram testes do service (e o 3, um <code>400 Bad Request</code> tratado no <code>@RestControllerAdvice</code> do Cap 03). Quem lê critérios assim sai do refinamento sabendo o que codar e o que testar.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Dois termos que podem aparecer: <strong>Definition of Ready</strong> (quando a história está pronta para entrar no trabalho: clara, com critérios, sem dúvida bloqueando) e <strong>Definition of Done</strong> (o que o time exige para dizer "pronto": código revisado, testes passando, pipeline verde, no ar). Em noção, basta saber a diferença.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Qual destes é um bom critério de aceite?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"O filtro deve ser rápido e fácil de usar."</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">"Dado um período sem pedidos, quando eu filtro, então vejo a mensagem 'Nenhum pedido no período'."</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Usar Spring Data JPA com método derivado no repositório."</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Critério de aceite é testável (dá para dizer sim ou não) e fala do comportamento, não da tecnologia. &quot;Rápido e fácil&quot; não dá para testar; &quot;usar JPA&quot; é decisão de design."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Antes de codar, eu gosto de ter a história com critérios de aceite claros, no formato dado, quando, então. No meu projeto de estudo, eu mesmo escrevi as histórias do filtro de pedidos, e cada critério virou um teste. Quando o critério está vago, eu pergunto no refinamento em vez de adivinhar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra que você sabe de onde a tarefa vem, liga critério a teste (visão de ponta a ponta) e já mostra autonomia: perguntar cedo em vez de entregar errado.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ DESIGN AO FEEDBACK ═══════════════ -->
+  <section class="step-section" id="design-deploy">
+    <div class="step-header">
+      <div class="step-number sn-blue">8</div>
+      <div>
+        <div class="step-title">Do design ao feedback</div>
+        <div class="step-sub">a mesma história atravessando todas as etapas</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Vamos seguir a História #42 pelo ciclo inteiro. Cada etapa já foi estudada a fundo em outro capítulo; aqui o objetivo é ver <strong>a sequência</strong> e o que passa de uma etapa para a outra.</p>
+
+      <div class="filme" data-filme data-titulo="🎬 Uma história viajando pelo ciclo">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator caixa" data-x="11" data-y="18" data-brilha="1">🧭<b>Refinamento</b></div>
+          <div class="ator caixa" data-x="37" data-y="18" data-brilha="2">📐<b>Design</b></div>
+          <div class="ator caixa" data-x="63" data-y="18" data-brilha="3">⌨️<b>Código</b><small>+ testes</small></div>
+          <div class="ator caixa" data-x="89" data-y="18" data-brilha="4">👀<b>Review</b></div>
+          <div class="ator caixa" data-x="89" data-y="68" data-brilha="5">⚙️<b>CI/CD</b></div>
+          <div class="ator caixa" data-x="63" data-y="68" data-brilha="6">☁️<b>Produção</b></div>
+          <div class="ator caixa" data-x="37" data-y="68" data-brilha="7">📈<b>Monitorar</b></div>
+          <div class="ator caixa" data-x="11" data-y="68" data-brilha="8">💬<b>Feedback</b></div>
+          <div class="ator pacote" data-x="18" data-y="40" data-pos="2:37,40;3:63,40;4:82,40;5:82,90;6:63,90;7:37,90;8:18,90"
+               data-troca="2:contrato da API;3:código + testes;4:pull request;5:build ✔ testes ✔;6:versão 1.4 no ar;7:p95: 180 ms;8:nova história">#42 + critérios</div>
+        </div>
+        <ol class="filme-legendas">
+          <li><b>Refinamento</b>: a história #42 sai com três critérios de aceite combinados com quem pediu.</li>
+          <li><b>Design</b>: o dev desenha o contrato da API (por exemplo, <code>GET /pedidos?inicio=...&amp;fim=...</code>) e vê se precisa de índice na coluna de data.</li>
+          <li><b>Implementação</b>: código numa branch, em commits pequenos, com um teste para cada critério. Aqui a IA pode ajudar, com revisão.</li>
+          <li><b>Code review</b>: o pull request é revisado por um colega, que pergunta, sugere e aprova.</li>
+          <li><b>CI/CD</b>: a pipeline faz o build, roda os testes e a análise de qualidade. Verde, gera o artefato (a imagem Docker).</li>
+          <li><b>Deploy</b>: a versão 1.4 entra em produção, de forma automatizada, sem cópia de arquivo à mão.</li>
+          <li><b>Monitoramento</b>: o dev olha o painel. O p95 (o tempo que 95% das requisições não ultrapassam) do novo endpoint está em 180 ms e não há erro.</li>
+          <li><b>Feedback</b>: os atendentes pedem para filtrar também por status. Isso vira uma <b>nova história</b> no backlog, e o ciclo recomeça.</li>
+        </ol>
+      </div>
+
+      <p>Agora o mesmo quadro em 3D, com as peças caindo uma a uma e os cabos mostrando o que passa entre elas (inclusive o assistente de IA, no lugar dele):</p>
+      <figure class="video-8bit" data-video-pronto="pecas-ponta-a-ponta" aria-labelledby="v-pecas-ponta-a-ponta"><video controls preload="none" playsinline poster="video/pecas-ponta-a-ponta-capa.jpg" width="1920" height="1080"><source src="video/pecas-ponta-a-ponta.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-ponta-a-ponta"><b>🧩 Peça por peça · Uma entrega de ponta a ponta</b> (1 min 43 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Uma entrega não começa no código nem termina no deploy. Vamos montar o caminho inteiro, peça por peça.</li><li><strong>Tico:</strong> Tudo começa numa história de usuário, com critérios de aceite combinados no refinamento.</li><li><strong>Lia:</strong> E quem pega essa história pra fazer?</li><li><strong>Tico:</strong> O dev. Antes de codar, ele desenha a solução: o contrato da API, as tabelas, o que muda.</li><li><strong>Beto:</strong> E eu posso pedir ajuda pro assistente de IA?</li><li><strong>Tico:</strong> Pode. Com um prompt claro e sem nenhum segredo. Mas tudo o que ele sugere, você lê e testa.</li><li><strong>Tico:</strong> O código vai pro repositório numa branch, e o dev abre um pull request.</li><li><strong>Lia:</strong> E quem confere esse código antes de entrar?</li><li><strong>Tico:</strong> Um colega, no code review. E a pipeline: build, testes e análise de qualidade a cada push.</li><li><strong>Beto:</strong> Opa! Um teste falhou!</li><li><strong>Tico:</strong> Ótimo que falhou aqui, e não na mão do usuário. O Beto corrige, sobe de novo, e agora passa.</li><li><strong>Tico:</strong> Aprovado, o deploy leva a nova versão pra produção, na nuvem.</li><li><strong>Lia:</strong> Pronto, então acabou?</li><li><strong>Tico:</strong> Ainda não. O monitoramento mostra logs, métricas e alertas: a feature funciona de verdade?</li><li><strong>Tico:</strong> E o usuário usa, reclama, elogia. Esse feedback vira uma nova história no backlog.</li><li><strong>Tico:</strong> Isso é visão de ponta a ponta: do refinamento ao monitoramento, e de volta ao começo.</li></ol></details></figure>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Em que fase isso acontece?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="antes"><span class="cl-balde-nome">🧭 Antes de codar</span></div>
+          <div class="cl-balde" data-b="construir"><span class="cl-balde-nome">🛠️ Construir e validar</span></div>
+          <div class="cl-balde" data-b="depois"><span class="cl-balde-nome">🚀 Depois do deploy</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="antes" data-porque="critério de aceite se combina no refinamento." data-dica="Quando se combina o que é &quot;pronto&quot;?">Escrever os critérios de aceite</button>
+          <button class="cl-carta" data-b="antes" data-porque="o contrato é decidido no design, antes da implementação." data-dica="Isso é decisão ou execução?">Definir o contrato da API</button>
+          <button class="cl-carta" data-b="antes" data-porque="estimar faz parte do refinamento." data-dica="Dá para estimar depois de pronto?">Estimar o esforço da história</button>
+          <button class="cl-carta" data-b="construir" data-porque="o teste nasce junto com o código." data-dica="O teste é escrito quando?">Escrever um teste para cada critério</button>
+          <button class="cl-carta" data-b="construir" data-porque="o review acontece antes do merge." data-dica="O review vem antes ou depois do merge?">Revisar o pull request de um colega</button>
+          <button class="cl-carta" data-b="construir" data-porque="o quality gate barra o merge, antes do deploy." data-dica="O quality gate barra o quê?">Quality gate do Sonar barrando o merge</button>
+          <button class="cl-carta" data-b="depois" data-porque="alerta é monitoramento do sistema no ar." data-dica="Taxa de erro de quê, se não está no ar?">Alerta de taxa de erro acima de 5%</button>
+          <button class="cl-carta" data-b="depois" data-porque="só dá para ouvir o usuário depois que ele usa." data-dica="O usuário já usou?">Usuários pedindo um filtro novo</button>
+          <button class="cl-carta" data-b="depois" data-porque="o trace mostra o comportamento real em produção." data-dica="Trace de requisições reais vem de onde?">Seguir o trace de uma requisição lenta</button>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Para mim a tarefa não acaba no push. No meu projeto de estudo, depois que a pipeline subia a versão, eu olhava os logs e o tempo de resposta do endpoint novo; foi assim que achei uma consulta lenta e criei um índice. Pronto, para mim, é no ar, funcionando e acompanhado.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> "o trabalho não acaba no push" é exatamente o que "visão de ponta a ponta" quer dizer, e você prova com um exemplo do que fez depois do deploy.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ ÁGIL ═══════════════ -->
+  <section class="step-section" id="agil">
+    <div class="step-header">
+      <div class="step-number sn-mint">9</div>
+      <div>
+        <div class="step-title">Ágil em noção</div>
+        <div class="step-sub">ciclos curtos, entrega frequente, ajuste constante</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a viagem de carro com paradas</div>
+        <p>Você pode planejar uma viagem longa inteira de uma vez e só descobrir na chegada que pegou a estrada errada. Ou pode dirigir por trechos: a cada parada, olha o mapa, vê como está o trânsito e ajusta a rota. Você não dirige "sem plano": dirige com plano revisado a cada trecho.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Ágil</strong> é um jeito de trabalhar em ciclos curtos, entregando partes que funcionam e ajustando o plano com o que se aprende. O formato mais comum é o <strong>Scrum</strong>:</p>
+        <ul>
+          <li><strong>Backlog</strong>: a lista priorizada de tudo o que o produto precisa. Quem prioriza é o <strong>PO</strong> (<em>Product Owner</em>, dono do produto).</li>
+          <li><strong>Sprint</strong>: um ciclo de duração fixa (geralmente 1 a 4 semanas, muito comum 2) com uma meta. Começa no <strong>planejamento</strong>, em que o time escolhe o que cabe.</li>
+          <li><strong>Daily</strong>: reunião diária de até 15 minutos para alinhar o dia e levantar impedimentos (não é relatório para o chefe).</li>
+          <li><strong>Refinamento</strong>: preparar as próximas histórias (o que você viu na seção 7).</li>
+          <li><strong>Review</strong>: no fim da sprint, mostrar o que ficou pronto para quem pediu e ouvir o feedback.</li>
+          <li><strong>Retrospectiva</strong>: o time conversa sobre o próprio jeito de trabalhar e escolhe o que melhorar.</li>
+        </ul>
+        <p>Outro formato que você pode ouvir é o <strong>Kanban</strong>: um quadro (a fazer, fazendo, feito) com fluxo contínuo, sem sprints, e um limite de quantas tarefas ficam "fazendo" ao mesmo tempo.</p>
+      </div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada termo ágil ao que acontece nele" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="ciclo curto e fixo, com meta.">Sprint</li>
+          <li data-par="b" data-porque="rápida, diária, para destravar o time.">Daily</li>
+          <li data-par="c" data-porque="é onde nascem os critérios de aceite.">Refinamento</li>
+          <li data-par="d" data-porque="mostrar o produto funcionando e ouvir quem pediu.">Review</li>
+          <li data-par="e" data-porque="o time melhora o processo, não o produto.">Retrospectiva</li>
+          <li data-par="f" data-porque="o PO decide a ordem.">Backlog</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">ciclo de 1 a 4 semanas com uma meta de entrega</li>
+          <li data-par="b">15 minutos para alinhar o dia e levantar impedimentos</li>
+          <li data-par="c">detalhar as próximas histórias e combinar os critérios de aceite</li>
+          <li data-par="d">mostrar o que ficou pronto para quem pediu e colher feedback</li>
+          <li data-par="e">o time conversa sobre como trabalhar melhor na próxima sprint</li>
+          <li data-par="f">a lista priorizada de tudo o que o produto precisa</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim (sem nunca ter trabalhado em time ágil)</div>
+        <div class="talk-quote">Ainda não trabalhei num time com Scrum formal, mas no projeto em grupo da faculdade a gente organizou um quadro com a fazer, fazendo e feito, fazia uma conversa curta duas vezes por semana e, no fim de cada entrega, falava do que tinha dado errado. Entendo que sprint, daily, review e retrospectiva fazem isso com mais disciplina, e me adapto ao ritual do time.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> é honesto ("ainda não"), liga ao que aconteceu de verdade e mostra que você entende o propósito de cada ritual. Se o seu projeto não teve nada parecido, diga como organizaria.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ AUTONOMIA ═══════════════ -->
+  <section class="step-section" id="autonomia">
+    <div class="step-header">
+      <div class="step-number sn-green">10</div>
+      <div>
+        <div class="step-title">Autonomia no dia a dia</div>
+        <div class="step-sub">não é fazer tudo sozinho: é não ficar parado em silêncio</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o motorista de aplicativo</div>
+        <p>Ninguém precisa dirigir por ele, e ele não liga para a central a cada esquina. Mas, quando a rua está fechada, ele não fica parado meia hora esperando: avisa o passageiro, propõe outro caminho e segue. Se o carro quebra, ele chama ajuda na hora, com a localização exata. Isso é autonomia: <strong>resolver o que dá, pedir ajuda bem e avisar cedo</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Três hábitos que o entrevistador procura</div>
+        <ol>
+          <li><strong>Pedir ajuda bem (e no tempo certo).</strong> Tente sozinho por um tempo combinado consigo mesmo (por exemplo, uma ou duas horas). Passou disso, peça, com contexto: o que queria, o que fez, o que acontece, sua hipótese e uma pergunta específica.</li>
+          <li><strong>Chegar com proposta.</strong> Em vez de "o que eu faço?", diga "vi duas saídas, A e B; recomendo A por tal motivo. Pode ser?". Você mostra raciocínio e a decisão fica rápida.</li>
+          <li><strong>Comunicar risco cedo.</strong> "Isso pode atrasar dois dias por causa de X" dito no segundo dia é planejamento. Dito no último dia é problema.</li>
+        </ol>
+      </div>
+      <p>Veja como fica uma mensagem de ajuda que respeita o tempo de quem vai ler:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">mensagem no chat do time</span><span class="lang-badge js">Texto</span></div>
+<pre>Oi, Ana! Estou travado há 1h30 no filtro por período (história #42).
+<span class="kw">O que eu queria:</span> listar os pedidos entre duas datas.
+<span class="kw">O que fiz:</span> método findByDataBetween no repositório + teste de integração.
+<span class="kw">O que acontece:</span> os pedidos do último dia do período não aparecem.
+<span class="kw">Minha hipótese:</span> a data fim chega como 12/03 00:00, então corta o dia 12.
+<span class="kw">Pergunta:</span> aqui vocês ajustam para o fim do dia no service
+ou filtram por "menor que o dia seguinte"?</pre>
+      </div>
+      <p>A Ana responde em um minuto, porque você fez o trabalho de investigar. Compare com "oi, tá dando erro no filtro, pode me ajudar?", que obriga a pessoa a parar tudo e descobrir sozinha o que você já sabia.</p>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Você está há três horas travado num erro e a entrega é amanhã. Qual atitude mostra autonomia?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Continuar tentando sozinho até resolver, para não parecer que precisa de ajuda</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Pedir ajuda com contexto (o que tentou, o erro, a hipótese) e avisar que a entrega corre risco</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Pular a parte difícil, entregar o resto e explicar depois</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Autonomia não é heroísmo solitário. É usar bem o tempo do time: investigar, pedir ajuda de forma objetiva e avisar o risco enquanto ainda dá para reagir."></div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Eu sou muito autônomo: nunca peço ajuda, resolvo tudo sozinho, nem que precise virar a noite."</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Para mim, autonomia é não ficar parado em silêncio. No TCC, eu me dava um tempo limite tentando sozinho; passou disso, eu mandava para o grupo o que tinha tentado, o erro e a minha hipótese. E quando vi que a integração com o pagamento ia atrasar, avisei o professor na primeira semana, com uma proposta de entregar primeiro o fluxo principal. Entregamos no prazo.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> define autonomia do jeito que o time quer (não heroísmo), mostra os três hábitos e fecha com resultado. Troque pelo seu caso real, mesmo que pequeno.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · PARADA 2 ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2: do pedido à esteira</div>
+        <div class="step-sub">três ligações: quem pede, onde o código mora e quem confere</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Mesmo tabuleiro da parada 1. Agora ligue o caminho que vai do pedido até a pipeline.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP11" data-cap="cap11" data-so="po-dev,dev-repo,repo-ci"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ ENTREVISTA SIMULADA: PONTA A PONTA ═══════════════ -->
+  <section class="step-section" id="entrevista-ponta">
+    <div class="step-header">
+      <div class="step-number sn-red">📹</div>
+      <div>
+        <div class="step-title">Entrevista simulada: um projeto do começo ao fim</div>
+        <div class="step-sub">a pergunta que mede visão de ponta a ponta</div>
+      </div>
+    </div>
+    <div class="card">
+      <figure class="video-8bit" data-video-pronto="entrevista-ponta-a-ponta" aria-labelledby="v-entrevista-ponta-a-ponta"><video controls preload="none" playsinline poster="video/entrevista-ponta-a-ponta-capa.jpg" width="1920" height="1080"><source src="video/entrevista-ponta-a-ponta.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-ponta-a-ponta"><b>📹 Entrevista simulada · Entrevista simulada · um projeto de ponta a ponta</b> (1 min 22 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! Agora, a pergunta que mede a sua visão de ponta a ponta.</li><li><strong>Lia (tech lead):</strong> Beto, me conta um projeto seu, do começo ao fim.</li><li><strong>Beto (candidato):</strong> Então, usei Java 17, Spring Boot, Angular, Postgres, Docker, JUnit, Mockito, GitHub Actions...</li><li><strong>Beto (candidato):</strong> E a gente fez várias telas, várias APIs, deu bastante trabalho, mas ficou bom.</li><li><strong>Tico (narrador):</strong> Pausa! Isso é uma lista de tecnologias. Qual problema o projeto resolvia? E o que o Beto fez?</li><li><strong>Tico (narrador):</strong> Sem começo, meio e fim, a Lia não enxerga como ele trabalha.</li><li><strong>Beto (candidato):</strong> No curso, fiz uma API de pedidos com tela em Angular. Comecei escrevendo as histórias e os critérios de aceite.</li><li><strong>Beto (candidato):</strong> Implementei com testes, a pipeline rodava a cada push, e nos logs achei uma consulta lenta que um índice resolveu.</li><li><strong>Tico (narrador):</strong> Agora tem história: problema, etapas, decisões e resultado. E ele disse o que ele fez, não a gente.</li><li><strong>Lia (tech lead):</strong> Legal! E se isso fosse pra produção de verdade, o que você monitoraria?</li><li><strong>Tico (narrador):</strong> A regra: conte o projeto como uma viagem. O problema, cada etapa, o seu papel e o resultado.</li></ol></details></figure>
+      <h3>O que aconteceu na chamada</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Tentativa 1 (ruim)</th><th>Tentativa 2 (boa)</th></tr>
+        <tr><td>Despejou uma <strong>lista de tecnologias</strong>: Java, Spring, Angular, Docker... Isso o currículo já dizia.</td><td>Começou pelo <strong>problema</strong> (uma API de pedidos com tela) e pelo refinamento: histórias e critérios de aceite.</td></tr>
+        <tr><td>Sem começo, meio e fim: nenhum problema, nenhuma decisão, nenhum resultado.</td><td>Percorreu as <strong>etapas</strong>: design do contrato, implementação com testes, pipeline a cada push, deploy em container.</td></tr>
+        <tr><td>"A gente fez": a Lia não descobriu o que <strong>ele</strong> fez.</td><td>Falou na 1ª pessoa e fechou com um <strong>resultado</strong> visto depois do deploy: a consulta lenta nos logs, resolvida com um índice.</td></tr>
+      </table></div>
+      <p>A Lia aprofundou com "e se fosse para produção, o que você monitoraria?". Tenha a resposta pronta: <strong>tempo de resposta (latência), taxa de erro e uso</strong> do endpoint, com alerta quando sair do normal (Cap 10). É a pergunta que testa se a sua visão vai mesmo até o fim.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Projeto de estudo vale.</strong> Ninguém espera que um iniciante tenha história de produção. O que conta é a estrutura: problema, etapas, o seu papel e o resultado. Se o seu projeto não teve pipeline ou monitoramento, diga "não cheguei a fazer; faria assim". Nunca acrescente uma etapa que não aconteceu.</div></div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> "Me conta um projeto seu, do começo ao fim." Use um projeto real (curso, faculdade, pessoal) e passe por: o problema, como você definiu o que entregar, as decisões de design, como testou, como subiu e o que aprendeu ou mediu no fim.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <p><em>"No curso, fiz um sistema de pedidos: uma API em Spring Boot com uma tela em Angular. O problema era um atendente achar rápido o pedido de um cliente. Comecei escrevendo as histórias, como a de filtrar por período, com critérios de aceite. No design, defini o contrato da API e a tabela de pedidos. Implementei em camadas, com um teste para cada critério, e configurei uma pipeline que rodava build e testes a cada push. Subi a API num container. Olhando os logs, vi que o filtro por período estava lento e criei um índice na coluna de data. Se fosse para produção, eu acompanharia latência e taxa de erro desse endpoint. O que mais aprendi foi que escrever os critérios antes economizou retrabalho."</em></p>
+            <p class="text-dim" style="font-size:.86rem">Cerca de 1min30 em voz alta. Cada frase é uma etapa. Troque tudo pelo que você fez de verdade, e corte as etapas que não aconteceram.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ PARTE 3 ═══════════════ -->
+  <div class="parte">
+    <span class="parte-ico">🎯</span>
+    <div><div class="parte-tag">Parte 3</div><h2>Simulado final</h2><p>todos os capítulos, em voz alta, com cronômetro e placar.</p></div>
+  </div>
+
+  <!-- ═══════════════ SIMULADO ═══════════════ -->
+  <section class="step-section" id="simulado">
+    <div class="step-header">
+      <div class="step-number sn-yellow">11</div>
+      <div>
+        <div class="step-title">🎯 Simulado final</div>
+        <div class="step-sub">perguntas sorteadas de todos os capítulos</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Ler a resposta certa dá a sensação de que você sabe. Só <strong>falar</strong> mostra se sabe mesmo. O simulado existe para isso: ele sorteia uma pergunta, você responde em voz alta em até 2 minutos, compara com a resposta-modelo e se dá uma nota honesta.</p>
+      <ol class="passos">
+        <li><strong>Escolha os temas e os níveis.</strong> No começo, fique no 🟢 dos capítulos que você estudou por último. Perto da entrevista, ligue tudo.</li>
+        <li><strong>Sorteie e aperte ▶ Valendo.</strong> Responda em voz alta, como se o entrevistador estivesse na sua frente. Se puder, grave no celular e escute depois.</li>
+        <li><strong>Revele a resposta-modelo</strong> e compare a estrutura, não as palavras: conceito em 1 frase, exemplo seu, resultado.</li>
+        <li><strong>Dê a nota:</strong> ✅ respondi com conceito, exemplo e resultado em menos de 2 min · 🤔 sabia, mas enrolei ou faltou exemplo · ❌ travei ou errei o conceito.</li>
+        <li><strong>Olhe a lista "Revise estes temas".</strong> Ela ordena os capítulos pelo que você mais errou, com link direto.</li>
+      </ol>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">As respostas-modelo trazem exemplos de <strong>projeto de estudo</strong> e trechos entre [colchetes] para você trocar pela sua história. Não decore a história de outra pessoa: se o entrevistador puxar um detalhe, ela desmorona. Use a <strong>estrutura</strong> com o que você fez de verdade.</div></div>
+      <div class="simulado" data-simulado>
+        <p class="text-dim">Carregando o simulado... (se esta mensagem não sumir, o JavaScript está desligado neste navegador).</p>
+      </div>
+      <p class="text-dim" style="font-size:.85rem">O placar fica salvo só neste navegador. Se trocar de computador ou limpar os dados do navegador, ele recomeça do zero.</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ VÉSPERA E DIA ═══════════════ -->
+  <section class="step-section" id="vespera">
+    <div class="step-header">
+      <div class="step-number sn-purple">12</div>
+      <div>
+        <div class="step-title">Checklist da véspera e do dia da entrevista</div>
+        <div class="step-sub">a parte que não é técnica e derruba muita gente</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Na véspera, o objetivo é <strong>revisar e descansar</strong>, não aprender assunto novo. No dia, é chegar inteiro e sem susto técnico. O checklist completo de videochamada (câmera, luz, fundo, o que fazer se a internet cair) está no <a href="../01-guia-entrevista/index.html">Cap 01</a>; aqui vai o resumo para marcar.</p>
+      <div class="dia-grid">
+        <div>
+          <h4>🌙 Na véspera</h4>
+          <ul class="dia-lista" data-lista="vespera">
+            <li><label><input type="checkbox"> Reli a descrição da vaga e marquei o que é requisito e o que é diferencial.</label></li>
+            <li><label><input type="checkbox"> Fiz uma rodada do simulado só com os temas da vaga e revisei os que deram ❌.</label></li>
+            <li><label><input type="checkbox"> Ensaiei em voz alta o "fale sobre você" (60 a 90 segundos).</label></li>
+            <li><label><input type="checkbox"> Revisei meus projetos: sei contar um deles de ponta a ponta, com o meu papel e o resultado.</label></li>
+            <li><label><input type="checkbox"> Tenho 3 histórias no formato STAR (um erro, um prazo apertado, um aprendizado rápido).</label></li>
+            <li><label><input type="checkbox"> Preparei 2 ou 3 perguntas para fazer ao entrevistador.</label></li>
+            <li><label><input type="checkbox"> Testei a ferramenta da chamada, câmera, microfone e fone.</label></li>
+            <li><label><input type="checkbox"> Separei roupa, água, papel e caneta, e fui dormir num horário decente.</label></li>
+          </ul>
+        </div>
+        <div>
+          <h4>☀️ No dia</h4>
+          <ul class="dia-lista" data-lista="dia">
+            <li><label><input type="checkbox"> Comi antes e deixei água por perto.</label></li>
+            <li><label><input type="checkbox"> Notificações do computador e do celular desligadas.</label></li>
+            <li><label><input type="checkbox"> Entrei na chamada 5 minutos antes, com o nome certo na tela.</label></li>
+            <li><label><input type="checkbox"> Câmera na altura dos olhos, luz de frente, fundo arrumado.</label></li>
+            <li><label><input type="checkbox"> Lembrei da técnica da ponte: conceito → "na prática, quando eu..." → resultado.</label></li>
+            <li><label><input type="checkbox"> Lembrei que "não sei, mas eu faria assim" é melhor do que inventar.</label></li>
+            <li><label><input type="checkbox"> No live coding, vou pensar em voz alta e perguntar antes de sair codando.</label></li>
+            <li><label><input type="checkbox"> Depois: agradeci e anotei as perguntas que caíram para treinar no simulado.</label></li>
+          </ul>
+        </div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Na véspera, <strong>não</strong> faça maratona de estudo até de madrugada. Cansaço derruba mais resposta do que um assunto que ficou de fora. Uma rodada curta do simulado e uma boa noite de sono valem mais.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ PERGUNTAS QUE COSTUMAM CAIR ═══════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-green">📋</div>
+      <div>
+        <div class="step-title">Perguntas que costumam cair</div>
+        <div class="step-sub">sobre IA, ponta a ponta e autonomia · tente responder antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="text-dim"><span class="nv">🟢</span> básica · <span class="nv">🟡</span> intermediária · <span class="nv">🔴</span> avançada ou diferencial. Todas também estão no simulado.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟢</span> "Você usa IA para programar? Como?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Uso como um par de programação: peço para explicar um erro, sugerir cenários de teste ou revisar antes do pull request. Na prática, leio cada linha, rodo os testes e não colo senha nem dado real. No meu projeto de estudo, a IA sugeriu comparar texto com == e o teste pegou. Ela acelera, mas quem responde pelo código sou eu."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟢</span> "O que é um LLM?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"É um modelo de linguagem grande: treinado com muito texto, ele gera a resposta prevendo o próximo pedaço mais provável. Por isso escreve bem, mas pode inventar com confiança, a alucinação. Na prática, trato o que ele gera como rascunho e confiro com documentação, compilador e testes."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟡</span> "Como você garante que um código gerado por IA está correto?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Do mesmo jeito que garanto o meu: entendo antes de aceitar, escrevo testes a partir dos critérios de aceite e passo pelo code review e pela pipeline. Se não consigo explicar uma linha para um colega, ela não entra. Resultado: o código da IA não tem crédito de confiança extra, e os erros dela aparecem no teste, não em produção."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟡</span> "Que cuidados de segurança você tem com assistentes de IA?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Nunca colo senha, token, chave de API nem dado pessoal. Código da empresa, só na ferramenta aprovada e conforme a política. E reviso o que volta procurando falhas, como SQL concatenado, validação faltando ou uma dependência que eu não conheço. Na dúvida, pergunto ao time antes de usar."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🔴</span> "O que é RAG e quando você usaria?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"É geração aumentada por recuperação: antes de chamar o modelo, o sistema busca nos documentos os trechos relevantes e manda junto com a pergunta, pedindo para responder só com base neles. Eu usaria num chatbot sobre políticas internas que mudam sempre: atualizou o documento, a resposta muda, sem treinar modelo, e ainda dá para mostrar a fonte. Ainda não fiz em produção; estudei o desenho e começaria com um protótipo avaliado com perguntas reais."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟢</span> "O que é uma história de usuário? E critério de aceite?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"História é o pedido do ponto de vista de quem usa: como atendente, quero filtrar pedidos por período, para achar rápido o pedido do cliente. Critérios de aceite são as condições testáveis de pronto, no formato dado, quando, então. No meu projeto, cada critério virou um teste, e isso evitou retrabalho."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟡</span> "Me conta um projeto seu do começo ao fim."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"No curso, fiz [uma API de pedidos com tela em Angular]. Comecei pelas histórias e critérios de aceite, desenhei o contrato da API, implementei com testes, a pipeline rodava a cada push e subi num container. Nos logs, achei uma consulta lenta e criei um índice. Se fosse para produção, eu monitoraria latência e taxa de erro."</div><p class="text-dim" style="font-size:.86rem;margin-top:8px">Troque o colchete pelo seu projeto e corte as etapas que não aconteceram.</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟡</span> "O que você faz depois que a feature vai para produção?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Acompanho. Olho os logs e as métricas do que mudou (tempo de resposta e taxa de erro) nas primeiras horas, confiro se os alertas estão configurados e fico atento ao feedback de quem usa. Para mim, a tarefa só termina quando está no ar e funcionando. No meu projeto de estudo, foi assim que achei uma consulta lenta."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟢</span> "Você já trabalhou com Scrum? Como funciona?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Scrum organiza o trabalho em sprints curtas, com planejamento, daily, review e retrospectiva, e um backlog priorizado pelo PO. Num time formal eu ainda não trabalhei; no projeto em grupo da faculdade usamos um quadro de tarefas e conversas curtas frequentes, que é a mesma ideia com menos disciplina. Me adapto ao ritual do time."</div><p class="text-dim" style="font-size:.86rem;margin-top:8px">Se você já trabalhou, troque a segunda frase pela sua experiência real.</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🟡</span> "O que é autonomia para você? E quando você está travado?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Autonomia é não ficar parado em silêncio, não é fazer tudo sozinho. Eu me dou um tempo limite tentando; passou disso, peço ajuda com contexto: o que queria, o que fiz, o erro e minha hipótese. E aviso cedo quando algo ameaça o prazo, já com uma proposta. No TCC, isso me fez avisar um atraso na primeira semana, e entregamos o essencial no prazo."</div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nv">🔴</span> "A tarefa chegou mal definida e o prazo é curto. O que você faz?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-quote" style="font-style:italic">"Primeiro, eu não começo a codar no escuro: levo as dúvidas para quem pediu e proponho critérios de aceite mínimos, para a gente concordar com o que é 'pronto'. Depois, quebro em partes e sugiro entregar primeiro o essencial. Se mesmo assim não couber no prazo, aviso logo, com as opções: cortar escopo ou ajustar a data. Melhor uma conversa difícil no primeiro dia do que uma surpresa no último."</div></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · FINAL ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">feche o ciclo: deploy, monitoramento e feedback</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>O tabuleiro inteiro. As ligações que você já fez nas paradas continuam lá; faltam as que levam a versão ao ar, acompanham o sistema e trazem o feedback de volta para o começo.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP11" data-cap="cap11" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ REVISÃO RELÂMPAGO ═══════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-purple">🃏</div>
+      <div>
+        <div class="step-title">Revisão relâmpago</div>
+        <div class="step-sub">vire as cartas, responda antes de ver</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que um LLM faz, por baixo de tudo?</div><div class="flip-v">Prevê o próximo pedaço (token) mais provável e repete. Por isso escreve bem e pode inventar: alucinação.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que nunca vai para um assistente de IA externo?</div><div class="flip-v">Senha, token, chave de API, arquivo .env e dado pessoal. Código da empresa, só na ferramenta aprovada.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que "prompt é especificação"?</div><div class="flip-v">Porque o modelo só sabe o que você escreve: contexto, tarefa, regras e formato. Pedido vago, resposta genérica.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">RAG em uma frase?</div><div class="flip-v">Buscar os trechos certos nos documentos e mandar ao modelo junto com a pergunta, para ele responder com base neles.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que faz um bom critério de aceite?</div><div class="flip-v">Ser testável e falar de comportamento: dado (situação), quando (ação), então (resultado esperado).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">As etapas de ponta a ponta, na ordem?</div><div class="flip-v">Refinamento, design, implementação, testes, code review, CI/CD, deploy, monitoramento, feedback (e de volta).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Daily × retrospectiva?</div><div class="flip-v">Daily: 15 min por dia para alinhar e destravar. Retro: no fim da sprint, o time melhora o próprio jeito de trabalhar.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Os três hábitos da autonomia?</div><div class="flip-v">Pedir ajuda bem e no tempo certo, chegar com proposta, comunicar risco cedo.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ CHECKLIST ═══════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-green">✅</div>
+      <div>
+        <div class="step-title">Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue falar em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap11">
+        <li><label><input type="checkbox"> Sei explicar o que é um LLM em uma frase e o que é alucinação.</label></li>
+        <li><label><input type="checkbox"> Sei responder "como você usa IA?" com uso concreto, cuidados e um exemplo real (ou honesto).</label></li>
+        <li><label><input type="checkbox"> Sei dizer o que nunca colo num assistente de IA e por quê.</label></li>
+        <li><label><input type="checkbox"> Sei explicar RAG em noção e quando usaria.</label></li>
+        <li><label><input type="checkbox"> Sei escrever uma história de usuário com critérios de aceite testáveis.</label></li>
+        <li><label><input type="checkbox"> Sei explicar as etapas de uma entrega, do refinamento ao feedback, e o que sai de cada uma.</label></li>
+        <li><label><input type="checkbox"> Sei explicar sprint, daily, refinamento, review e retrospectiva em noção.</label></li>
+        <li><label><input type="checkbox"> Sei responder "o que é autonomia para você?" com os três hábitos.</label></li>
+        <li><label><input type="checkbox"> Sei contar um projeto meu de ponta a ponta em até 2 minutos, sem inventar etapa.</label></li>
+        <li><label><input type="checkbox"> Fiz pelo menos uma rodada completa do simulado e revisei os temas que deram ❌.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../10-nuvem-docker-kubernetes-observabilidade/index.html" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 10 · Docker, Kubernetes, Azure e observabilidade</span></a>
+    <a href="../../index.html" class="next"><span class="cn-label">Fim do material →</span><span class="cn-title">Voltar ao mapa do preparatório</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga11.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script src="./simulado-perguntas.js" defer></script>
+<script src="./simulado.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

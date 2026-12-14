@@ -1,0 +1,78 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "10-nuvem-docker-kubernetes-observabilidade",
+  "titulo": "Entrevista simulada · API lenta em produção",
+  "tema": "Observabilidade",
+  "pergunta": "A API ficou lenta em produção. O que você faz?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, imagina: a API ficou lenta em produção e os usuários estão reclamando. O que você faz?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Fácil! Eu reinicio os servidores e aumento a memória. Quase sempre é isso. Se não resolver, aí eu vou olhar o código."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Ele chutou a solução sem medir nada. E reiniciar tudo apaga justamente as pistas do problema."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "A Lia queria ver como ele investiga. Ouviu um palpite dito com muita confiança."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Ainda não vivi isso em produção, mas eu seguiria um roteiro: métricas primeiro. Lento em tudo ou num endpoint? Desde quando?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Aí o trace de uma requisição lenta mostra onde ela demorou. No meu projeto de estudo, achei assim uma consulta sem índice."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Foi honesto sobre produção, mostrou um roteiro em ordem e citou só o que fez de verdade."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Gostei. E enquanto você investiga, o usuário continua sofrendo?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "reacao",
+      "texto": "Não. Primeiro eu estanco: se bateu com um deploy, volto a versão. A causa raiz vem depois, com um alerta pra avisar antes."
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: meça antes de mexer. Métrica diz quanto, trace diz onde, log diz por quê."
+    }
+  ],
+  "ruim": [
+    "Chutou a solução sem medir",
+    "Reiniciar apaga as pistas",
+    "Nenhum roteiro de investigação"
+  ],
+  "boa": [
+    "Honesto: ainda não em produção",
+    "Roteiro: métrica, trace, log",
+    "Estanca primeiro, corrige depois"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Métrica diz <b>quanto</b>, trace diz <b>onde</b>, log diz <b>por quê</b>."
+  }
+}

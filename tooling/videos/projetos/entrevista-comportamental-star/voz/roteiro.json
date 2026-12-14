@@ -1,0 +1,80 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada, agora comportamental. A Lia quer ouvir uma história que aconteceu de verdade."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, me conta de uma vez em que o prazo apertou. O que você fez?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Ah, eu trabalho muito bem sob pressão. Sou focado, organizado e nunca perco prazo."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Sempre dou um jeito, sabe? Eu me viro."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ela pediu uma vez, e ele respondeu com adjetivos. Qualquer pessoa diz isso."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Sem situação, sem ação, sem resultado. A Lia não tem nada para anotar."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Na faculdade, faltando uma semana para a entrega do projeto em grupo, um colega saiu da equipe."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Eu fiquei com a parte dele, a API de cadastro, além da minha."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "Listei o que era obrigatório, avisei o professor do risco no mesmo dia e fiz primeiro o essencial, com testes."
+    }
+  ],
+  "10": [
+    {
+      "role": "BETO",
+      "text": "Entregamos no prazo, com o principal funcionando. E aprendi a avisar o risco cedo, e não na véspera."
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Situação, tarefa, ação e resultado. É o método STAR, com uma história real dele."
+    }
+  ],
+  "12": [
+    {
+      "role": "LIA",
+      "text": "Boa. E o que você faria diferente hoje?"
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "A regra: pediram uma vez, conte uma vez. Situação, tarefa, ação, resultado e o que aprendeu."
+    }
+  ]
+}

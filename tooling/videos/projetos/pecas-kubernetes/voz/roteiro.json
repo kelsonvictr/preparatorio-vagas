@@ -1,0 +1,107 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Kubernetes parece um monstro, mas são poucas peças. Vamos montar um, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Tudo começa na imagem: a API Spring empacotada junto com o Java, pronta pra rodar em qualquer lugar."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E onde essa imagem roda? Direto no servidor?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Ela roda dentro de um pod, a menor peça do Kubernetes. O pod embrulha o container da API."
+    }
+  ],
+  "05": [
+    {
+      "role": "BETO",
+      "text": "Então eu crio os pods na mão, um por um?"
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Não! Você escreve um deployment dizendo: quero três réplicas. E o Kubernetes cria.",
+      "legenda": "Não! Você escreve um deployment dizendo: quero 3 réplicas. E o Kubernetes cria."
+    }
+  ],
+  "07": [
+    {
+      "role": "LIA",
+      "text": "Mas cada pod tem um endereço diferente. Como o resto do sistema acha eles?"
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Com o service: um endereço fixo na frente dos pods, que divide os pedidos entre eles."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "E pra quem está fora do cluster, a porta de entrada é o ingress."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "O usuário pede os produtos, o ingress manda pro service, e o service escolhe um pod."
+    }
+  ],
+  "11": [
+    {
+      "role": "BETO",
+      "text": "E se um pod cair de madrugada? Eu tenho que acordar pra subir outro?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "Olha o pod dois travando agora.",
+      "legenda": "Olha o pod 2 travando agora."
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "O deployment percebe: eram três, sobraram dois. Então ele cria outro pod sozinho.",
+      "legenda": "O deployment percebe: eram 3, sobraram 2. Então ele cria outro pod sozinho."
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "E o service só manda pedido pro pod novo quando ele avisa que está pronto. Isso é a readiness probe."
+    }
+  ],
+  "15": [
+    {
+      "role": "LIA",
+      "text": "Então ninguém precisa acordar?"
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Pra esse caso, não. Mas alguém precisa saber que aconteceu. Isso é observabilidade, e vem já já."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "A regra: você declara o estado desejado, e o Kubernetes trabalha sem parar pra realidade ficar igual."
+    }
+  ]
+}

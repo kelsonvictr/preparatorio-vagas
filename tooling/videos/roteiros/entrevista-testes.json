@@ -1,0 +1,79 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "09-git-testes-qualidade-cicd",
+  "titulo": "Entrevista simulada · testando um service",
+  "tema": "Testes unitários",
+  "pergunta": "Como você testa um service que depende do repository?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, como você testa um service que depende do repository?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Fácil! Eu subo o banco, cadastro uns produtos e chamo o endpoint pelo Postman."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Se voltou duzentos, está testado. Esse é o meu teste unitário.",
+      "legenda": "Se voltou 200, está testado. Esse é o meu teste unitário."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Ele falou com muita certeza, mas descreveu um teste manual. Não é unitário e nem é automatizado."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "E com o banco de verdade no meio, o teste fica lento e frágil. A regra do service não fica isolada."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "No unitário eu isolo o service: troco o repository por um mock do Mockito e digo o que ele devolve."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "No projeto da API de produtos do curso, preparo o mock, chamo a baixa de estoque e confiro. O banco fica para a integração."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Conceito certo, a ferramenta certa, o passo a passo e um exemplo honesto do projeto dele."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Boa. E como você sabe que o service chamou o save?"
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: diga o que você isola, como isola e o que fica para outro tipo de teste."
+    }
+  ],
+  "ruim": [
+    "Descreveu teste manual",
+    "Chamou de unitário sem ser",
+    "Certeza sem conceito"
+  ],
+  "boa": [
+    "Isola o service com mock",
+    "Exemplo honesto do projeto",
+    "Banco fica p/ integração"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "Isolo com <b>mock</b>, confiro o resultado e deixo o banco para a <b>integração</b>."
+  }
+}

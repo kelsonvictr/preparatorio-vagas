@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Node.js do zero (npm, package.json, event loop, Express) e micro front-end com Native Federation, explicados para entender e para responder bem na entrevista.">
+<title>Cap 08 · Node.js e Micro Front-end | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas (regra do workspace) ANTES de qualquer outra regra de código */
+  pre, code, .nivel, .semver-tab code{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  /* Selo de nível nas perguntas */
+  .nivel{display:inline-block;font-size:.7rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-family:'Nunito',sans-serif}
+  .nivel.n1{color:var(--accent7);border-color:rgba(6,214,160,.4)}
+  .nivel.n2{color:var(--accent5);border-color:rgba(247,183,49,.4)}
+  .nivel.n3{color:var(--accent2);border-color:rgba(255,107,107,.4)}
+  /* Shopping: monolito × lojas */
+  .shop{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  @media(max-width:640px){.shop{grid-template-columns:1fr}}
+  .shop-col{background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px}
+  .shop-col h4{font-size:.9rem;font-weight:900;margin-bottom:10px;text-align:center}
+  .shop-col.mono h4{color:var(--accent2)}
+  .shop-col.mfe h4{color:var(--accent7)}
+  .loja{border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.8rem;font-weight:700;text-align:center;border:1px solid rgba(255,255,255,.12)}
+  .loja.casca{background:rgba(221,0,49,.14);border-color:rgba(221,0,49,.45)}
+  .loja.l1{background:rgba(49,120,198,.15)}
+  .loja.l2{background:rgba(6,214,160,.12)}
+  .loja.l3{background:rgba(247,183,49,.12)}
+  .loja.tudo{background:rgba(255,107,107,.1);padding:34px 10px}
+  .lojas-linha{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🧩 Cap 08 · Node e Micro Front-end</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Parte 1 · Node.js</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent2)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('node-do-zero')"><span class="dot" style="background:var(--node)"></span> Node.js do zero</a>
+    <a class="sidebar-link" onclick="goTo('event-loop')"><span class="dot" style="background:var(--accent5)"></span> O event loop</a>
+    <a class="sidebar-link" onclick="goTo('npm')"><span class="dot" style="background:var(--accent4)"></span> npm e package.json</a>
+    <a class="sidebar-link" onclick="goTo('lock-semver')"><span class="dot" style="background:var(--accent6)"></span> package-lock e semver</a>
+    <a class="sidebar-link" onclick="goTo('angular-node')"><span class="dot" style="background:var(--angular)"></span> Por que o Angular precisa de Node</a>
+    <a class="sidebar-link" onclick="goTo('express')"><span class="dot" style="background:var(--accent7)"></span> Uma API Express</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parte 1</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Parte 2 · Micro Front-end</div>
+    <a class="sidebar-link" onclick="goTo('mfe-problema')"><span class="dot" style="background:var(--accent2)"></span> O problema do front gigante</a>
+    <a class="sidebar-link" onclick="goTo('shell-remotes')"><span class="dot" style="background:var(--accent4)"></span> Shell e remotes</a>
+    <a class="sidebar-link" onclick="goTo('federation')"><span class="dot" style="background:var(--accent6)"></span> Module × Native Federation</a>
+    <a class="sidebar-link" onclick="goTo('native-codigo')"><span class="dot" style="background:var(--node)"></span> Native Federation no código</a>
+    <a class="sidebar-link" onclick="goTo('compartilhadas')"><span class="dot" style="background:var(--accent5)"></span> Dependências compartilhadas</a>
+    <a class="sidebar-link" onclick="goTo('pecas')"><span class="dot" style="background:var(--accent)"></span> 🧩 Vídeo peça por peça</a>
+    <a class="sidebar-link" onclick="goTo('comunicacao')"><span class="dot" style="background:var(--accent7)"></span> Comunicação entre MFEs</a>
+    <a class="sidebar-link" onclick="goTo('problemas')"><span class="dot" style="background:var(--accent2)"></span> Problemas comuns</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parte 2</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Treino</div>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent6)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent5)"></span> 📋 Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> 🔗 Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent4)"></span> 🃏 Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> ✅ Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🟢 🧩 🎤</div>
+  <span class="hero-badge">Cap 08 · Preparatório Vagas</span>
+  <h1>Node.js e Micro Front-end</h1>
+  <p class="subtitle">Entenda o Node que está por baixo de todo projeto Angular e aprenda a falar de micro front-end com honestidade, mesmo sem ter usado em produção.</p>
+  <div class="vaga-pede"><span>Node.js</span><span>npm</span><span>Angular 17</span><span class="dif">Micro Front-end (diferencial)</span><span class="dif">Native Federation (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Node.js</strong> é o motor de JavaScript do Chrome (o V8) rodando fora do navegador: no seu terminal, no servidor, no pipeline.</li>
+      <li>O <strong>event loop</strong> deixa um único fio de execução atender muita gente: ele não fica parado esperando disco ou rede.</li>
+      <li><strong>npm</strong> baixa bibliotecas; o <strong>package.json</strong> lista o que o projeto precisa e os <strong>scripts</strong>; o <strong>package-lock.json</strong> trava as versões exatas.</li>
+      <li>O Angular <strong>roda no navegador</strong>, mas é <strong>construído com Node</strong>: CLI, dev server, build e dependências.</li>
+      <li><strong>Micro front-end</strong> divide uma tela grande em partes de times diferentes, cada uma com seu deploy. Um <strong>shell</strong> carrega os <strong>remotes</strong>.</li>
+      <li>No Angular moderno, isso se faz com <strong>Native Federation</strong>: um <code>federation.manifest.json</code> diz onde mora cada remote e o <code>loadRemoteModule</code> carrega na hora.</li>
+      <li>Na entrevista, diferencial se responde com <strong>trade-off e honestidade</strong>: quando vale, quando não vale e o que você já testou.</li>
+    </ul>
+  </div>
+
+  <!-- ════════════ 1. POR QUE CAI ════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-red">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o que o entrevistador quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Vagas Full Stack Java + Angular costumam listar <strong>Node.js</strong> nos requisitos e <strong>micro front-end</strong> nos diferenciais. São duas perguntas bem diferentes por trás:</p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🟢</span><span class="kw-name">Node.js</span><span class="kw-desc">"Você entende a ferramenta que usa todo dia? Sabe por que o <code>npm install</code> quebrou?"</span></div>
+        <div class="keyword-chip"><span class="emoji">🧩</span><span class="kw-name">Micro front-end</span><span class="kw-desc">"Você sabe quando uma arquitetura vale o custo, ou só repete moda?"</span></div>
+        <div class="keyword-chip"><span class="emoji">🤝</span><span class="kw-name">Postura</span><span class="kw-desc">"Quando não sabe ou não usou, você é honesto e mostra raciocínio?"</span></div>
+      </div>
+      <p>Repare: ninguém espera que um iniciante tenha operado micro front-end em produção. O que pesa é <strong>entender o problema que ele resolve</strong> e <strong>saber dizer o custo</strong>. É isso que este capítulo treina.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Este capítulo conversa com o <strong>Cap 07</strong> (TypeScript e Angular 17). Se <code>loadComponent</code>, rota e componente standalone ainda estão nebulosos, dê uma passada lá antes da parte 2.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 2. NODE DO ZERO ════════════ -->
+  <section class="step-section" id="node-do-zero">
+    <div class="step-header">
+      <div class="step-number sn-green">2</div>
+      <div>
+        <div class="step-title">Node.js do zero</div>
+        <div class="step-sub">JavaScript fora do navegador</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o motor tirado do carro</div>
+        <p>Pense no navegador Chrome como um <strong>carro</strong>. Dentro dele tem um <strong>motor</strong> que faz o JavaScript andar. Durante anos, esse motor só existia dentro do carro: JavaScript só rodava em página web.</p>
+        <p>Em 2009 alguém pegou esse motor, <strong>tirou do carro</strong> e montou numa bancada de oficina, com novas ferramentas em volta: acesso a arquivos, rede, terminal. Agora o mesmo motor gira um barco, um gerador, uma bomba d'água. Essa bancada com o motor é o <strong>Node.js</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Node.js</strong> é um <strong>ambiente de execução</strong> (em inglês, <em>runtime</em>) de JavaScript fora do navegador. Ele usa o <strong>V8</strong>, o motor de JavaScript do Chrome, e acrescenta o que o navegador não dá: ler e gravar arquivos, abrir portas de rede, rodar comandos no terminal.</p>
+        <p>Onde a analogia não é literal: o Node não é "o Chrome sem tela". Ele não tem <code>document</code>, <code>window</code> nem botões. Em troca, tem módulos como <code>fs</code> (arquivos), <code>http</code> (rede) e <code>process</code> (o processo em execução).</p>
+      </div>
+      <p>Para ver com os próprios olhos: crie um arquivo <code>ola.js</code> com uma linha e rode no terminal. Não tem página, não tem navegador.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ola.js</span><span class="lang-badge js">JavaScript</span></div>
+<pre><span class="cm">// um programa JavaScript que roda no terminal, sem navegador</span>
+<span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'Olá do Node! Versão:'</span><span class="punc">,</span> <span class="var">process</span><span class="punc">.</span><span class="var">version</span><span class="punc">);</span></pre>
+      </div>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="node -v"></span><span class="cursor"></span><br><span class="out">v20.18.0</span><br><span class="prompt">$</span> <span class="typed" data-text="node ola.js"></span><span class="cursor"></span><br><span class="out">Olá do Node! Versão: v20.18.0</span></div>
+      </div>
+      <p>O número da sua versão pode ser outro. Use sempre uma versão <strong>LTS</strong> (<em>Long Term Support</em>, suporte de longo prazo; as LTS são as de número par). O Angular 17, por exemplo, pede Node <strong>18.13 ou mais novo</strong>, ou <strong>20.9 ou mais novo</strong>.</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> <code>node: command not found</code> (Mac/Linux) ou <em>"'node' não é reconhecido como um comando interno"</em> (Windows). O Node não está instalado ou o terminal foi aberto antes da instalação. Instale a versão LTS em nodejs.org, <strong>feche e abra o terminal</strong> e rode <code>node -v</code> de novo.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Node.js é o motor V8 do Chrome rodando fora do navegador, com acesso a arquivo, rede e terminal. No meu dia a dia de estudo eu uso Node principalmente como a base das ferramentas do front: o Angular CLI, o npm e o build rodam nele. E já subi uma API pequena com Express para testar a tela sem depender do back-end Java.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> definição em uma frase, depois onde VOCÊ usa. E é honesto: você não diz que é "dev Node", diz como ele aparece no seu trabalho real.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 3. EVENT LOOP ════════════ -->
+  <section class="step-section" id="event-loop">
+    <div class="step-header">
+      <div class="step-number sn-yellow">3</div>
+      <div>
+        <div class="step-title">O event loop, em noção</div>
+        <div class="step-sub">como um único fio atende muita gente</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o garçom que não espera na cozinha</div>
+        <p>Um restaurante tem <strong>um garçom só</strong>. Um garçom ruim anota o pedido da mesa 1, vai até a cozinha e <strong>fica lá parado</strong> até o prato ficar pronto. As outras mesas esperam sem nem ser atendidas.</p>
+        <p>O garçom esperto anota o pedido, <strong>entrega na cozinha e volta</strong>. Atende a mesa 2, a mesa 3... Quando a cozinha bate o sino ("prato da mesa 1 pronto!"), ele pega o prato e leva. Um garçom, muitas mesas, ninguém parado.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O JavaScript do Node roda numa <strong>única thread</strong> (fio de execução): é o garçom. Tarefas demoradas de <strong>entrada e saída</strong> (em inglês, <em>I/O</em>: ler arquivo, consultar banco, chamar outra API) são entregues ao sistema operacional, que é a cozinha. Quando terminam, a função que deve rodar depois (o <strong>callback</strong>) entra numa fila.</p>
+        <p>O <strong>event loop</strong> é o laço que fica olhando: "a pilha de trabalho está livre? então pego o próximo da fila". Por isso dizemos que o Node é <strong>não bloqueante</strong>: ele não para esperando I/O.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 O garçom do Node (event loop)">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="12" data-y="22" data-apaga="6">🧑<b>Mesa 1</b><small>pediu um arquivo</small></div>
+          <div class="ator caixa" data-x="12" data-y="76" data-passos="3-6" data-apaga="6">👩<b>Mesa 2</b><small>GET /produtos</small></div>
+          <div class="ator caixa" data-x="46" data-y="50" data-brilha="5" data-treme="6" data-troca="6:🥵<b>Garçom</b><small>travado no cálculo</small>">🤵<b>Garçom</b><small>thread do JS</small></div>
+          <div class="ator caixa" data-x="86" data-y="22">🍳<b>Cozinha</b><small>sistema operacional</small></div>
+          <div class="ator caixa" data-x="86" data-y="78" data-passos="4-5">🔔<b>Fila</b><small>callbacks prontos</small></div>
+          <div class="ator pacote" data-passos="1-2" data-x="22" data-y="38" data-pos="2:72,36">ler arquivo</div>
+          <div class="ator pacote azul" data-passos="3" data-x="22" data-y="64" data-pos="3:36,62">GET /produtos</div>
+          <div class="ator pacote verde" data-passos="4-5" data-x="86" data-y="40" data-pos="4:86,62;5:22,36">arquivo pronto</div>
+          <div class="ator rotulo" data-x="46" data-y="92" data-troca="2:não espera: volta pro salão;3:atende outra mesa;4:a cozinha avisa;5:event loop entrega;6:cálculo pesado bloqueia todo mundo">um garçom só</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Existe <b>um garçom só</b>: a thread que roda o seu JavaScript. A <b>mesa 1</b> pede algo demorado: ler um arquivo grande.</li>
+          <li>O garçom leva o pedido para a <b>cozinha</b> (o sistema operacional) e <b>não fica esperando</b> lá.</li>
+          <li>Livre, ele já atende a <b>mesa 2</b>, que fez um <b>GET /produtos</b>. Ninguém ficou parado.</li>
+          <li>A cozinha termina a leitura e põe o aviso na <b>fila de callbacks</b>: "o arquivo da mesa 1 está pronto".</li>
+          <li>Quando o garçom fica livre, o <b>event loop</b> pega o próximo da fila e ele entrega o resultado à mesa 1.</li>
+          <li>A armadilha: se o próprio garçom resolve fazer um <b>cálculo pesado</b> (descascar 10 mil batatas), ninguém mais é atendido. Código pesado de CPU <b>bloqueia</b> o event loop.</li>
+        </ol>
+      </div>
+
+      <p>Dá para ver o garçom trabalhando em três linhas de código. O <code>setTimeout</code> pede "rode isto daqui a 2 segundos", e o Node <strong>não espera</strong>: segue para a próxima linha.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">garcom.js</span><span class="lang-badge js">JavaScript</span></div>
+<pre><span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'1. anotei o pedido da mesa 1'</span><span class="punc">);</span>
+
+<span class="cm">// agenda para daqui a 2 s e NÃO espera: segue para a próxima linha</span>
+<span class="fn">setTimeout</span><span class="punc">(()</span> <span class="op">=&gt;</span> <span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'3. prato da mesa 1 pronto'</span><span class="punc">),</span> <span class="num">2000</span><span class="punc">);</span>
+
+<span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'2. enquanto isso, atendi a mesa 2'</span><span class="punc">);</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Atenção ao digitar a seta <code>=&gt;</code>.</strong> Essa é a primeira <em>arrow function</em> (função flecha) do capítulo: <code>() =&gt; ...</code> é uma função sem nome, curtinha. Na sua IDE (VS Code, IntelliJ) a seta pode aparecer desenhada como um símbolo único <code>⇒</code> por causa das <em>ligaduras</em> da fonte. Não tente digitar esse símbolo: digite <strong><code>=</code> seguido de <code>&gt;</code></strong>, dois caracteres.</div></div>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="node garcom.js"></span><span class="cursor"></span><br><span class="out">1. anotei o pedido da mesa 1</span><br><span class="out">2. enquanto isso, atendi a mesa 2</span><br><span class="out">3. prato da mesa 1 pronto</span></div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Uma API Node precisa gerar um relatório que faz um cálculo pesado de 5 segundos no próprio JavaScript. O que acontece com as outras requisições nesse tempo?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nada: o event loop manda o cálculo para a cozinha sozinho.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Elas esperam: cálculo pesado de CPU ocupa a thread e bloqueia o event loop.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O Node abre uma thread nova para cada requisição, como o Tomcat.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="O que vai para a cozinha é I/O (arquivo, rede, banco). Cálculo pesado roda no próprio garçom e trava todo mundo. Por isso Node brilha em I/O e sofre com CPU pesada (para isso existem worker threads ou outro serviço)."></div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Node é single-thread, então ele é lento e não aguenta muita requisição."</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O JavaScript do Node roda numa thread só, mas o I/O é não bloqueante: leitura de arquivo, banco e rede vão para o sistema operacional, e o event loop executa o callback quando fica pronto. Por isso ele atende muita requisição de I/O com pouca memória. O cuidado é com cálculo pesado, que trava o loop. Eu testei isso com um setTimeout simples e vi a ordem dos logs mudar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> corrige o mito do "single-thread é lento", mostra o ponto forte (I/O) e o limite (CPU). E o exemplo é pequeno e verdadeiro.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 4. NPM ════════════ -->
+  <section class="step-section" id="npm">
+    <div class="step-header">
+      <div class="step-number sn-blue">4</div>
+      <div>
+        <div class="step-title">npm e package.json</div>
+        <div class="step-sub">bibliotecas e atalhos do projeto</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o supermercado e a lista de compras</div>
+        <p>Ninguém planta o próprio trigo para fazer um bolo: você vai ao <strong>supermercado</strong>. E para não esquecer nada, leva uma <strong>lista de compras</strong> presa na geladeira. Quem for ao mercado no seu lugar usa a mesma lista e volta com as mesmas coisas.</p>
+        <p>Na lista também tem os "atalhos da casa": "<em>para fazer o bolo, siga a receita da página 12</em>". Ninguém precisa decorar a receita, só saber o nome.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>npm</strong> (<em>Node Package Manager</em>, gerenciador de pacotes do Node) é o supermercado e o carrinho ao mesmo tempo: um <strong>registro público</strong> com milhões de bibliotecas (pacotes) e um <strong>comando</strong> que instala tudo. Ele vem junto com o Node.</p>
+        <p>O <strong>package.json</strong> é a lista de compras do projeto. Ele diz o nome do projeto, de quais pacotes ele depende e quais <strong>scripts</strong> (atalhos de comando) existem. Os pacotes baixados vão para a pasta <code>node_modules</code>. Para quem vem do Java: é o papel do <code>pom.xml</code> do Maven, e o <code>node_modules</code> lembra o repositório local de jars.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">package.json</span><span class="lang-badge json">JSON</span></div>
+<pre><span class="punc">{</span>
+  <span class="st">"name"</span><span class="punc">:</span> <span class="st">"api-produtos"</span><span class="punc">,</span>
+  <span class="st">"version"</span><span class="punc">:</span> <span class="st">"1.0.0"</span><span class="punc">,</span>
+  <span class="st">"scripts"</span><span class="punc">:</span> <span class="punc">{</span>
+    <span class="st">"start"</span><span class="punc">:</span> <span class="st">"node index.js"</span><span class="punc">,</span>
+    <span class="st">"dev"</span><span class="punc">:</span> <span class="st">"node --watch index.js"</span>
+  <span class="punc">},</span>
+  <span class="st">"dependencies"</span><span class="punc">:</span> <span class="punc">{</span>
+    <span class="st">"express"</span><span class="punc">:</span> <span class="st">"^5.1.0"</span>
+  <span class="punc">},</span>
+  <span class="st">"devDependencies"</span><span class="punc">:</span> <span class="punc">{</span>
+    <span class="st">"nodemon"</span><span class="punc">:</span> <span class="st">"^3.1.0"</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>JSON não aceita comentário, então lendo bloco por bloco:</p>
+      <ul>
+        <li><code>scripts</code>: atalhos. <code>npm start</code> roda <code>node index.js</code>; <code>npm run dev</code> roda o Node em modo <code>--watch</code> (reinicia sozinho quando você salva).</li>
+        <li><code>dependencies</code>: o que a aplicação precisa <strong>para rodar</strong> (aqui, o Express).</li>
+        <li><code>devDependencies</code>: o que só o <strong>desenvolvedor</strong> precisa (ferramentas de teste, build, lint). O <code>nodemon</code> está aí só como exemplo; com <code>--watch</code> nem precisaria dele.</li>
+      </ul>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="npm init -y"></span><span class="cursor"></span><br><span class="out">Wrote to /home/voce/api-produtos/package.json</span><br><span class="prompt">$</span> <span class="typed" data-text="npm install express"></span><span class="cursor"></span><br><span class="out">added 66 packages, and audited 67 packages in 2s</span><br><span class="prompt">$</span> <span class="typed" data-text="npm run dev"></span><span class="cursor"></span><br><span class="out">API em http://localhost:3000</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>"added 66 packages"?</strong> Eu pedi um só! Cada pacote tem as próprias dependências, que têm outras... São as <strong>dependências transitivas</strong>. Por isso a <code>node_modules</code> fica enorme e <strong>nunca</strong> vai para o Git: ela é recriada a partir do package.json.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>start × run:</strong> alguns scripts têm nome especial (<code>start</code>, <code>test</code>) e rodam sem o <code>run</code>: <code>npm start</code>, <code>npm test</code>. Os outros precisam dele: <code>npm run dev</code>, <code>npm run build</code>. E o <code>npx</code> executa um pacote sem instalar no computador inteiro (ex.: <code>npx @angular/cli new loja</code>).</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada comando ao que ele faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="Ele lê o package.json, baixa o que falta e atualiza o package-lock.">npm install</li>
+          <li data-par="b" data-porque="Instala exatamente o que está no lock e falha se o lock não bater: ideal para o pipeline.">npm ci</li>
+          <li data-par="c" data-porque="run executa qualquer script declarado no package.json.">npm run build</li>
+          <li data-par="d" data-porque="start é um nome especial: dispensa o run. No Angular, aponta para ng serve.">npm start</li>
+          <li data-par="e" data-porque="npx baixa e roda o pacote na hora, sem instalação global.">npx</li>
+          <li data-par="f" data-porque="É o Node puro: executa o arquivo JavaScript.">node index.js</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">baixa as dependências do package.json e atualiza o lock</li>
+          <li data-par="b">instala exatamente o que está no package-lock (pipeline)</li>
+          <li data-par="c">executa o script "build" declarado no projeto</li>
+          <li data-par="d">atalho para o script "start" (no Angular, o ng serve)</li>
+          <li data-par="e">executa um pacote sem instalar global</li>
+          <li data-par="f">roda um arquivo JavaScript fora do navegador</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 5. LOCK E SEMVER ════════════ -->
+  <section class="step-section" id="lock-semver">
+    <div class="step-header">
+      <div class="step-number sn-purple">5</div>
+      <div>
+        <div class="step-title">package-lock.json e semver</div>
+        <div class="step-sub">"na minha máquina funciona", versão npm</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a lista de compras e a nota fiscal</div>
+        <p>A lista de compras diz "<em>leite integral, qualquer marca</em>". Você compra o da marca A. Semana que vem, seu irmão vai com a mesma lista e traz a marca B. Mesma lista, compra diferente.</p>
+        <p>Se você quer que ele traga <strong>exatamente</strong> a mesma coisa, entrega a <strong>nota fiscal</strong>: marca, tamanho, lote. A lista é flexível; a nota é exata.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>package.json</strong> é a lista: aceita uma <strong>faixa</strong> de versões. O <strong>package-lock.json</strong> é a nota fiscal: o npm grava nele a versão <strong>exata</strong> de cada pacote instalado (inclusive os transitivos). Os dois vão para o Git. Assim, o seu colega e o pipeline instalam a mesma árvore de pacotes que você.</p>
+        <p>As faixas seguem o <strong>semver</strong> (<em>Semantic Versioning</em>, versionamento semântico): <code>MAJOR.MINOR.PATCH</code>.</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela semver-tab">
+        <tr><th>Parte</th><th>Quando sobe</th><th>Exemplo</th></tr>
+        <tr><td><strong>MAJOR</strong></td><td>mudança que <strong>quebra</strong> quem usa</td><td><code>4.21.2</code> → <code>5.0.0</code></td></tr>
+        <tr><td><strong>MINOR</strong></td><td>novidade compatível</td><td><code>5.0.0</code> → <code>5.1.0</code></td></tr>
+        <tr><td><strong>PATCH</strong></td><td>correção compatível</td><td><code>5.1.0</code> → <code>5.1.1</code></td></tr>
+      </table></div>
+      <div class="tabela-wrap"><table class="tabela semver-tab">
+        <tr><th>No package.json</th><th>Aceita</th><th>Em português</th></tr>
+        <tr><td><code>"^5.1.0"</code></td><td><code>5.1.0</code> até antes de <code>6.0.0</code></td><td>"qualquer 5.x a partir de 5.1.0" (o padrão do npm)</td></tr>
+        <tr><td><code>"~5.1.0"</code></td><td><code>5.1.0</code> até antes de <code>5.2.0</code></td><td>"só correções da 5.1"</td></tr>
+        <tr><td><code>"5.1.0"</code></td><td>só <code>5.1.0</code></td><td>"exatamente essa"</td></tr>
+      </table></div>
+
+      <div class="filme" data-filme data-titulo="🎬 O que acontece num npm install">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="14" data-y="24" data-brilha="1">📄<b>package.json</b><small>a lista</small></div>
+          <div class="ator caixa" data-x="86" data-y="24" data-brilha="2-3">📦<b>Registro npm</b><small>o supermercado</small></div>
+          <div class="ator caixa" data-x="50" data-y="78" data-passos="4-6">📁<b>node_modules</b><small>fora do Git</small></div>
+          <div class="ator caixa" data-x="14" data-y="78" data-passos="5-6" data-brilha="5-6">🔒<b>package-lock</b><small>a nota fiscal</small></div>
+          <div class="ator caixa" data-x="86" data-y="78" data-passos="6">🧑‍💻<b>Colega</b><small>npm ci</small></div>
+          <div class="ator pacote" data-passos="2" data-x="24" data-y="44" data-pos="2:72,44">express ^5.1.0</div>
+          <div class="ator pacote verde" data-passos="3-4" data-x="76" data-y="46" data-pos="4:50,56">5.1.0 + deps</div>
+          <div class="ator pacote roxo" data-passos="5" data-x="40" data-y="78" data-pos="5:20,56">5.1.0 exata</div>
+          <div class="ator pacote azul" data-passos="6" data-x="20" data-y="56" data-pos="6:80,56">mesma árvore</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Você roda <b>npm install</b>. O npm lê o <b>package.json</b>: "preciso de <code>express</code> na faixa <code>^5.1.0</code>".</li>
+          <li>Ele pergunta ao <b>registro npm</b>: qual é a versão mais nova que cabe nessa faixa?</li>
+          <li>O registro responde com a versão (por exemplo, <b>5.1.0</b>) e a lista das dependências dela.</li>
+          <li>Tudo é baixado para a <b>node_modules</b>: o Express e as dependências transitivas. Pasta pesada, fora do Git.</li>
+          <li>O npm anota no <b>package-lock.json</b> a versão <b>exata</b> de cada pacote. Esse arquivo vai para o Git.</li>
+          <li>Seu colega (ou o pipeline) roda <b>npm ci</b>: lê o lock e monta <b>a mesma árvore</b>, sem surpresa de versão.</li>
+        </ol>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível no pipeline:</strong> <code>npm ci can only install packages when your package.json and package-lock.json are in sync</code>. Alguém mudou o package.json e não comitou o lock atualizado. Rode <code>npm install</code> na sua máquina, confira o diff do <code>package-lock.json</code> e comite os dois juntos.</div></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Vai para o Git ou fica de fora?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="git"><span class="cl-balde-nome">✅ Vai para o Git</span></div>
+          <div class="cl-balde" data-b="fora"><span class="cl-balde-nome">🚫 Fica fora (.gitignore)</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="git" data-porque="é a lista: sem ela ninguém sabe o que instalar." data-dica="Sem esse arquivo, o colega não consegue instalar nada.">package.json</button>
+          <button class="cl-carta" data-b="git" data-porque="é a nota fiscal: garante as mesmas versões para todos." data-dica="Pense no npm ci do pipeline: ele lê o quê?">package-lock.json</button>
+          <button class="cl-carta" data-b="fora" data-porque="é recriada com npm install; pesada e dependente do sistema." data-dica="Ela pode ter centenas de MB e é recriada pelo npm.">node_modules/</button>
+          <button class="cl-carta" data-b="fora" data-porque="é saída do build; o pipeline gera de novo." data-dica="Isso é resultado de um comando, não código-fonte.">dist/ (resultado do build)</button>
+          <button class="cl-carta" data-b="git" data-porque="é o seu código-fonte." data-dica="Se isso não for para o Git, o que vai?">src/app/</button>
+          <button class="cl-carta" data-b="fora" data-porque="segredo nunca vai para o repositório." data-dica="Senha no Git fica no histórico para sempre.">.env com a senha do banco</button>
+          <button class="cl-carta" data-b="git" data-porque="é configuração do workspace Angular, faz parte do projeto." data-dica="Sem ele o ng serve não sabe como montar o projeto.">angular.json</button>
+          <button class="cl-carta" data-b="git" data-porque="é configuração de código (o que o remote expõe e compartilha)." data-dica="É escrito à mão pelo time e define o contrato.">federation.config.js</button>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O package.json tem <code>"rxjs": "~7.8.0"</code>. Saiu a <code>7.9.0</code>. Um <code>npm install</code> num projeto novo, sem lock, instala qual?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">7.9.0, porque é a mais nova da major 7.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">A 7.8.x mais nova, porque o til só aceita correções da 7.8.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">8.0.0, porque o npm sempre pega a última versão.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Til (~) trava a MINOR e aceita só PATCH. Circunflexo (^) trava a MAJOR e aceita MINOR e PATCH."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O package.json declara faixas de versão em semver, com circunflexo ou til, e o package-lock registra a versão exata que foi instalada. Eu comito os dois e no pipeline uso npm ci, que instala exatamente o lock. Já tomei o erro de lock fora de sincronia num projeto de estudo e aprendi a comitar o lock junto com o package.json.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra que você entende reprodutibilidade (mesmo build em qualquer máquina), que é o que o entrevistador quer, e traz um erro real e pequeno.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 6. ANGULAR PRECISA DE NODE ════════════ -->
+  <section class="step-section" id="angular-node">
+    <div class="step-header">
+      <div class="step-number sn-main">6</div>
+      <div>
+        <div class="step-title">Por que todo projeto Angular depende de Node</div>
+        <div class="step-sub">roda no navegador, é construído no Node</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a fábrica e a loja</div>
+        <p>Um móvel é <strong>montado na fábrica</strong>, com serras, prensas e esteiras. Depois vai para a sua casa. Na sua casa não tem serra nenhuma: tem só o móvel pronto.</p>
+        <p>O Node é a <strong>fábrica</strong> do front. As máquinas (Angular CLI, compilador TypeScript, empacotador) rodam nele, na máquina do dev e no pipeline. O que chega no navegador do cliente é o <strong>móvel pronto</strong>: arquivos HTML, CSS e JavaScript.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O Angular <strong>roda no navegador</strong>. Mas para chegar lá, quatro coisas precisam do Node:</p>
+        <ol>
+          <li><strong>Angular CLI</strong>: o comando <code>ng</code> é um programa Node (<code>ng new</code>, <code>ng generate</code>).</li>
+          <li><strong>Dev server</strong>: o <code>ng serve</code> é um servidor Node que compila e recarrega a página em <code>localhost:4200</code> a cada salvamento.</li>
+          <li><strong>Build</strong>: o <code>ng build</code> transforma TypeScript em JavaScript, junta e minifica tudo na pasta <code>dist/</code> (no Angular 17, com o empacotador <strong>esbuild</strong>).</li>
+          <li><strong>Dependências</strong>: o próprio Angular, o RxJS e o TypeScript são pacotes npm, listados no package.json.</li>
+        </ol>
+        <p>Onde a analogia não é literal: existe Angular <strong>com</strong> Node em produção, quando se usa SSR (<em>Server-Side Rendering</em>, a página é montada no servidor). Mas no caso comum, depois do build, o <code>dist/</code> pode ser servido por qualquer servidor de arquivos, sem Node.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">package.json (trecho de um projeto Angular 17)</span><span class="lang-badge json">JSON</span></div>
+<pre><span class="st">"scripts"</span><span class="punc">:</span> <span class="punc">{</span>
+  <span class="st">"ng"</span><span class="punc">:</span> <span class="st">"ng"</span><span class="punc">,</span>
+  <span class="st">"start"</span><span class="punc">:</span> <span class="st">"ng serve"</span><span class="punc">,</span>
+  <span class="st">"build"</span><span class="punc">:</span> <span class="st">"ng build"</span><span class="punc">,</span>
+  <span class="st">"test"</span><span class="punc">:</span> <span class="st">"ng test"</span>
+<span class="punc">},</span>
+<span class="st">"dependencies"</span><span class="punc">:</span> <span class="punc">{</span> <span class="st">"@angular/core"</span><span class="punc">:</span> <span class="st">"^17.3.0"</span><span class="punc">,</span> <span class="st">"rxjs"</span><span class="punc">:</span> <span class="st">"~7.8.0"</span> <span class="punc">},</span>
+<span class="st">"devDependencies"</span><span class="punc">:</span> <span class="punc">{</span> <span class="st">"@angular/cli"</span><span class="punc">:</span> <span class="st">"^17.3.0"</span><span class="punc">,</span> <span class="st">"typescript"</span><span class="punc">:</span> <span class="st">"~5.4.2"</span> <span class="punc">}</span></pre>
+      </div>
+      <p>Repare: o <code>@angular/cli</code> está nas <strong>devDependencies</strong> do próprio projeto. Quando você roda <code>npm start</code>, o npm procura o comando <code>ng</code> dentro de <code>node_modules/.bin</code>. Por isso o projeto funciona mesmo que o Angular CLI não esteja instalado globalmente, e cada projeto usa a versão do CLI que ele declarou.</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Dois erros previsíveis ao clonar um projeto Angular:</strong><br>1) <code>sh: ng: command not found</code> ao rodar <code>npm start</code>: você esqueceu o <code>npm install</code>, então a <code>node_modules/.bin/ng</code> não existe.<br>2) <code>The Angular CLI requires a minimum Node.js version of v18.13</code>: seu Node é antigo demais para aquele Angular. Troque a versão (o <strong>nvm</strong>, gerenciador de versões do Node, ajuda muito; muitos projetos deixam a versão num arquivo <code>.nvmrc</code>).</div></div>
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Se o Angular roda no navegador, por que preciso de Node para trabalhar com ele?"</div>
+        <div class="iq-body">
+          <p class="text-dim" style="font-size:0.9rem">Separe as duas fases: construir (Node) e executar (navegador). É a pergunta que mostra se você entende o próprio ambiente.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">O Angular executa no navegador, mas o ferramental dele roda em Node: o CLI, o dev server do ng serve, o build que transforma TypeScript em JavaScript, e o npm que traz as dependências. Depois do ng build, o que vai para produção é estático, a pasta dist, e pode ser servido sem Node. No meu projeto de estudo, o pipeline fazia npm ci e npm run build e publicava só o dist.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> "construir × executar" em uma frase, os quatro usos concretos e um fechamento prático de pipeline.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 7. EXPRESS ════════════ -->
+  <section class="step-section" id="express">
+    <div class="step-header">
+      <div class="step-number sn-mint">7</div>
+      <div>
+        <div class="step-title">Node no back-end: uma API Express</div>
+        <div class="step-sub">em noção, em 10 linhas</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o balcão de informações</div>
+        <p>Imagine um balcão de informações no shopping com uma regra na parede: "<em>se perguntarem pelos produtos, entregue esta lista</em>". A pessoa do balcão ouve a pergunta, confere a regra e responde. É isso.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>Express</strong> é a biblioteca mais conhecida para criar servidores HTTP em Node. Você declara <strong>rotas</strong> ("quando chegar <code>GET /produtos</code>, rode esta função") e ele cuida do resto. Para quem vem do Spring (Cap 03): é como um <code>@RestController</code> bem mais enxuto, sem injeção de dependência nem auto-configuração.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">index.js</span><span class="lang-badge js">JavaScript</span></div>
+<pre><span class="kw">const</span> <span class="var">express</span> <span class="op">=</span> <span class="fn">require</span><span class="punc">(</span><span class="st">'express'</span><span class="punc">);</span>   <span class="cm">// importa a biblioteca</span>
+<span class="kw">const</span> <span class="var">app</span> <span class="op">=</span> <span class="fn">express</span><span class="punc">();</span>                <span class="cm">// cria a aplicação</span>
+<span class="var">app</span><span class="punc">.</span><span class="fn">use</span><span class="punc">(</span><span class="var">express</span><span class="punc">.</span><span class="fn">json</span><span class="punc">());</span>              <span class="cm">// entende JSON no corpo</span>
+
+<span class="kw">const</span> <span class="var">produtos</span> <span class="op">=</span> <span class="punc">[{</span> <span class="var">id</span><span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> <span class="var">nome</span><span class="punc">:</span> <span class="st">'Teclado'</span> <span class="punc">}];</span>
+
+<span class="cm">// rota: quando chegar GET /produtos, responde a lista em JSON</span>
+<span class="var">app</span><span class="punc">.</span><span class="fn">get</span><span class="punc">(</span><span class="st">'/produtos'</span><span class="punc">,</span> <span class="punc">(</span><span class="var">req</span><span class="punc">,</span> <span class="var">res</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="punc">{</span>
+  <span class="var">res</span><span class="punc">.</span><span class="fn">json</span><span class="punc">(</span><span class="var">produtos</span><span class="punc">);</span>
+<span class="punc">});</span>
+
+<span class="var">app</span><span class="punc">.</span><span class="fn">listen</span><span class="punc">(</span><span class="num">3000</span><span class="punc">,</span> <span class="punc">()</span> <span class="op">=&gt;</span> <span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'API em http://localhost:3000'</span><span class="punc">));</span></pre>
+      </div>
+      <p><code>req</code> é a requisição que chegou (URL, cabeçalhos, corpo) e <code>res</code> é a resposta que você vai devolver. O <code>res.json(...)</code> já coloca o status 200 e o cabeçalho <code>Content-Type: application/json</code>.</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="npm start"></span><span class="cursor"></span><br><span class="out">API em http://localhost:3000</span><br><span class="prompt">$</span> <span class="typed" data-text="curl http://localhost:3000/produtos"></span><span class="cursor"></span><br><span class="out">[{"id":1,"nome":"Teclado"}]</span></div>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erros previsíveis:</strong> <code>Error: Cannot find module 'express'</code> (faltou <code>npm install</code> nessa pasta) e <code>Error: listen EADDRINUSE: address already in use :::3000</code> (já tem outro processo na porta 3000, talvez a própria API aberta em outro terminal; feche-o ou troque a porta).</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Onde o Node aparece no back-end de um time Java?</strong> Raramente como a API principal. É comum em <strong>BFF</strong> (<em>Backend for Frontend</em>, um back-end fininho feito sob medida para uma tela), em <strong>mocks</strong> para o front trabalhar antes da API Java ficar pronta, e em scripts e ferramentas. Ele é ótimo para I/O e fraco para cálculo pesado, lembra do garçom?</div></div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Node é melhor que Java porque é mais rápido e mais moderno, eu faria tudo em Node."</div></div>
+      <p class="text-dim" style="font-size:0.88rem">Tom de torcida, sem critério. Numa vaga Java + Angular, ainda soa como desprezo pela stack do time.</p>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Minha stack principal de back-end é Java com Spring. Node eu uso no ferramental do Angular e, quando precisei de um back-end rápido para testar uma tela, subi uma API Express com duas rotas que devolviam JSON fixo. Para uma API de negócio com transação e muita regra eu continuaria no Spring; Node eu consideraria para um BFF ou para algo bem orientado a I/O.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você não finge ser especialista em Node, mostra uso real e pequeno, e dá um critério de escolha (I/O × regra de negócio) em vez de opinião de torcida.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ LIGA PONTOS · PARTE 1 ════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parte 1: o Node na sua máquina</div>
+        <div class="step-sub">ande, puxe o cabo e escolha a peça</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam ("o package.json manda o npm baixar do registro; o npm start chama o CLI") mostra visão de engenharia, não decoreba de comando. Aqui você monta esse mapa com as próprias mãos.</div>
+      <ol class="steps">
+        <li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li>
+        <li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li>
+        <li>Escolha <strong>a peça</strong> que faz a ligação.</li>
+      </ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP08" data-cap="cap08" data-so="projeto-npm,dev-build,projeto-build"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 8. O PROBLEMA DO FRONT GIGANTE ════════════ -->
+  <section class="step-section" id="mfe-problema">
+    <div class="step-header">
+      <div class="step-number sn-red">8</div>
+      <div>
+        <div class="step-title">Micro front-end: o problema do front gigante</div>
+        <div class="step-sub">antes da solução, a dor</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a loja de departamentos × o shopping</div>
+        <p>Uma <strong>loja de departamentos</strong> enorme tem um dono só. Para trocar a vitrine de calçados, é preciso fechar a loja inteira na madrugada, e o pessoal de eletrônicos, que não tem nada a ver com isso, também espera.</p>
+        <p>Um <strong>shopping</strong> é diferente: um <strong>prédio</strong> com corredores, entrada, segurança e estacionamento em comum, e <strong>lojas independentes</strong>. Cada loja reforma a vitrine no seu horário, com a sua equipe, sem fechar o shopping. Mas todas seguem as regras do prédio: horário, tamanho da placa, porta de incêndio.</p>
+      </div>
+      <div class="shop">
+        <div class="shop-col mono">
+          <h4>🏬 Front monolito</h4>
+          <div class="loja casca">um repositório · um build · um deploy</div>
+          <div class="loja tudo">catálogo + carrinho + conta + pagamento<br><small>4 times mexendo no mesmo código</small></div>
+        </div>
+        <div class="shop-col mfe">
+          <h4>🛍️ Micro front-ends</h4>
+          <div class="loja casca">🐚 shell: menu, login, rotas (o prédio)</div>
+          <div class="lojas-linha">
+            <div class="loja l1">catálogo<br><small>time A</small></div>
+            <div class="loja l2">carrinho<br><small>time B</small></div>
+            <div class="loja l3">conta<br><small>time C</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>front monolito</strong> é uma aplicação de front inteira num só projeto, com um build e um deploy. Isso é ótimo para um time. Fica doloroso quando <strong>vários times</strong> mexem na mesma aplicação: conflitos de merge, build lento, e um bug do time do carrinho segura a entrega do time do catálogo.</p>
+        <p><strong>Micro front-end</strong> é dividir o front em <strong>partes independentes</strong>, cada uma dona de um pedaço do negócio, com <strong>repositório, build e deploy próprios</strong>, montadas juntas no navegador do usuário. É a mesma ideia dos microsserviços (Cap 06), aplicada à tela.</p>
+        <p>Onde a analogia não é literal: no shopping o cliente <em>vê</em> que são lojas diferentes. No micro front-end, o ideal é que o usuário <strong>nem perceba</strong>: parece uma aplicação só.</p>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Micro front-end resolve um problema de ORGANIZAÇÃO (times), não de tecnologia.</strong> Se você tem um time só, quase sempre um <strong>monolito modular</strong> (um projeto bem dividido em pastas e bibliotecas, com rotas lazy) resolve com muito menos custo.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 9. SHELL E REMOTES ════════════ -->
+  <section class="step-section" id="shell-remotes">
+    <div class="step-header">
+      <div class="step-number sn-blue">9</div>
+      <div>
+        <div class="step-title">Shell, remotes e o corte por domínio</div>
+        <div class="step-sub">quem é o prédio, quem são as lojas</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="concept">
+        <div class="concept-title">📘 As duas peças</div>
+        <p><strong>Shell</strong> (também chamado de <strong>host</strong>): a aplicação "casca", o prédio do shopping. Cuida do que é comum: layout, menu, login, rotas principais. É ele que o navegador baixa primeiro, e ele <strong>carrega os outros</strong>.</p>
+        <p><strong>Remote</strong>: cada micro front-end, uma loja. Um time é dono dele, publica quando quiser e <strong>expõe</strong> (deixa disponível) uma ou mais peças, normalmente um componente ou um conjunto de rotas.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Como cortar: por domínio, não por componente</div>
+        <p>O corte certo é por <strong>domínio de negócio</strong>, aquilo que um time entende de ponta a ponta: catálogo, carrinho, conta, pagamento. O corte errado é por pedaço técnico: "um micro front-end para o cabeçalho, outro para os botões, outro para os cards". Isso cria dezenas de deploys para algo que um componente comum resolveria.</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>O que se ganha</th><th>O que custa</th></tr>
+        <tr><td><strong>Deploy independente</strong>: o carrinho publica sem esperar o catálogo.</td><td><strong>Mais coisas para operar</strong>: vários repositórios, pipelines e endereços.</td></tr>
+        <tr><td><strong>Autonomia</strong>: cada time decide o ritmo dentro da sua área.</td><td><strong>Dependências compartilhadas</strong>: versões do Angular precisam ser combinadas.</td></tr>
+        <tr><td><strong>Código menor por time</strong>: build mais rápido, menos conflito.</td><td><strong>Consistência visual</strong>: precisa de design system para não virar "colcha de retalhos".</td></tr>
+        <tr><td><strong>Migração aos poucos</strong>: dá para trocar um sistema antigo tela por tela.</td><td><strong>Testes de integração</strong> e <strong>comunicação entre partes</strong> ficam mais difíceis.</td></tr>
+      </table></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Micro front-end vale a pena aqui?" data-sub="Clique numa situação e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="mfe"><span class="cl-balde-nome">🧩 Micro front-end faz sentido</span></div>
+          <div class="cl-balde" data-b="mono"><span class="cl-balde-nome">🏠 Monolito modular basta</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="mfe" data-porque="vários times, áreas claras e ritmos diferentes: é o cenário clássico." data-dica="Conte os times e veja se cada um tem uma área sua.">4 times, cada um dono de uma área do portal, publicando em dias diferentes</button>
+          <button class="cl-carta" data-b="mono" data-porque="um time pequeno paga o custo sem colher o ganho." data-dica="Quem ganharia autonomia de quem?">3 devs fazendo um painel administrativo</button>
+          <button class="cl-carta" data-b="mfe" data-porque="dá para migrar tela por tela, convivendo com o antigo." data-dica="Pense em trocar um sistema velho sem parar tudo.">Portal antigo que vai ser migrado para Angular aos poucos, tela por tela</button>
+          <button class="cl-carta" data-b="mono" data-porque="no MVP, velocidade e simplicidade valem mais." data-dica="A ideia nem foi validada ainda.">MVP de um produto que ainda nem foi validado</button>
+          <button class="cl-carta" data-b="mfe" data-porque="publicar correção sem esperar o resto é o ganho central." data-dica="O que trava esse time hoje?">Time de pagamentos precisa publicar correções sem esperar a release dos outros</button>
+          <button class="cl-carta" data-b="mono" data-porque="isso é componente compartilhado, não micro front-end." data-dica="O corte é por domínio, não por pedaço de tela.">Transformar cada botão e cada card em um micro front-end</button>
+          <button class="cl-carta" data-b="mono" data-porque="poucas páginas, um time: o custo não se paga." data-dica="Quantas pessoas mexem nisso?">Site institucional com 6 páginas</button>
+          <button class="cl-carta" data-b="mono" data-porque="se não há dor de coordenação, não há o que resolver." data-dica="Qual problema o micro front-end resolveria aqui?">Um time só, um deploy por semana, todo mundo feliz</button>
+        </div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> explique o que é micro front-end para o entrevistador usando o shopping, diga o que é shell e remote, e termine com <strong>um ganho e um custo</strong>.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Micro front-end é dividir o front em partes independentes por domínio de negócio, cada uma de um time, com deploy próprio. Gosto de pensar num shopping: o shell é o prédio, com menu, login e rotas, e cada remote é uma loja que reforma no seu horário. O ganho principal é o deploy independente: o time do carrinho publica sem esperar o do catálogo. O custo é operar mais coisa e combinar as versões das dependências compartilhadas, como o Angular. Por isso eu só usaria com vários times; com um time só, prefiro um monolito bem modularizado."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 10. MODULE × NATIVE FEDERATION ════════════ -->
+  <section class="step-section" id="federation">
+    <div class="step-header">
+      <div class="step-number sn-purple">10</div>
+      <div>
+        <div class="step-title">Module Federation × Native Federation</div>
+        <div class="step-sub">como o navegador junta código de vários deploys</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Até aqui foi a ideia. Agora a pergunta técnica: <strong>como</strong> o shell, já rodando no navegador, carrega código de outro projeto, que foi compilado em outro lugar e publicado em outro endereço?</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a placa de "onde fica cada loja"</div>
+        <p>Na entrada do shopping tem um <strong>painel</strong>: "Livraria: piso 2, loja 210". Você não precisa saber de cor onde está cada loja. Olha o painel, vai até lá. E se a livraria mudar de lugar, só trocam a plaquinha do painel; o prédio continua igual.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Duas peças do navegador moderno</div>
+        <p><strong>ESM</strong> (<em>ECMAScript Modules</em>): o jeito padrão de JavaScript dividir código em arquivos, com <code>import</code> e <code>export</code>. Os navegadores atuais entendem <code>import</code> nativamente.</p>
+        <p><strong>Import map</strong>: o painel do shopping. Quando o código diz <code>import ... from '@angular/core'</code>, o navegador sozinho não sabe que arquivo é esse. O import map é um JSON que diz: "o nome <code>@angular/core</code> fica <strong>neste endereço</strong>".</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">import map (conceitual: a biblioteca gera para você)</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="punc">&lt;</span><span class="kw">script</span> <span class="var">type</span><span class="op">=</span><span class="st">"importmap"</span><span class="punc">&gt;</span>
+<span class="punc">{</span>
+  <span class="st">"imports"</span><span class="punc">:</span> <span class="punc">{</span>
+    <span class="cm">// nome usado no import : endereço do arquivo</span>
+    <span class="st">"@angular/core"</span><span class="punc">:</span> <span class="st">"/shared/angular-core.js"</span><span class="punc">,</span>
+    <span class="st">"carrinho/Component"</span><span class="punc">:</span> <span class="st">"http://localhost:4202/carrinho.js"</span>
+  <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="punc">&lt;/</span><span class="kw">script</span><span class="punc">&gt;</span></pre>
+      </div>
+      <p class="text-dim" style="font-size:0.88rem">O comentário dentro do JSON está aí só para você ler; JSON de verdade não aceita comentário. E você não escreve esse mapa à mão: o Native Federation monta um parecido em tempo de execução.</p>
+
+      <div class="concept">
+        <div class="concept-title">📘 As duas "federations"</div>
+        <p><strong>Module Federation</strong> (2020) nasceu como um recurso do <strong>Webpack 5</strong> (o empacotador que o Angular CLI usava até a versão 16). Cada remote gera um arquivo <code>remoteEntry.js</code>, e o próprio Webpack, em tempo de execução, busca o código e negocia as bibliotecas compartilhadas.</p>
+        <p><strong>Native Federation</strong> é a mesma ideia (shell, remotes, exposes, shared) construída sobre <strong>padrões do navegador</strong>: ESM e import maps. Ela não depende do Webpack, então funciona com o <strong>esbuild</strong>, o empacotador padrão dos projetos novos desde o Angular 17. No Angular, vem pela biblioteca <code>@angular-architects/native-federation</code>.</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>Module Federation</th><th>Native Federation</th></tr>
+        <tr><td><strong>Base</strong></td><td>runtime do Webpack</td><td>padrões web: ESM + import maps</td></tr>
+        <tr><td><strong>Empacotador</strong></td><td>Webpack (e ferramentas compatíveis)</td><td>independente; no Angular, o esbuild</td></tr>
+        <tr><td><strong>Ficha de cada remote</strong></td><td><code>remoteEntry.js</code></td><td><code>remoteEntry.json</code></td></tr>
+        <tr><td><strong>No Angular moderno</strong></td><td>exige manter o build em Webpack</td><td>o caminho recomendado para Angular 17+</td></tr>
+        <tr><td><strong>Modelo mental</strong></td><td colspan="2">o mesmo: host/shell, remotes, o que cada um expõe e o que é compartilhado</td></tr>
+      </table></div>
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Um time vai começar um portal novo com Angular 17 e o build padrão (esbuild). Por que a escolha natural é Native Federation?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o Module Federation não permite deploy independente.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o Native Federation dispensa o shell.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque ele usa padrões do navegador e não depende do Webpack, então combina com o build esbuild.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Os dois têm shell, remotes e deploy independente. A diferença é a base: Module Federation depende do runtime do Webpack; Native Federation usa ESM + import maps e funciona com o esbuild do Angular moderno."></div>
+      </div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Module Federation surgiu no Webpack 5 e foi o primeiro jeito popular de carregar código de outro build em tempo de execução. O Native Federation mantém o mesmo modelo, shell, remotes e dependências compartilhadas, mas em cima de ESM e import maps, então não depende do Webpack. Como o Angular 17 passou a usar esbuild, é ele que eu escolheria num projeto Angular novo. Eu estudei os dois conceitos e montei o exemplo com Native Federation.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você mostra a linha do tempo, a diferença real (a base técnica) e o critério de escolha. E diz exatamente até onde foi: estudo, não produção.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 11. NATIVE FEDERATION NO CÓDIGO ════════════ -->
+  <section class="step-section" id="native-codigo">
+    <div class="step-header">
+      <div class="step-number sn-green">11</div>
+      <div>
+        <div class="step-title">Native Federation no código</div>
+        <div class="step-sub">quatro arquivos que contam a história toda</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Vamos montar uma loja com um <strong>shell</strong> e um remote <strong>carrinho</strong>. A biblioteca tem um <em>schematic</em> (gerador do Angular CLI) que cria quase tudo. Rode um comando por projeto:</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="ng add @angular-architects/native-federation@17 --project carrinho --port 4202 --type remote"></span><span class="cursor"></span><br><span class="out">CREATE projects/carrinho/federation.config.js</span><br><span class="prompt">$</span> <span class="typed" data-text="ng add @angular-architects/native-federation@17 --project shell --port 4200 --type dynamic-host"></span><span class="cursor"></span><br><span class="out">CREATE projects/shell/federation.config.js</span><br><span class="out">CREATE projects/shell/src/assets/federation.manifest.json</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">A versão da biblioteca acompanha a <strong>major do Angular</strong> (<code>@17</code> para Angular 17, <code>@18</code> para Angular 18...). Pastas, nomes de flags e a saída exata mudam um pouco entre versões: confira o README da biblioteca. O que importa entender são os quatro arquivos abaixo.</div></div>
+
+      <h4 style="margin:18px 0 6px">① O remote diz o que expõe: <code>federation.config.js</code></h4>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">projects/carrinho/federation.config.js</span><span class="lang-badge js">JavaScript</span></div>
+<pre><span class="kw">const</span> <span class="punc">{</span> <span class="var">withNativeFederation</span><span class="punc">,</span> <span class="var">shareAll</span> <span class="punc">}</span> <span class="op">=</span>
+  <span class="fn">require</span><span class="punc">(</span><span class="st">'@angular-architects/native-federation/config'</span><span class="punc">);</span>
+
+<span class="var">module</span><span class="punc">.</span><span class="var">exports</span> <span class="op">=</span> <span class="fn">withNativeFederation</span><span class="punc">({</span>
+  <span class="var">name</span><span class="punc">:</span> <span class="st">'carrinho'</span><span class="punc">,</span>                       <span class="cm">// nome do remote</span>
+  <span class="var">exposes</span><span class="punc">:</span> <span class="punc">{</span>                              <span class="cm">// o que ele oferece ao shell</span>
+    <span class="st">'./Component'</span><span class="punc">:</span> <span class="st">'./projects/carrinho/src/app/app.component.ts'</span><span class="punc">,</span>
+  <span class="punc">},</span>
+  <span class="var">shared</span><span class="punc">:</span> <span class="punc">{</span>                               <span class="cm">// bibliotecas compartilhadas</span>
+    <span class="op">...</span><span class="fn">shareAll</span><span class="punc">({</span> <span class="var">singleton</span><span class="punc">:</span> <span class="kw">true</span><span class="punc">,</span> <span class="var">strictVersion</span><span class="punc">:</span> <span class="kw">true</span><span class="punc">,</span> <span class="var">requiredVersion</span><span class="punc">:</span> <span class="st">'auto'</span> <span class="punc">}),</span>
+  <span class="punc">},</span>
+<span class="punc">});</span></pre>
+      </div>
+      <p>No build, o remote gera um <code>remoteEntry.json</code>: a "ficha" dele, com o nome, o que expõe e de quais bibliotecas compartilhadas precisa (com as versões).</p>
+
+      <h4 style="margin:18px 0 6px">② O shell guarda o mapa: <code>federation.manifest.json</code></h4>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">projects/shell/src/assets/federation.manifest.json</span><span class="lang-badge json">JSON</span></div>
+<pre><span class="punc">{</span>
+  <span class="st">"catalogo"</span><span class="punc">:</span> <span class="st">"http://localhost:4201/remoteEntry.json"</span><span class="punc">,</span>
+  <span class="st">"carrinho"</span><span class="punc">:</span> <span class="st">"http://localhost:4202/remoteEntry.json"</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>É o painel do shopping: <strong>nome do remote → endereço da ficha dele</strong>. Como é um arquivo JSON servido junto com o shell, dá para ter um manifesto por ambiente (desenvolvimento, homologação, produção) <strong>sem recompilar o shell</strong>.</p>
+
+      <h4 style="margin:18px 0 6px">③ O shell lê o mapa antes de subir: <code>main.ts</code></h4>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">projects/shell/src/main.ts</span><span class="lang-badge js">TypeScript</span></div>
+<pre><span class="kw">import</span> <span class="punc">{</span> <span class="fn">initFederation</span> <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular-architects/native-federation'</span><span class="punc">;</span>
+
+<span class="fn">initFederation</span><span class="punc">(</span><span class="st">'/assets/federation.manifest.json'</span><span class="punc">)</span>   <span class="cm">// 1. lê o mapa e as fichas</span>
+  <span class="punc">.</span><span class="fn">catch</span><span class="punc">((</span><span class="var">err</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="var">console</span><span class="punc">.</span><span class="fn">error</span><span class="punc">(</span><span class="var">err</span><span class="punc">))</span>
+  <span class="punc">.</span><span class="fn">then</span><span class="punc">(()</span> <span class="op">=&gt;</span> <span class="kw">import</span><span class="punc">(</span><span class="st">'./bootstrap'</span><span class="punc">))</span>         <span class="cm">// 2. só então sobe o Angular</span>
+  <span class="punc">.</span><span class="fn">catch</span><span class="punc">((</span><span class="var">err</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="var">console</span><span class="punc">.</span><span class="fn">error</span><span class="punc">(</span><span class="var">err</span><span class="punc">));</span></pre>
+      </div>
+      <p>Por que o Angular sobe <strong>depois</strong>, num arquivo separado (<code>bootstrap.ts</code>)? Porque antes de qualquer <code>import</code> do Angular ser resolvido, o navegador precisa saber <strong>de onde</strong> vem cada biblioteca compartilhada. O <code>initFederation</code> monta esse import map primeiro. (No remote, o <code>main.ts</code> tem a mesma cara, mas chama <code>initFederation()</code> sem manifesto.)</p>
+
+      <h4 style="margin:18px 0 6px">④ A rota carrega o remote só quando abre: <code>app.routes.ts</code></h4>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">projects/shell/src/app/app.routes.ts</span><span class="lang-badge js">TypeScript</span></div>
+<pre><span class="kw">import</span> <span class="punc">{</span> <span class="tp">Routes</span> <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular/router'</span><span class="punc">;</span>
+<span class="kw">import</span> <span class="punc">{</span> <span class="fn">loadRemoteModule</span> <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular-architects/native-federation'</span><span class="punc">;</span>
+
+<span class="kw">export const</span> <span class="var">routes</span><span class="punc">:</span> <span class="tp">Routes</span> <span class="op">=</span> <span class="punc">[</span>
+  <span class="punc">{</span>
+    <span class="var">path</span><span class="punc">:</span> <span class="st">'carrinho'</span><span class="punc">,</span>
+    <span class="cm">// nome no manifesto + o que o remote expôs</span>
+    <span class="fn">loadComponent</span><span class="punc">:</span> <span class="punc">()</span> <span class="op">=&gt;</span>
+      <span class="fn">loadRemoteModule</span><span class="punc">(</span><span class="st">'carrinho'</span><span class="punc">,</span> <span class="st">'./Component'</span><span class="punc">)</span>
+        <span class="punc">.</span><span class="fn">then</span><span class="punc">((</span><span class="var">m</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="var">m</span><span class="punc">.</span><span class="tp">AppComponent</span><span class="punc">),</span>
+  <span class="punc">},</span>
+<span class="punc">];</span></pre>
+      </div>
+      <p>É o mesmo <code>loadComponent</code> de lazy loading que você viu no Cap 07. A diferença é que, em vez de <code>import('./pasta/componente')</code> do próprio projeto, o <code>loadRemoteModule</code> busca o componente <strong>em outro deploy</strong>, usando o nome do manifesto (<code>'carrinho'</code>) e a chave do <code>exposes</code> (<code>'./Component'</code>).</p>
+
+      <div class="filme" data-filme data-titulo="🎬 O shell carregando um remote pelo manifesto">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator caixa" data-x="10" data-y="80">🙋<b>Cliente</b><small>navegador</small></div>
+          <div class="ator caixa" data-x="36" data-y="54" data-passos="1-6" data-brilha="1,5">🐚<b>Shell</b><small>menu e rotas</small></div>
+          <div class="ator caixa" data-x="36" data-y="14" data-passos="2-6" data-brilha="2">🗺️<b>Manifesto</b><small>nome → endereço</small></div>
+          <div class="ator caixa" data-x="82" data-y="22" data-passos="3-6">📚<b>Catálogo</b><small>time A · :4201</small></div>
+          <div class="ator caixa" data-x="82" data-y="74" data-passos="3-6" data-brilha="5-6" data-troca="6:🛒<b>Carrinho v2</b><small>novo deploy</small>">🛒<b>Carrinho</b><small>time B · :4202</small></div>
+          <div class="ator pacote" data-passos="1" data-x="16" data-y="62" data-pos="1:26,58">GET /</div>
+          <div class="ator pacote roxo" data-passos="2" data-x="36" data-y="26" data-pos="2:36,40">endereços</div>
+          <div class="ator pacote azul" data-passos="3" data-x="70" data-y="36" data-pos="3:48,46">remoteEntry.json</div>
+          <div class="ator pacote verde" data-passos="5-6" data-x="72" data-y="70" data-pos="5:48,66">./Component</div>
+          <div class="ator rotulo" data-x="60" data-y="94" data-passos="4" >nada do carrinho baixado ainda</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A cliente abre a loja. O navegador baixa só o <b>shell</b>: menu, login e rotas.</li>
+          <li>Antes de subir o Angular, o <b>initFederation</b> lê o <b>federation.manifest.json</b>: "catálogo mora em :4201, carrinho em :4202".</li>
+          <li>Com o mapa, o shell busca o <b>remoteEntry.json</b> de cada remote: a ficha com o que cada um expõe e quais bibliotecas compartilhadas usa.</li>
+          <li>Repare: o <b>código</b> do carrinho ainda não foi baixado. Só as fichas. A cliente agora clica em <b>Carrinho</b>.</li>
+          <li>A rota chama <b>loadRemoteModule('carrinho', './Component')</b>. O componente do outro time chega e aparece <b>dentro</b> do shell.</li>
+          <li>Semana que vem, o time do carrinho publica a <b>v2</b> no endereço dele. Na próxima visita, a cliente já recebe a nova versão, <b>sem o shell ser recompilado</b>.</li>
+        </ol>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🧪 Mini-lab de uma tarde: monte o seu estudo (para poder falar com verdade)</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <p>Se você nunca montou um micro front-end, uma tarde muda a sua resposta de "li sobre" para "montei um estudo". Roteiro:</p>
+          <ol>
+            <li><code>npx @angular/cli@17 new loja --create-application false</code> (um workspace vazio).</li>
+            <li><code>ng generate application shell</code> e <code>ng generate application carrinho</code>.</li>
+            <li>Os dois <code>ng add @angular-architects/native-federation@17 ...</code> desta seção.</li>
+            <li>Em dois terminais: <code>ng serve carrinho</code> e <code>ng serve shell</code>. Abra <code>localhost:4200/carrinho</code>.</li>
+            <li>Quebre de propósito: desligue o carrinho e veja o erro no console. Mude o <code>exposes</code> e veja o shell falhar. Anote o que aprendeu.</li>
+          </ol>
+          <p>Pronto: agora a frase "montei um estudo com um shell e um remote, e vi o que acontece quando o remote cai" é <strong>verdadeira</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 12. DEPENDÊNCIAS COMPARTILHADAS ════════════ -->
+  <section class="step-section" id="compartilhadas">
+    <div class="step-header">
+      <div class="step-number sn-yellow">12</div>
+      <div>
+        <div class="step-title">Dependências compartilhadas e versões</div>
+        <div class="step-sub">um Angular só para todo mundo</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a central de ar-condicionado do shopping</div>
+        <p>Se cada loja instalasse o próprio ar-condicionado industrial, o prédio ficaria pesado, caro e barulhento. O shopping tem <strong>uma central</strong> que todas usam. Em troca, as lojas precisam combinar: a central é 220 V e a tubulação tem um padrão. Uma loja que trouxer um aparelho de outro padrão não encaixa.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Se o shell e cada remote trouxessem <strong>a sua própria cópia</strong> do Angular, do RxJS e do router, o navegador baixaria tudo várias vezes. Pior: algumas bibliotecas <strong>não funcionam</strong> com duas cópias na mesma página. O Angular guarda estado global (injeção de dependência, zona de detecção de mudanças, roteador); com duas cópias, cada parte enxerga "o seu" Angular e surgem erros difíceis de entender.</p>
+        <p>A seção <code>shared</code> do <code>federation.config.js</code> resolve isso. Lendo as opções do <code>shareAll</code>:</p>
+        <ul>
+          <li><code>singleton: true</code>: <strong>uma cópia só</strong> na página, usada por todos.</li>
+          <li><code>requiredVersion: 'auto'</code>: a versão exigida é lida do <strong>package.json</strong> do projeto.</li>
+          <li><code>strictVersion: true</code>: se as versões não forem compatíveis, <strong>falhe com um erro claro</strong> em vez de usar uma versão errada em silêncio.</li>
+        </ul>
+        <p>Detalhe de comportamento (simplificado, a regra exata varia entre versões da biblioteca): no carregamento, a federation compara o que cada parte declarou e escolhe uma versão que satisfaça todos. Quando isso não existe, é conflito.</p>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro clássico:</strong> o shell está no Angular 17 e o time do carrinho atualiza o remote para o 18 sozinho. Com <code>singleton</code> + <code>strictVersion</code>, aparece um erro de versão incompatível no console; sem isso, a tela pode até abrir e quebrar de um jeito estranho mais tarde. A solução não é técnica, é <strong>combinado</strong>: todos os projetos na mesma major do Angular e upgrade coordenado (um monorepo, com o Nx por exemplo, ajuda muito nisso).</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Dá para rodar <strong>versões diferentes</strong> de framework em micro front-ends, embrulhando cada remote como <strong>Web Component</strong> (um elemento HTML customizado, como <code>&lt;carrinho-app&gt;</code>). Funciona, mas é avançado, mais pesado e cheio de detalhes. Na entrevista, basta saber que existe e que custa caro.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada peça da federation ao papel dela" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="O shell é o prédio do shopping: carrega os outros.">Shell (host)</li>
+          <li data-par="b" data-porque="Cada remote é uma loja, com time e deploy próprios.">Remote</li>
+          <li data-par="c" data-porque="É o painel do shopping, e pode mudar por ambiente sem recompilar.">federation.manifest.json</li>
+          <li data-par="d" data-porque="Gerado no build do remote: diz o que ele expõe e de quais libs precisa.">remoteEntry.json</li>
+          <li data-par="e" data-porque="É o contrato: o shell pede exatamente essa chave.">exposes</li>
+          <li data-par="f" data-porque="Uma cópia só para todos, com versões combinadas.">shared (singleton)</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">casca com menu, login e rotas que carrega os outros</li>
+          <li data-par="b">micro front-end de um time, publicado à parte</li>
+          <li data-par="c">mapa: nome de cada remote → endereço da ficha dele</li>
+          <li data-par="d">ficha gerada no build do remote</li>
+          <li data-par="e">o que o remote deixa o shell carregar</li>
+          <li data-par="f">bibliotecas com uma única cópia na página</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Por que o <code>@angular/core</code> deve ser compartilhado como <code>singleton</code>?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque o Angular guarda estado global (injeção de dependência, roteador); duas cópias na mesma página causam erros e peso extra.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque singleton deixa cada remote usar a versão do Angular que quiser.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque sem singleton o remote não consegue fazer deploy.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Singleton é o contrário de 'cada um com a sua': uma cópia só, o que exige versões combinadas entre os times."></div>
+      </div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">As bibliotecas do framework eu compartilho como singleton, com versão estrita, para ter uma cópia só do Angular na página e um erro claro se alguém sair da versão combinada. Isso vira um acordo entre os times: mesma major do Angular e upgrade coordenado. No meu estudo eu forcei uma versão diferente num remote só para ver o erro acontecer.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra que você entende que o problema é de coordenação entre times, não só de configuração. E o experimento é pequeno, mas real.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ VÍDEO PEÇA POR PEÇA ════════════ -->
+  <section class="step-section" id="pecas">
+    <div class="step-header">
+      <div class="step-number sn-main">🧩</div>
+      <div>
+        <div class="step-title">Agora junte tudo: micro front-end, peça por peça</div>
+        <div class="step-sub">o vídeo principal do capítulo</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Você já viu cada peça separada: o shell, o manifesto, os remotes com deploy próprio, o Angular compartilhado e o Node fazendo o build. Neste vídeo o Tico monta o tabuleiro inteiro, uma peça de cada vez, e liga tudo com cabos. Repare em <strong>quem chama quem</strong>.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-micro-frontend" aria-labelledby="v-pecas-micro-frontend"><video controls preload="none" playsinline poster="video/pecas-micro-frontend-capa.jpg" width="1920" height="1080"><source src="video/pecas-micro-frontend.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-micro-frontend"><b>🧩 Peça por peça · Micro front-end, peça por peça</b> (1 min 49 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Um site grande e quatro times mexendo nele. Vamos montar um micro front-end, peça por peça.</li><li><strong>Tico:</strong> Primeiro, quem usa: a cliente, abrindo a loja no navegador.</li><li><strong>Lia:</strong> E o que ela recebe primeiro? A loja inteira de uma vez?</li><li><strong>Tico:</strong> Não. Ela recebe o shell: a casca com o menu, o login e as rotas.</li><li><strong>Tico:</strong> O shell não sabe de cor onde moram as outras partes. Ao iniciar, ele lê um manifesto.</li><li><strong>Tico:</strong> No manifesto tem o nome de cada micro front-end e o endereço onde ele está publicado.</li><li><strong>Tico:</strong> Agora as partes, que a gente chama de remotes. O catálogo é de um time.</li><li><strong>Tico:</strong> O carrinho é de outro time. Cada um tem o seu repositório e o seu deploy.</li><li><strong>Beto:</strong> Peraí. Então cada time publica sem esperar o outro?</li><li><strong>Tico:</strong> Isso! Cada remote fica publicado num servidor de arquivos, tipo uma CDN.</li><li><strong>Tico:</strong> Quando a cliente clica em Carrinho, o shell carrega o código do carrinho só nessa hora.</li><li><strong>Lia:</strong> E se cada parte trouxer o seu próprio Angular? Não fica pesado?</li><li><strong>Tico:</strong> Por isso existe o compartilhado: o Angular é baixado uma vez só, e todos usam a mesma cópia.</li><li><strong>Beto:</strong> E se o time do carrinho subir outra versão do Angular?</li><li><strong>Tico:</strong> Aí dá conflito. Versão compartilhada é um combinado entre os times, igual contrato de API.</li><li><strong>Tico:</strong> E quem monta cada parte é o Node. O build roda nele, na máquina do dev e no pipeline.</li><li><strong>Tico:</strong> Shell, manifesto, remotes, compartilhado e build. Esse é o micro front-end, peça por peça.</li></ol></details></figure>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Depois de assistir, tente desenhar o mesmo quadro num papel, de cabeça: cliente → shell → manifesto → remotes, o Angular compartilhado, e o Node no build. Se conseguir, você consegue explicar no quadro branco da entrevista.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 13. COMUNICAÇÃO ════════════ -->
+  <section class="step-section" id="comunicacao">
+    <div class="step-header">
+      <div class="step-number sn-mint">13</div>
+      <div>
+        <div class="step-title">Comunicação entre micro front-ends</div>
+        <div class="step-sub">conversar sem ficar grudado</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o sistema de som do shopping</div>
+        <p>A livraria quer avisar a cafeteria que uma cliente comprou um livro e ganhou um café. Ela <strong>não entra</strong> na cafeteria para mexer no caixa dela. Ela anuncia no <strong>sistema de som</strong>: "cupom de café para a cliente 42". Quem se interessa escuta e age. Se a cafeteria fechar, a livraria continua funcionando.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Micro front-ends devem ser <strong>pouco acoplados</strong>: um não deve conhecer o código interno do outro. Os jeitos mais comuns de conversar, do mais simples para o mais acoplado:</p>
+        <ol>
+          <li><strong>URL e parâmetros de rota</strong>: o catálogo navega para <code>/carrinho?produto=42</code>. Simples e "compartilhável".</li>
+          <li><strong>Eventos do navegador</strong> (<code>CustomEvent</code>): o sistema de som. Um dispara, quem quiser escuta.</li>
+          <li><strong>Estado no servidor</strong>: o carrinho fica salvo na API; cada parte lê de lá.</li>
+          <li><strong>Serviço compartilhado</strong> (uma biblioteca comum com um serviço singleton): funciona, mas é o mais acoplado. Mudou o serviço, todo mundo precisa atualizar.</li>
+        </ol>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">comunicação por evento do navegador</span><span class="lang-badge js">TypeScript</span></div>
+<pre><span class="cm">// no remote do CATÁLOGO: anuncia no "sistema de som"</span>
+<span class="var">window</span><span class="punc">.</span><span class="fn">dispatchEvent</span><span class="punc">(</span><span class="kw">new</span> <span class="tp">CustomEvent</span><span class="punc">(</span><span class="st">'carrinho:item-adicionado'</span><span class="punc">,</span> <span class="punc">{</span>
+  <span class="var">detail</span><span class="punc">:</span> <span class="punc">{</span> <span class="var">produtoId</span><span class="punc">:</span> <span class="num">42</span><span class="punc">,</span> <span class="var">quantidade</span><span class="punc">:</span> <span class="num">1</span> <span class="punc">},</span>
+<span class="punc">}));</span>
+
+<span class="cm">// no remote do CARRINHO: escuta o anúncio e reage</span>
+<span class="var">window</span><span class="punc">.</span><span class="fn">addEventListener</span><span class="punc">(</span><span class="st">'carrinho:item-adicionado'</span><span class="punc">,</span> <span class="punc">(</span><span class="var">e</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="punc">{</span>
+  <span class="kw">const</span> <span class="punc">{</span> <span class="var">produtoId</span> <span class="punc">}</span> <span class="op">=</span> <span class="punc">(</span><span class="var">e</span> <span class="kw">as</span> <span class="tp">CustomEvent</span><span class="punc">).</span><span class="var">detail</span><span class="punc">;</span>
+  <span class="var">console</span><span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'chegou o produto'</span><span class="punc">,</span> <span class="var">produtoId</span><span class="punc">);</span>
+<span class="punc">});</span></pre>
+      </div>
+      <p>O nome do evento (<code>carrinho:item-adicionado</code>) e o formato do <code>detail</code> são um <strong>contrato</strong>, igual ao contrato de uma API REST entre microsserviços. Documente e não quebre sem avisar.</p>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Se dois micro front-ends conversam o tempo todo</strong>, talvez o corte esteja errado e eles sejam, na verdade, o mesmo domínio. Muita comunicação é sinal de que deveriam ser um só.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu tento manter os micro front-ends pouco acoplados: primeiro pela URL, depois por eventos do navegador com CustomEvent, tratando o nome e o formato do evento como contrato. Serviço compartilhado eu deixo para o que é realmente global, tipo o usuário logado. No meu estudo, o catálogo disparava um evento e o carrinho atualizava o contador sem um conhecer o código do outro.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você dá uma ordem de preferência com o motivo (acoplamento) e mostra o padrão "contrato", que conecta com microsserviços.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 14. PROBLEMAS COMUNS ════════════ -->
+  <section class="step-section" id="problemas">
+    <div class="step-header">
+      <div class="step-number sn-red">14</div>
+      <div>
+        <div class="step-title">Problemas comuns (e o que fazer)</div>
+        <div class="step-sub">o que só aparece quando o sistema cresce</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Saber os problemas é o que separa quem "leu um artigo" de quem entendeu. São quatro clássicos:</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>1. Versões diferentes do Angular.</strong> Um remote sobe de versão sozinho e quebra o compartilhamento. <em>O que fazer:</em> mesma major para todos, <code>singleton</code> + <code>strictVersion</code>, upgrade combinado entre os times (visto na seção 12).</div></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>2. CSS vazando.</strong> O remote do carrinho tem um <code>styles.css</code> global com <code>button { background: red }</code> e, de repente, todos os botões do shell ficam vermelhos. <em>Por quê:</em> no navegador é uma página só; estilo global de uma parte vale para todas. <em>O que fazer:</em> estilos globais só no shell, um <strong>design system</strong> compartilhado, e estilos de componente (o Angular já isola o CSS de cada componente por padrão, com o <em>ViewEncapsulation</em>); se precisar de algo global num remote, use um prefixo (<code>.carrinho-...</code>).</div></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>3. Deploy independente quebrando o contrato.</strong> O time do carrinho renomeia o <code>exposes</code> de <code>'./Component'</code> para <code>'./Carrinho'</code> e publica. O shell continua pedindo <code>'./Component'</code>: a rota quebra em produção. <em>O que fazer:</em> tratar o <code>exposes</code> como contrato de API (mudar com compatibilidade, avisar antes), testes ponta a ponta no pipeline, e cuidado com cache: o <code>remoteEntry.json</code> não deve ficar em cache longo, senão a cliente continua com a versão velha.</div></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>4. Remote fora do ar.</strong> O servidor do carrinho caiu. Sem tratamento, a navegação para <code>/carrinho</code> estoura erro e a tela fica em branco. <em>O que fazer:</em> o <code>loadRemoteModule</code> devolve uma Promise; trate a falha e mostre um aviso, para que <strong>só aquela parte</strong> fique indisponível:</div></div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">app.routes.ts (shell) · com plano B</span><span class="lang-badge js">TypeScript</span></div>
+<pre><span class="punc">{</span>
+  <span class="var">path</span><span class="punc">:</span> <span class="st">'carrinho'</span><span class="punc">,</span>
+  <span class="fn">loadComponent</span><span class="punc">:</span> <span class="punc">()</span> <span class="op">=&gt;</span>
+    <span class="fn">loadRemoteModule</span><span class="punc">(</span><span class="st">'carrinho'</span><span class="punc">,</span> <span class="st">'./Component'</span><span class="punc">)</span>
+      <span class="punc">.</span><span class="fn">then</span><span class="punc">((</span><span class="var">m</span><span class="punc">)</span> <span class="op">=&gt;</span> <span class="var">m</span><span class="punc">.</span><span class="tp">AppComponent</span><span class="punc">)</span>
+      <span class="cm">// se o remote não responder, mostra um aviso no lugar</span>
+      <span class="punc">.</span><span class="fn">catch</span><span class="punc">(()</span> <span class="op">=&gt;</span> <span class="tp">IndisponivelComponent</span><span class="punc">),</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Depois do deploy do remote de "conta", todos os links do site ficaram roxos e sublinhados. Qual é o suspeito número 1?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O manifesto apontando para o endereço errado.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Um estilo global no remote de conta vazando para a página inteira.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O event loop do Node bloqueado.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="No navegador, shell e remotes dividem a mesma página: CSS global de um afeta todos. Manifesto errado faria a tela não carregar; event loop nem roda no navegador do cliente."></div>
+      </div>
+
+      <div class="relampago" data-min="1.5">
+        <p><strong>Em voz alta, 1 minuto e meio:</strong> o entrevistador pergunta "e se o servidor de um micro front-end cair, o que acontece com o resto?". Responda com o que acontece e o que você faria.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Se não houver tratamento, a rota que carrega aquele remote falha e pode deixar a tela em branco. Como o loadRemoteModule devolve uma Promise, eu trato o erro e carrego um componente de 'indisponível' no lugar, então só aquela área cai e o resto da aplicação continua. Também tomaria cuidado para o shell não depender do remote para subir, e colocaria monitoramento de erro no front para saber quando isso acontece. No meu estudo eu derrubei o remote de propósito para ver esse comportamento."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ LIGA PONTOS · PARTE 2 ════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parte 2: o shell achando o remote</div>
+        <div class="step-sub">as ligações da federation</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Mesmo tabuleiro, novas ligações. Agora o desafio é o caminho que o shell faz até encontrar e carregar o carrinho.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP08" data-cap="cap08" data-so="shell-manifesto,manifesto-remote,shell-remote"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 15. ENTREVISTA SIMULADA ════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-purple">📹</div>
+      <div>
+        <div class="step-title">Entrevista simulada: "Quando micro front-end vale a pena?"</div>
+        <div class="step-sub">a resposta empolgada × a resposta com trade-off</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead, o Beto é o candidato e o Tico pausa a chamada para explicar. Assista e depois leia a análise.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-micro-frontend" aria-labelledby="v-entrevista-micro-frontend"><video controls preload="none" playsinline poster="video/entrevista-micro-frontend-capa.jpg" width="1920" height="1080"><source src="video/entrevista-micro-frontend.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-micro-frontend"><b>📹 Entrevista simulada · Entrevista simulada · micro front-end</b> (1 min 38 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, a vaga cita micro front-end como diferencial. Quando você acha que vale a pena usar?</li><li><strong>Beto (candidato):</strong> Vale sempre! É a arquitetura moderna. Cada componente vira um micro front-end e tudo fica escalável.</li><li><strong>Beto (candidato):</strong> Eu colocaria em qualquer projeto novo, até num sistema pequeno.</li><li><strong>Tico (narrador):</strong> Pausa! Ele respondeu com empolgação, mas sem nenhum custo. Pra ele, só existe vantagem.</li><li><strong>Tico (narrador):</strong> E confundiu componente com micro front-end. O corte é por domínio e por time, não por botão.</li><li><strong>Beto (candidato):</strong> Vale quando vários times precisam entregar partes da mesma aplicação em ritmos diferentes, cada um com o seu deploy.</li><li><strong>Beto (candidato):</strong> Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, CSS vazando, mais coisa pra operar.</li><li><strong>Beto (candidato):</strong> Nunca usei em produção, mas montei um estudo com Native Federation: um shell e dois remotes. Foi ali que senti esses custos.</li><li><strong>Tico (narrador):</strong> Agora sim! Ele disse quando vale, quando não vale, e foi honesto: estudo, não produção, e o que aprendeu.</li><li><strong>Lia (tech lead):</strong> Gostei da honestidade. E no seu estudo, como o shell e os remotes conversavam?</li><li><strong>Tico (narrador):</strong> A regra: diferencial se responde com trade-off. Quando vale, quando não vale e o que você já testou de verdade.</li></ol></details></figure>
+
+      <h4 style="margin:18px 0 8px">❌ Tentativa 1: o que deu errado</h4>
+      <div class="robot-box"><div class="robot-title">🤖 A resposta do Beto</div><div class="robot-quote">"Vale sempre! É a arquitetura moderna. Cada componente vira um micro front-end e tudo fica escalável. Eu colocaria em qualquer projeto novo, até num sistema pequeno."</div></div>
+      <ul>
+        <li><strong>Hype no lugar de critério:</strong> "vale sempre" e "é moderno" não são motivos. O entrevistador ouve: "ele não sabe quando NÃO usar".</li>
+        <li><strong>Nenhum custo citado:</strong> toda arquitetura tem preço. Quem só fala de vantagem parece que nunca pensou no assunto.</li>
+        <li><strong>Erro de conceito dito com confiança:</strong> "cada componente vira um micro front-end" confunde componente com domínio. É o erro que mais derruba, porque mostra que a pessoa não entendeu o corte.</li>
+      </ul>
+
+      <h4 style="margin:18px 0 8px">✅ Tentativa 2: o que deu certo</h4>
+      <div class="talk-box">
+        <div class="talk-title">🎤 A resposta do Beto, refeita</div>
+        <div class="talk-quote">Vale quando vários times precisam entregar partes da mesma aplicação em ritmos diferentes, cada um com o seu deploy. Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, CSS vazando, mais coisa para operar. Nunca usei em produção, mas montei um estudo com Native Federation, um shell e dois remotes, e foi ali que senti esses custos.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> (1) <strong>critério</strong> claro de quando vale (times, ritmos, deploy); (2) <strong>quando não vale</strong>, com alternativa; (3) <strong>custos concretos</strong>; (4) <strong>honestidade</strong> sobre a experiência, com algo real que ele fez. É a técnica da ponte aplicada a um diferencial.</div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>E a pergunta de aprofundamento da Lia</strong> ("como o shell e os remotes conversavam?") é um presente: ela está te dando a chance de mostrar a seção 13. Responda com URL, CustomEvent e "contrato". Se você não fez o mini-lab, diga "no estudo eu não cheguei nessa parte; eu faria por eventos do navegador, porque..." e explique o raciocínio.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 16. PERGUNTAS QUE COSTUMAM CAIR ════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-main">📋</div>
+      <div>
+        <div class="step-title">Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="text-dim" style="font-size:0.9rem"><span class="nivel n1">🟢 básica</span><span class="nivel n2">🟡 intermediária</span><span class="nivel n3">🔴 avançada / diferencial</span> Todas as respostas-modelo citam um "projeto de estudo": troque pelo que <strong>você</strong> fez de verdade. Se não fez, diga como faria.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n1">🟢</span> O que é Node.js?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Node.js é um ambiente de execução de JavaScript fora do navegador, usando o motor V8 do Chrome, com acesso a arquivos, rede e terminal. Na prática, eu uso Node todo dia como base do ferramental do Angular: CLI, dev server e build rodam nele. E já usei Express para subir uma API pequena de teste. O resultado é que eu entendo o que está acontecendo quando um <code>npm install</code> ou um build quebra."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n1">🟢</span> Por que um projeto Angular precisa de Node, se ele roda no navegador?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Porque construir e executar são fases diferentes. O Angular executa no navegador, mas é construído com ferramentas Node: o CLI, o ng serve, o ng build que compila TypeScript e empacota, e o npm que baixa as dependências. Depois do build, o que vai para produção é a pasta dist, estática. No meu pipeline de estudo era npm ci, npm run build e publicar o dist."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n1">🟢</span> Qual a diferença entre package.json e package-lock.json?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O package.json declara o projeto, os scripts e as dependências com <strong>faixas</strong> de versão. O package-lock registra a versão <strong>exata</strong> de tudo o que foi instalado, inclusive as transitivas. Eu comito os dois e no CI uso <code>npm ci</code>, que instala exatamente o lock. Assim o build é reproduzível: o que passou na minha máquina é o que vai para o pipeline."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n2">🟡</span> O que significam o <code>^</code> e o <code>~</code> numa versão? E <code>npm install</code> × <code>npm ci</code>?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Versão segue semver, major.minor.patch. Circunflexo aceita minor e patch novos dentro da mesma major; til aceita só patch. O <code>npm install</code> resolve as faixas e pode atualizar o lock; o <code>npm ci</code> apaga a node_modules, instala exatamente o lock e falha se ele não bater com o package.json. Por isso eu uso install no dia a dia e ci no pipeline."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n2">🟡</span> Node é single-thread? Como ele aguenta muitas requisições?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O JavaScript roda numa thread só, mas o I/O é não bloqueante: arquivo, rede e banco são delegados ao sistema operacional, e o event loop executa o callback quando o resultado fica pronto. Então uma thread atende muita requisição de I/O. O ponto fraco é CPU pesada, que trava o loop; para isso existem worker threads ou outro serviço. Eu vi isso na prática com um setTimeout e a ordem dos logs."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n2">🟡</span> O que é micro front-end e quando vale a pena?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É dividir o front em partes independentes por domínio de negócio, cada uma de um time, com build e deploy próprios, montadas juntas no navegador. Vale quando vários times mexem na mesma aplicação e precisam de ritmos diferentes. Com um time só, eu prefiro um monolito modular, porque o custo (versões compartilhadas, CSS, mais coisa para operar) não se paga. Nunca usei em produção; montei um estudo com shell e dois remotes."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n2">🟡</span> O que é shell (host) e o que é remote?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O shell é a casca: layout, menu, login e rotas principais, e é ele que carrega os outros. Cada remote é um micro front-end de um time, publicado à parte, que expõe um componente ou rotas. No Native Federation, o shell tem um manifesto com o nome e o endereço de cada remote e carrega o componente com <code>loadRemoteModule</code> numa rota lazy. No meu estudo, o shell tinha a rota /carrinho apontando para o remote."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n3">🔴</span> Module Federation ou Native Federation? Qual a diferença?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O modelo é o mesmo: host, remotes, exposes e dependências compartilhadas. Module Federation depende do runtime do Webpack 5; Native Federation usa padrões do navegador, ESM e import maps, e é independente de empacotador. Como o Angular 17 trocou o build padrão para esbuild, Native Federation é a escolha natural num projeto Angular novo. Num projeto legado que já está em Webpack com Module Federation, eu não migraria só por migrar."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n3">🔴</span> Como você lida com dependências compartilhadas e versões diferentes de Angular?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Compartilho as libs do framework como singleton, com versão estrita e versão exigida lida do package.json, para ter uma cópia só do Angular e erro claro se alguém sair do combinado. O resto é acordo entre times: mesma major e upgrade coordenado, de preferência num monorepo. Rodar majors diferentes é possível com Web Components, mas é caro; eu evitaria. No estudo, forcei uma versão diferente num remote só para ver o erro."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n3">🔴</span> Como micro front-ends se comunicam?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Do menos para o mais acoplado: URL e parâmetros de rota, eventos do navegador com CustomEvent, estado no servidor e, por último, um serviço compartilhado para o que é realmente global, como o usuário logado. O nome e o formato do evento eu trato como contrato. E se dois micro front-ends conversam demais, desconfio do corte: talvez sejam o mesmo domínio."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel n3">🔴</span> Você já trabalhou com micro front-end?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <p>A pergunta mais perigosa do capítulo, porque dá vontade de inflar. Três versões honestas, escolha a que for <strong>verdade</strong> para você:</p>
+          <ul>
+            <li><strong>Fez o mini-lab:</strong> "Em produção, não. Montei um estudo com Native Federation: um shell e dois remotes, manifesto, loadRemoteModule. Derrubei um remote para ver o que acontecia e tratei com um componente de indisponível. Foi o que me fez entender os custos."</li>
+            <li><strong>Só estudou a teoria:</strong> "Ainda não. Estudei o conceito e a diferença entre Module e Native Federation. Se eu fosse começar, faria primeiro uma prova de conceito com shell e um remote antes de propor para o time."</li>
+            <li><strong>Trabalhou num front grande com vários times (sem MFE):</strong> "Não com micro front-end, mas vivi o problema que ele resolve: conflito de merge e release travada por outro time. Entendo por que ele existe."</li>
+          </ul>
+          <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Sim, usei bastante no meu último projeto." (sem ter usado: a próxima pergunta, "como vocês resolviam as versões do Angular?", derruba a história em 30 segundos)</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ LIGA PONTOS · TABULEIRO FINAL ════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">da cliente até a API, tudo ligado</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>As pontes que você já construiu continuam lá. Faltam as pontas: quem abre o site e de onde vêm os dados do carrinho.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP08" data-cap="cap08" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 17. REVISÃO RELÂMPAGO ════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-blue">🃏</div>
+      <div>
+        <div class="step-title">Revisão relâmpago</div>
+        <div class="step-sub">toque para virar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Node.js em uma frase?</div><div class="flip-v">O motor V8 do Chrome rodando fora do navegador, com acesso a arquivo, rede e terminal.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que o event loop faz?</div><div class="flip-v">Quando a thread do JS fica livre, pega o próximo callback pronto da fila. I/O não bloqueia; CPU pesada bloqueia.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">package.json × package-lock.json?</div><div class="flip-v">Lista com faixas de versão e scripts × nota fiscal com as versões exatas. Os dois vão para o Git.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f"><code>^5.1.0</code> × <code>~5.1.0</code>?</div><div class="flip-v">Circunflexo: qualquer 5.x a partir de 5.1.0. Til: só correções da 5.1.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que o Angular precisa de Node?</div><div class="flip-v">Para construir: CLI, ng serve, ng build e npm. Executar é no navegador.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Micro front-end vale quando...?</div><div class="flip-v">Vários times, domínios claros e necessidade de deploy independente. Um time só: monolito modular.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que tem no federation.manifest.json?</div><div class="flip-v">Nome de cada remote e o endereço do remoteEntry.json dele. Pode mudar por ambiente sem recompilar o shell.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Module × Native Federation?</div><div class="flip-v">Mesmo modelo. Module depende do Webpack; Native usa ESM + import maps e combina com o esbuild do Angular 17+.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ════════════ 18. CHECKLIST ════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-green">✓</div>
+      <div>
+        <div class="step-title">✅ Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você sabe explicar em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap08">
+        <li><label><input type="checkbox"> Sei explicar o que é Node.js em uma frase (V8 fora do navegador) e onde eu uso.</label></li>
+        <li><label><input type="checkbox"> Sei explicar o event loop com o garçom e dizer por que cálculo pesado trava o Node.</label></li>
+        <li><label><input type="checkbox"> Sei explicar package.json, scripts, dependencies × devDependencies e a node_modules fora do Git.</label></li>
+        <li><label><input type="checkbox"> Sei responder package.json × package-lock, <code>^</code> × <code>~</code> e npm install × npm ci.</label></li>
+        <li><label><input type="checkbox"> Sei explicar por que um projeto Angular depende de Node (construir × executar).</label></li>
+        <li><label><input type="checkbox"> Sei ler uma API Express mínima e dizer onde Node aparece num time Java (BFF, mocks, ferramentas).</label></li>
+        <li><label><input type="checkbox"> Sei explicar micro front-end com o shopping: shell, remotes, corte por domínio, um ganho e um custo.</label></li>
+        <li><label><input type="checkbox"> Sei explicar Module × Native Federation e os papéis do manifesto, do initFederation e do loadRemoteModule.</label></li>
+        <li><label><input type="checkbox"> Sei responder sobre dependências compartilhadas, versões de Angular, CSS vazando e remote fora do ar.</label></li>
+        <li><label><input type="checkbox"> Sei responder "você já usou micro front-end?" com honestidade, ligando ao que eu fiz de verdade.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../07-typescript-angular/index.html" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 07 · TypeScript e Angular 17</span></a>
+    <a href="../09-git-testes-qualidade-cicd/index.html" class="next"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 09 · Git, testes, qualidade e CI/CD</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga08.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

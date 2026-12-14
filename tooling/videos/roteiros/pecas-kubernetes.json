@@ -1,0 +1,398 @@
+{
+  "tipo": "pecas",
+  "capitulo": "10-nuvem-docker-kubernetes-observabilidade",
+  "titulo": "O Kubernetes, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Kubernetes parece um monstro, mas são poucas peças. Vamos montar um, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo começa na imagem: a API Spring empacotada junto com o Java, pronta pra rodar em qualquer lugar."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E onde essa imagem roda? Direto no servidor?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ela roda dentro de um pod, a menor peça do Kubernetes. O pod embrulha o container da API."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Então eu crio os pods na mão, um por um?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Não! Você escreve um deployment dizendo: quero três réplicas. E o Kubernetes cria.",
+      "legenda": "Não! Você escreve um deployment dizendo: quero 3 réplicas. E o Kubernetes cria."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Mas cada pod tem um endereço diferente. Como o resto do sistema acha eles?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Com o service: um endereço fixo na frente dos pods, que divide os pedidos entre eles."
+    },
+    {
+      "quem": "LLM",
+      "texto": "E pra quem está fora do cluster, a porta de entrada é o ingress."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O usuário pede os produtos, o ingress manda pro service, e o service escolhe um pod."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se um pod cair de madrugada? Eu tenho que acordar pra subir outro?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Olha o pod dois travando agora.",
+      "legenda": "Olha o pod 2 travando agora."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O deployment percebe: eram três, sobraram dois. Então ele cria outro pod sozinho.",
+      "legenda": "O deployment percebe: eram 3, sobraram 2. Então ele cria outro pod sozinho."
+    },
+    {
+      "quem": "LLM",
+      "texto": "E o service só manda pedido pro pod novo quando ele avisa que está pronto. Isso é a readiness probe."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Então ninguém precisa acordar?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Pra esse caso, não. Mas alguém precisa saber que aconteceu. Isso é observabilidade, e vem já já."
+    },
+    {
+      "quem": "LLM",
+      "texto": "A regra: você declara o estado desejado, e o Kubernetes trabalha sem parar pra realidade ficar igual."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "imagem",
+      "nome": "Imagem",
+      "sub": "API + Java, congelada",
+      "forma": "placa",
+      "cor": "#2496ed",
+      "x": -5.5,
+      "z": -3,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "pod1",
+      "nome": "Pod 1",
+      "sub": "embrulha o container",
+      "forma": "caixa",
+      "cor": "#326ce5",
+      "x": 1.4,
+      "z": -1,
+      "em": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "deploy",
+      "nome": "Deployment",
+      "sub": "quero 3 réplicas",
+      "forma": "engrenagem",
+      "cor": "#326ce5",
+      "x": -1.5,
+      "z": -3,
+      "em": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "pod2",
+      "nome": "Pod 2",
+      "sub": "réplica",
+      "forma": "caixa",
+      "cor": "#326ce5",
+      "x": 4.1,
+      "z": -1,
+      "em": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "pod3",
+      "nome": "Pod 3",
+      "sub": "réplica",
+      "forma": "caixa",
+      "cor": "#326ce5",
+      "x": 6.8,
+      "z": -1,
+      "em": [
+        6,
+        12
+      ]
+    },
+    {
+      "id": "service",
+      "nome": "Service",
+      "sub": "endereço fixo",
+      "forma": "placa",
+      "cor": "#6db33f",
+      "x": 3.2,
+      "z": 2.8,
+      "em": [
+        8,
+        2
+      ]
+    },
+    {
+      "id": "ingress",
+      "nome": "Ingress",
+      "sub": "porta de entrada",
+      "forma": "servidor",
+      "cor": "#f89820",
+      "x": -1.5,
+      "z": 2.8,
+      "em": [
+        9,
+        13
+      ]
+    },
+    {
+      "id": "usuario",
+      "nome": "Usuário",
+      "sub": "abre a loja",
+      "forma": "pessoa",
+      "cor": "#dd0031",
+      "x": -5.5,
+      "z": 2.8,
+      "em": [
+        10,
+        1
+      ]
+    },
+    {
+      "id": "pod4",
+      "nome": "Pod 4",
+      "sub": "nasceu no lugar",
+      "forma": "caixa",
+      "cor": "#326ce5",
+      "x": 4.1,
+      "z": -3.6,
+      "em": [
+        13,
+        11
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "imagem",
+      "para": "pod1",
+      "rotulo": "roda dentro",
+      "em": [
+        4,
+        1
+      ]
+    },
+    {
+      "de": "deploy",
+      "para": "pod1",
+      "rotulo": "cuida das réplicas",
+      "em": [
+        6,
+        10
+      ]
+    },
+    {
+      "de": "service",
+      "para": "pod1",
+      "rotulo": "divide os pedidos",
+      "em": [
+        8,
+        12
+      ]
+    },
+    {
+      "de": "service",
+      "para": "pod3",
+      "rotulo": "divide os pedidos",
+      "em": [
+        8,
+        14
+      ]
+    },
+    {
+      "de": "usuario",
+      "para": "ingress",
+      "rotulo": "HTTPS",
+      "em": [
+        10,
+        5
+      ]
+    },
+    {
+      "de": "ingress",
+      "para": "service",
+      "rotulo": "regra /api",
+      "em": [
+        10,
+        9
+      ]
+    },
+    {
+      "de": "deploy",
+      "para": "pod4",
+      "rotulo": "recria",
+      "em": [
+        13,
+        9
+      ]
+    },
+    {
+      "de": "service",
+      "para": "pod4",
+      "rotulo": "só quando pronto",
+      "em": [
+        14,
+        14
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "usuario",
+      "para": "ingress",
+      "texto": "GET /api/produtos",
+      "em": [
+        10,
+        2
+      ]
+    },
+    {
+      "de": "ingress",
+      "para": "service",
+      "texto": "GET /api/produtos",
+      "em": [
+        10,
+        8
+      ]
+    },
+    {
+      "de": "service",
+      "para": "pod1",
+      "texto": "pedido",
+      "em": [
+        10,
+        13
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "imagem",
+      "em": [
+        2,
+        3
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "deploy",
+      "em": [
+        6,
+        4
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "pod2",
+      "em": [
+        12,
+        4
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "deploy",
+      "em": [
+        13,
+        2
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "pod4",
+      "em": [
+        14,
+        15
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        4,
+        10
+      ],
+      "texto": "Esse é o Pod",
+      "sub": "a menor peça: embrulha o container"
+    },
+    {
+      "em": [
+        6,
+        12
+      ],
+      "texto": "Esse é o Deployment",
+      "sub": "você diz quantas réplicas quer"
+    },
+    {
+      "em": [
+        10,
+        14
+      ],
+      "texto": "Service e Ingress",
+      "sub": "endereço fixo e porta de entrada"
+    },
+    {
+      "em": [
+        13,
+        12
+      ],
+      "texto": "Self-healing",
+      "sub": "o pod caiu e outro nasceu sozinho"
+    },
+    {
+      "em": [
+        17,
+        4
+      ],
+      "texto": "Isso é o Kubernetes",
+      "sub": "você declara, ele mantém"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        6,
+        4
+      ],
+      "arquivo": "deployment.yaml",
+      "codigo": "kind: Deployment\nmetadata:\n  name: loja-api\nspec:\n  replicas: 3\n  # template: image loja-api:1.0"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "O Kubernetes, peça por peça"
+  }
+}

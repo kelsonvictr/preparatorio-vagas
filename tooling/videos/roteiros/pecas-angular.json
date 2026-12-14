@@ -1,0 +1,391 @@
+{
+  "tipo": "pecas",
+  "capitulo": "07-typescript-angular",
+  "titulo": "Uma tela Angular, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Uma tela em Angular parece mágica, mas tem poucas peças. Vamos montar uma, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo roda no navegador, que baixa o app uma vez só. Por isso o nome: ésse pê á, aplicação de página única.",
+      "legenda": "Tudo roda no navegador, que baixa o app uma vez só. Por isso o nome: SPA, aplicação de página única."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E quando eu clico em Produtos, quem decide o que aparece na tela?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O Router. Ele lê o endereço, carrega o componente certo e não recarrega a página."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O componente é a peça central: uma classe TypeScript que controla um pedaço da tela."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Junto dele vem o template: o HTML com chaves duplas, arroba if e arroba for.",
+      "legenda": "Junto dele vem o template: o HTML com {{ }}, @if e @for."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E a lista de produtos fica guardada onde? Numa variável comum?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Num signal. Quando ele muda, o Angular sabe exatamente que pedaço da tela atualizar."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E quem busca os produtos? O próprio componente chama a API?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Melhor não. Ele pede a um serviço, entregue pelo inject. O serviço pode atender várias telas.",
+      "legenda": "Melhor não. Ele pede a um serviço, entregue pelo inject(). O serviço pode atender várias telas."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O serviço usa o HttpClient, que manda o GET para a API Spring e devolve um Observable."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Eu fiz isso e a tela ficou branca. No console: No provider for HttpClient!"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Faltou o provideHttpClient no app config. Sem ele, o Angular não sabe como entregar o HttpClient.",
+      "legenda": "Faltou o provideHttpClient() no app.config. Sem ele, o Angular não sabe como entregar o HttpClient."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Agora a API responde com JSON, o serviço entrega, e o componente guarda a lista no signal."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E a tela se atualiza sozinha, só no pedaço que mudou!"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Navegador, rota, componente, template, signal, serviço, HttpClient e API: oito peças, uma conversa só."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "nav",
+      "nome": "Navegador",
+      "sub": "a SPA roda aqui",
+      "forma": "tela",
+      "cor": "#4e9bcd",
+      "x": -6,
+      "z": 2.5,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "rotas",
+      "nome": "Router",
+      "sub": "URL vira componente",
+      "forma": "placa",
+      "cor": "#dd0031",
+      "x": -6,
+      "z": -2,
+      "em": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "comp",
+      "nome": "Componente",
+      "sub": "classe TypeScript",
+      "forma": "caixa",
+      "cor": "#dd0031",
+      "x": -2.5,
+      "z": 0,
+      "em": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "tpl",
+      "nome": "Template",
+      "sub": "o HTML da tela",
+      "forma": "placa",
+      "cor": "#e34f26",
+      "x": -2.5,
+      "z": 3.2,
+      "em": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "sig",
+      "nome": "Signal",
+      "sub": "o estado que avisa",
+      "forma": "engrenagem",
+      "cor": "#c084fc",
+      "x": -2.5,
+      "z": -3.2,
+      "em": [
+        8,
+        1
+      ]
+    },
+    {
+      "id": "serv",
+      "nome": "Serviço",
+      "sub": "lógica compartilhada",
+      "forma": "caixa",
+      "cor": "#dd0031",
+      "x": 1.5,
+      "z": 0,
+      "em": [
+        10,
+        6
+      ]
+    },
+    {
+      "id": "http",
+      "nome": "HttpClient",
+      "sub": "fala HTTP",
+      "forma": "caixa",
+      "cor": "#3178c6",
+      "x": 4.5,
+      "z": -2.5,
+      "em": [
+        11,
+        4
+      ]
+    },
+    {
+      "id": "api",
+      "nome": "API Spring",
+      "sub": "o back-end Java",
+      "forma": "servidor",
+      "cor": "#6db33f",
+      "x": 6,
+      "z": 1.8,
+      "em": [
+        11,
+        12
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "nav",
+      "para": "rotas",
+      "rotulo": "URL /produtos",
+      "em": [
+        4,
+        5
+      ]
+    },
+    {
+      "de": "rotas",
+      "para": "comp",
+      "rotulo": "loadComponent",
+      "em": [
+        5,
+        5
+      ]
+    },
+    {
+      "de": "comp",
+      "para": "tpl",
+      "rotulo": "data binding",
+      "em": [
+        6,
+        6
+      ]
+    },
+    {
+      "de": "comp",
+      "para": "sig",
+      "rotulo": "signal()",
+      "em": [
+        8,
+        4
+      ]
+    },
+    {
+      "de": "comp",
+      "para": "serv",
+      "rotulo": "inject()",
+      "em": [
+        10,
+        9
+      ]
+    },
+    {
+      "de": "serv",
+      "para": "http",
+      "rotulo": "inject(HttpClient)",
+      "em": [
+        11,
+        6
+      ]
+    },
+    {
+      "de": "http",
+      "para": "api",
+      "rotulo": "HTTP + JSON",
+      "em": [
+        11,
+        14
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "nav",
+      "para": "rotas",
+      "texto": "/produtos",
+      "em": [
+        4,
+        3
+      ]
+    },
+    {
+      "de": "http",
+      "para": "api",
+      "texto": "GET /produtos",
+      "em": [
+        14,
+        0
+      ]
+    },
+    {
+      "de": "api",
+      "para": "http",
+      "texto": "200 + JSON",
+      "em": [
+        14,
+        5
+      ]
+    },
+    {
+      "de": "http",
+      "para": "serv",
+      "texto": "Observable",
+      "em": [
+        14,
+        8
+      ]
+    },
+    {
+      "de": "serv",
+      "para": "comp",
+      "texto": "subscribe",
+      "em": [
+        14,
+        11
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "sig",
+      "em": [
+        8,
+        8
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "http",
+      "em": [
+        12,
+        7
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "http",
+      "em": [
+        13,
+        6
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "sig",
+      "em": [
+        14,
+        16
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "tpl",
+      "em": [
+        15,
+        4
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        5,
+        12
+      ],
+      "texto": "Esse é o Componente",
+      "sub": "classe + template = um pedaço da tela"
+    },
+    {
+      "em": [
+        10,
+        12
+      ],
+      "texto": "Esse é o Serviço",
+      "sub": "a lógica que várias telas usam"
+    },
+    {
+      "em": [
+        13,
+        13
+      ],
+      "texto": "provideHttpClient()",
+      "sub": "esqueceu? No provider for HttpClient"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        6,
+        10
+      ],
+      "arquivo": "produtos.component.html",
+      "codigo": "@for (p of produtos(); track p.id) {\n  <li>{{ p.nome }}</li>\n} @empty {\n  <li>Nenhum produto</li>\n}"
+    },
+    {
+      "em": [
+        10,
+        7
+      ],
+      "arquivo": "produtos.component.ts",
+      "codigo": "export class ProdutosComponent {\n  private api = inject(ProdutoService);\n  produtos = signal<Produto[]>([]);\n}"
+    },
+    {
+      "em": [
+        13,
+        2
+      ],
+      "arquivo": "app.config.ts",
+      "codigo": "export const appConfig: ApplicationConfig = {\n  providers: [\n    provideRouter(routes),\n    provideHttpClient(),\n  ],\n};"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "Uma tela Angular, peça por peça"
+  }
+}

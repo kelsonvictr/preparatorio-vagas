@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Guia completo e didático de entrevista para vagas Full Stack Java + Angular: ler a vaga, as etapas do processo, preparação, videochamada, técnica da ponte, método STAR, o 'não sei' honesto e o que fazer depois.">
+<title>Cap 01 · O jogo da entrevista | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas também nas classes mono deste capítulo */
+  pre, code, .diario pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0}
+
+  /* As três partes da ponte, coloridas dentro da fala */
+  .fala-p1{color:var(--accent5);font-weight:700}
+  .fala-p2{color:var(--accent7);font-weight:700}
+  .fala-p3{color:#9b93ff;font-weight:700}
+  .ponte-legenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--text-dim);margin:6px 0 8px}
+  .ponte-legenda span::before{content:'●';margin-right:6px}
+  .ponte-legenda .l1::before{color:var(--accent5)}
+  .ponte-legenda .l2::before{color:var(--accent7)}
+  .ponte-legenda .l3::before{color:#9b93ff}
+
+  /* Cartões lado a lado (bom × ruim, véspera × dia) */
+  .dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+  .dupla > div{background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 18px}
+  .dupla h4{font-size:.98rem;font-weight:900;margin-bottom:10px}
+  .dupla ul{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+  .dupla li{font-size:.88rem;color:var(--text-dim);display:flex;gap:8px;align-items:flex-start}
+  .dupla li strong{color:var(--text)}
+  .dupla .sim{border-top:3px solid var(--accent7)}
+  .dupla .sim li::before{content:'✓';color:var(--accent7);font-weight:900;flex:none}
+  .dupla .nao{border-top:3px solid var(--accent2)}
+  .dupla .nao li::before{content:'✗';color:var(--accent2);font-weight:900;flex:none}
+  .dupla .neutro{border-top:3px solid var(--accent4)}
+  .dupla .neutro li::before{content:'›';color:var(--accent4);font-weight:900;flex:none}
+
+  /* Erros que derrubam */
+  .redflags{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+  .redflag{background:rgba(255,71,87,.05);border:1px solid rgba(255,71,87,.25);border-radius:14px;padding:14px 16px}
+  .redflag b{display:block;color:var(--bug);font-size:.92rem;margin-bottom:6px}
+  .redflag span{font-size:.84rem;color:var(--text-dim);line-height:1.55}
+
+  /* Análise escrita abaixo de cada entrevista simulada */
+  .analise{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+  .analise > div{border-radius:14px;padding:14px 16px;font-size:.88rem;line-height:1.55}
+  .analise .mal{background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.3)}
+  .analise .bem{background:rgba(6,214,160,.06);border:1px solid rgba(6,214,160,.3)}
+  .analise h4{font-size:.92rem;font-weight:900;margin-bottom:8px}
+  .analise .mal h4{color:var(--bug)}.analise .bem h4{color:var(--accent7)}
+  .analise ol{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--text-dim)}
+  .analise ol strong{color:var(--text)}
+
+  /* Selo de nível das perguntas */
+  .nivel{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:8px;background:rgba(255,255,255,.08);white-space:nowrap}
+
+  /* Mapa da vaga: skill → capítulo */
+  .mapa-vaga a{color:var(--accent4);font-weight:800;text-decoration:none;white-space:nowrap}
+  .mapa-vaga a:hover{text-decoration:underline}
+
+  /* Diário de entrevista (modelo de texto) */
+  .diario pre{background:#0d0d1a;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.6;color:#cdd6f4;white-space:pre-wrap;margin:12px 0}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🎤 Cap 01 · O jogo da entrevista</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Entender o jogo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> O que a entrevista quer descobrir</a>
+    <a class="sidebar-link" onclick="goTo('ler-vaga')"><span class="dot" style="background:var(--accent4)"></span> Como ler uma vaga</a>
+    <a class="sidebar-link" onclick="goTo('mapa-vaga')"><span class="dot" style="background:var(--accent7)"></span> Mapa da vaga</a>
+    <a class="sidebar-link" onclick="goTo('etapas')"><span class="dot" style="background:var(--accent6)"></span> As etapas do processo</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 1</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Antes</div>
+    <a class="sidebar-link" onclick="goTo('antes')"><span class="dot" style="background:var(--accent2)"></span> Projetos, GitHub e LinkedIn</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('fale-sobre-voce')"><span class="dot" style="background:var(--accent5)"></span> O "fale sobre você"</a>
+    <a class="sidebar-link" onclick="goTo('star')"><span class="dot" style="background:var(--accent7)"></span> Histórias no método STAR</a>
+    <a class="sidebar-link" onclick="goTo('videochamada')"><span class="dot" style="background:var(--accent4)"></span> Videochamada sem susto</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Durante</div>
+    <a class="sidebar-link" onclick="goTo('ponte')"><span class="dot" style="background:var(--accent7)"></span> A técnica da ponte</a>
+    <a class="sidebar-link" onclick="goTo('nao-sei')"><span class="dot" style="background:var(--accent5)"></span> Quando você não sabe</a>
+    <a class="sidebar-link" onclick="goTo('live-coding')"><span class="dot" style="background:var(--accent6)"></span> Teste prático e live coding</a>
+    <a class="sidebar-link" onclick="goTo('comportamental')"><span class="dot" style="background:var(--accent2)"></span> Perguntas comportamentais</a>
+    <a class="sidebar-link" onclick="goTo('suas-perguntas')"><span class="dot" style="background:var(--accent4)"></span> Suas perguntas para eles</a>
+    <a class="sidebar-link" onclick="goTo('erros')"><span class="dot" style="background:var(--bug)"></span> Erros que derrubam</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Depois</div>
+    <a class="sidebar-link" onclick="goTo('depois')"><span class="dot" style="background:var(--accent7)"></span> Agradecer, anotar e o "não"</a>
+    <a class="sidebar-link" onclick="goTo('plano')"><span class="dot" style="background:var(--accent5)"></span> Plano de estudo</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent6)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent4)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist do capítulo</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🎤 🧭 🤝</div>
+  <span class="hero-badge">Cap 01 · Preparatório Vagas</span>
+  <h1>O jogo da entrevista</h1>
+  <p class="subtitle">Como funciona um processo seletivo de dev, o que cada etapa quer ver e como você se sai bem em cada uma, sem decorar e sem inventar nada.</p>
+  <div class="vaga-pede"><span>Comunicação</span><span>Autonomia</span><span>Visão de ponta a ponta</span><span>Trabalho em equipe</span><span>Aprender rápido</span><span class="dif">Saber explicar o que fez</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Entrevista é conversa entre futuros colegas</strong>, não prova oral. Quem entrevista quer saber três coisas: você consegue fazer, consegue aprender, e dá para trabalhar junto.</li>
+      <li><strong>Leia a vaga em duas pilhas:</strong> requisitos (o miolo) e diferenciais (bônus). Ninguém tem 100% da lista.</li>
+      <li><strong>Prepare três coisas:</strong> seus projetos revisados, um "fale sobre você" de 60 a 90 segundos e 3 histórias reais no método STAR.</li>
+      <li><strong>Pergunta técnica: técnica da ponte.</strong> Conceito em 1 frase → "na prática, quando eu..." → resultado.</li>
+      <li><strong>Não sabe? Diga.</strong> "Ainda não usei, mas sei isto e chegaria lá assim." Inventar experiência é o erro que mais derruba.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ 1. O QUE A ENTREVISTA QUER DESCOBRIR ═══════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-yellow">1</div>
+      <div>
+        <div class="step-title">🎯 O que a entrevista quer descobrir</div>
+        <div class="step-sub">antes de qualquer dica, entenda o que está sendo avaliado</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: contratar alguém para reformar a sua cozinha</div>
+        <p>Você precisa reformar a cozinha e vai escolher entre três profissionais. Você não aplica uma prova escrita sobre cimento. Você faz outras coisas:</p>
+        <ul>
+          <li>pede <strong>fotos de obras anteriores</strong> (o que essa pessoa já fez?);</li>
+          <li>descreve o seu problema e pergunta <strong>"como você faria aqui?"</strong> (ela raciocina ou só repete?);</li>
+          <li>presta atenção se ela é <strong>honesta</strong> sobre o que não faz ("parte elétrica eu não mexo, chamo um eletricista").</li>
+        </ul>
+        <p>E no fim, uma pergunta decide tudo: <strong>"eu quero essa pessoa dentro da minha casa por dois meses?"</strong></p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Uma entrevista de emprego para dev é a mesma coisa. Durante toda a conversa, quem entrevista está tentando responder a três perguntas, mesmo que não fale nelas em voz alta:</p>
+        <ol>
+          <li><strong>Consegue fazer?</strong> Você entende o básico do que a vaga pede e já colocou a mão em algo parecido (as "fotos de obras anteriores" são os seus projetos).</li>
+          <li><strong>Consegue aprender?</strong> Diante de algo novo, você raciocina, faz boas perguntas e chega a algum lugar, ou trava.</li>
+          <li><strong>Dá para trabalhar junto?</strong> Você se comunica com clareza, é honesto, aceita feedback e trata as pessoas bem.</li>
+        </ol>
+        <p>Repare: só a primeira pergunta é "técnica". As outras duas dependem de <strong>como</strong> você responde, e é por isso que este capítulo existe. Os capítulos 02 a 11 cuidam do conteúdo; este cuida da conversa.</p>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        <strong>Onde a analogia não é literal:</strong> na reforma, só você escolhe. Na entrevista, <strong>os dois lados escolhem</strong>. Você também está avaliando se aquele time, aquela rotina e aquela proposta servem para você. Lembrar disso tira um pouco do peso: é uma conversa entre duas partes interessadas, não um tribunal.
+      </div></div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        Iniciante costuma achar que precisa "saber tudo" para passar. Não precisa. Para uma vaga de entrada, quem entrevista sabe que você vai aprender muita coisa no trabalho. O que essa pessoa quer ver é <strong>base sólida + raciocínio + honestidade</strong>. Isso dá para treinar, e é o que você vai fazer aqui.
+      </div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 2. COMO LER UMA VAGA ═══════════════ -->
+  <section class="step-section" id="ler-vaga">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">Como ler uma vaga</div>
+        <div class="step-sub">requisitos × diferenciais, níveis e as palavras que parecem vagas</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a lista de desejos de aniversário</div>
+        <p>Uma criança escreve a lista de presentes: bicicleta, videogame, patins, um cachorro, uma viagem para a praia. Ninguém espera ganhar <strong>tudo</strong>. A lista diz o que ela gosta e por onde começar. Um bom presente acerta o que está no topo.</p>
+        <p>Anúncio de vaga funciona parecido: é o <strong>retrato do candidato dos sonhos</strong>, escrito juntando o desejo de várias pessoas do time. Quase ninguém tem a lista inteira, e quem contrata sabe disso.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Requisitos × diferenciais</div>
+        <p>A maioria das vagas separa o texto em dois blocos (às vezes com outros nomes):</p>
+        <ul>
+          <li><strong>Requisitos</strong> (também "obrigatório", "o que esperamos", "must have"): o miolo do trabalho do dia a dia. Numa vaga Full Stack Java + Angular, isso costuma ser Java, Spring Boot, APIs REST, Angular, TypeScript, banco de dados, Git e testes.</li>
+          <li><strong>Diferenciais</strong> (também "desejável", "nice to have", "será um plus"): coisas que ajudam, mas que o time aceita ensinar. Kafka, RabbitMQ, Kubernetes, Azure, observabilidade, Micro Front-end.</li>
+        </ul>
+        <p>A regra prática: <strong>domine o básico dos requisitos e conheça o conceito dos diferenciais</strong>. Diferencial não é "pode ignorar": se cair uma pergunta, você quer saber dizer o que é e para que serve, com honestidade sobre o quanto já usou (isso é a seção <a href="#nao-sei" onclick="goTo('nao-sei');return false">Quando você não sabe</a>).</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Júnior, pleno, sênior: o que muda</div>
+        <p>O nível não é sobre quantas tecnologias você conhece. É sobre <strong>quanto de ajuda você precisa para entregar</strong> e <strong>quanto você ajuda os outros</strong>:</p>
+        <div class="tabela-wrap"><table class="tabela">
+          <tr><th>Nível</th><th>Em uma frase</th><th>Exemplo do dia a dia</th></tr>
+          <tr><td><strong>Júnior</strong></td><td>Entrega tarefas bem definidas, com acompanhamento.</td><td>Recebe a tarefa já quebrada em partes e pergunta bastante (e isso é esperado).</td></tr>
+          <tr><td><strong>Pleno</strong></td><td>Entrega uma funcionalidade inteira com pouca ajuda.</td><td>Pega uma tarefa do quadro do time, entende, faz, testa e avisa cedo quando algo trava.</td></tr>
+          <tr><td><strong>Sênior</strong></td><td>Resolve problemas que ninguém definiu ainda e eleva o time.</td><td>Decide a arquitetura de um módulo novo, explica o porquê e ensina outras pessoas.</td></tr>
+        </table></div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Traduzindo as palavras que parecem vagas</div>
+        <ul>
+          <li><strong>"Autonomia"</strong>: você não precisa que alguém diga cada passo. Quando trava, tenta sozinho por um tempo razoável, anota o que tentou e aí pede ajuda de um jeito objetivo. Autonomia <em>não</em> é "nunca pedir ajuda".</li>
+          <li><strong>"Visão de ponta a ponta, do refinamento à implantação"</strong>: você entende o caminho inteiro de uma funcionalidade. <em>Refinamento</em> é a reunião em que o time entende o que precisa ser feito; depois vêm código, testes, revisão, <em>implantação</em> (colocar no ar, também chamada de deploy) e acompanhamento. Quem tem essa visão não pensa só "meu código compila", pensa "isso funciona para o usuário". O Cap 11 aprofunda.</li>
+          <li><strong>"Boa comunicação"</strong>: explicar com clareza o que fez, o que está travando e o que precisa. A entrevista inteira é uma demonstração disso.</li>
+          <li><strong>"Desenvolvimento apoiado por IA"</strong>: usar assistentes de código com responsabilidade (revisar, testar, não colar dado sensível). Também no Cap 11.</li>
+        </ul>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Júnior, pleno ou sênior?" data-sub="Clique numa carta e depois no nível em que ela é o comportamento esperado.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="jr"><span class="cl-balde-nome">🌱 Júnior</span></div>
+          <div class="cl-balde" data-b="pl"><span class="cl-balde-nome">🌿 Pleno</span></div>
+          <div class="cl-balde" data-b="sr"><span class="cl-balde-nome">🌳 Sênior</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="jr" data-porque="no começo, receber a tarefa em passos menores é normal." data-dica="Quem precisa que alguém quebre a tarefa ainda está no começo.">Precisa que alguém quebre a tarefa em passos menores</button>
+          <button class="cl-carta" data-b="jr" data-porque="perguntar muito é esperado de quem está chegando." data-dica="Em que nível perguntar o tempo todo é o esperado?">Faz muitas perguntas, e isso é esperado</button>
+          <button class="cl-carta" data-b="jr" data-porque="aprender o jeito do time (Git, revisão, ambiente) é o primeiro trabalho de quem chega." data-dica="Isso é o que alguém faz nas primeiras semanas de carreira.">Está aprendendo a rotina do time: Git, revisão de código, ambiente</button>
+          <button class="cl-carta" data-b="pl" data-porque="entregar a funcionalidade inteira, pedindo ajuda só quando trava, é o retrato do pleno." data-dica="Entrega sozinho, mas não define a arquitetura de ninguém.">Pega uma tarefa do quadro e entrega do começo ao fim, pedindo ajuda quando trava</button>
+          <button class="cl-carta" data-b="pl" data-porque="estimar o próprio trabalho e avisar risco cedo é autonomia de pleno." data-dica="Cuida bem do próprio trabalho, ainda não do time todo.">Estima o próprio trabalho e avisa cedo quando o prazo corre risco</button>
+          <button class="cl-carta" data-b="sr" data-porque="decidir e explicar a arquitetura é responsabilidade sênior." data-dica="Decisão que afeta o time inteiro.">Decide a arquitetura de um módulo novo e explica o porquê para o time</button>
+          <button class="cl-carta" data-b="sr" data-porque="formar outras pessoas e definir padrões é o que mais marca o sênior." data-dica="Quem ensina e define padrão para o time?">Ensina outras pessoas e define os padrões do time</button>
+          <button class="cl-carta" data-b="sr" data-porque="negociar escopo com outras áreas e enxergar o risco do sistema todo é visão sênior." data-dica="Olha além do próprio time.">Negocia prazo e escopo com outras áreas e enxerga riscos do sistema todo</button>
+        </div>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        Cada empresa usa esses nomes de um jeito: um "pleno" num lugar pode ser "júnior avançado" em outro. Leia o <strong>texto</strong> das responsabilidades, não só o título. E se a vaga é de pleno e você é iniciante, ainda vale tentar quando você cobre boa parte dos requisitos, desde que seja honesto na conversa sobre onde está.
+      </div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A vaga lista Kafka e Kubernetes como <strong>diferenciais</strong>. Você nunca usou nenhum dos dois. O que fazer?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Não se candidatar: a vaga não é para mim.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Colocar os dois no currículo, porque ninguém vai perguntar a fundo.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Garantir os requisitos e estudar o conceito dos dois, para saber dizer o que são e ser honesto sobre não ter usado.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ignorar os dois: diferencial nunca cai na entrevista.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Diferencial é bônus, não eliminatório. Mas pode cair pergunta: saber o conceito e falar com honestidade sobre o uso vale ponto. Colocar no currículo o que você não usou é inventar experiência."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 3. MAPA DA VAGA ═══════════════ -->
+  <section class="step-section" id="mapa-vaga">
+    <div class="step-header">
+      <div class="step-number sn-green">3</div>
+      <div>
+        <div class="step-title">🗺️ Mapa da vaga: cada skill, o seu capítulo</div>
+        <div class="step-sub">transforme a lista do anúncio num plano de estudo</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora que você sabe ler a vaga, dá para fazer a parte mais útil: <strong>pegar cada item da lista e saber onde estudar</strong>. A tabela abaixo junta as skills que aparecem com frequência em vagas Full Stack Java + Angular. A coluna do meio diz, em uma linha, o que aquilo significa; a da direita leva ao capítulo deste material.</p>
+      <div class="tabela-wrap mapa-vaga"><table class="tabela">
+        <tr><th>A vaga pede</th><th>O que é, em uma linha</th><th>Onde estudar</th></tr>
+        <tr><td><strong>Java 17</strong>, orientação a objetos</td><td>A linguagem do back-end e a versão de suporte longo que o mercado adotou.</td><td><a href="../02-java-moderno/">☕ Cap 02</a></td></tr>
+        <tr><td><strong>Spring Boot</strong>, APIs REST</td><td>O framework que transforma código Java num serviço que responde pela internet.</td><td><a href="../03-spring-boot-apis-rest/">🍃 Cap 03</a></td></tr>
+        <tr><td><strong>MVC, Arquitetura Hexagonal, Clean Code, SOLID</strong></td><td>Jeitos de organizar o código para ele continuar fácil de mudar.</td><td><a href="../04-arquitetura-clean-code-solid/">🏛️ Cap 04</a></td></tr>
+        <tr><td><strong>Bancos relacionais</strong> (DB2, Oracle, SQL Server) e <strong>NoSQL</strong> (MongoDB)</td><td>Onde os dados ficam guardados, em tabelas ou em documentos.</td><td><a href="../05-bancos-sql-nosql/">🗄️ Cap 05</a></td></tr>
+        <tr><td><strong>Microsserviços</strong>, <span class="text-dim">Kafka e RabbitMQ (diferenciais)</span></td><td>Sistema dividido em serviços menores que conversam, às vezes por mensagens.</td><td><a href="../06-microsservicos-mensageria/">📨 Cap 06</a></td></tr>
+        <tr><td><strong>TypeScript, Angular 17</strong></td><td>A tela que o usuário usa, feita com JavaScript tipado.</td><td><a href="../07-typescript-angular/">🅰️ Cap 07</a></td></tr>
+        <tr><td><strong>Node.js</strong>, <span class="text-dim">Micro Front-end e Native Federation (diferencial)</span></td><td>O motor que roda as ferramentas do front e o jeito de dividir uma tela grande entre times.</td><td><a href="../08-node-micro-frontend/">🧩 Cap 08</a></td></tr>
+        <tr><td><strong>Git, testes unitários, SonarQube, DevOps, CI/CD</strong></td><td>Como o código é guardado, testado, revisado e entregue automaticamente.</td><td><a href="../09-git-testes-qualidade-cicd/">✅ Cap 09</a></td></tr>
+        <tr><td><span class="text-dim">Docker, Kubernetes, Azure, observabilidade (diferenciais)</span></td><td>Onde o sistema roda e como o time descobre o que está acontecendo com ele.</td><td><a href="../10-nuvem-docker-kubernetes-observabilidade/">☁️ Cap 10</a></td></tr>
+        <tr><td><strong>IA no desenvolvimento, autonomia, visão de ponta a ponta</strong></td><td>Usar IA com responsabilidade e entender o caminho do pedido até produção.</td><td><a href="../11-ia-ponta-a-ponta-simulado/">🤖 Cap 11</a></td></tr>
+        <tr><td><strong>Comunicação, postura, trabalho em equipe</strong></td><td>Saber explicar o que você fez e como você age com o time.</td><td>🎤 Cap 01 (você está aqui)</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        Faça isso com toda vaga que te interessar: copie a lista, marque <strong>✅ sei explicar e já usei</strong>, <strong>🟡 conheço o conceito</strong>, <strong>⬜ nunca vi</strong>. Comece estudando os ⬜ que estão nos <em>requisitos</em>. No fim do capítulo há um <a href="#plano" onclick="goTo('plano');return false">plano de estudo</a> com ordem e tempo sugeridos.
+      </div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 4. AS ETAPAS DO PROCESSO ═══════════════ -->
+  <section class="step-section" id="etapas">
+    <div class="step-header">
+      <div class="step-number sn-purple">4</div>
+      <div>
+        <div class="step-title">As etapas do processo seletivo</div>
+        <div class="step-sub">cada conversa avalia uma coisa diferente</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: as provas de um campeonato de várias modalidades</div>
+        <p>Num campeonato com corrida, natação e salto, cada prova mede uma habilidade, e o resultado final soma tudo. Se você treinar só corrida, vai mal na natação. O processo seletivo é parecido: são várias "provas" curtas, cada uma com um <strong>avaliador diferente olhando uma coisa diferente</strong>. Quem sabe o que cada etapa mede consegue se preparar para cada uma.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As etapas mais comuns</div>
+        <p>A ordem e a quantidade variam (algumas empresas juntam etapas, outras pulam), mas as peças costumam ser estas:</p>
+        <ol class="steps">
+          <li><strong>Candidatura:</strong> você envia currículo e/ou perfil do LinkedIn (rede social profissional). Às vezes há um formulário com perguntas.</li>
+          <li><strong>Triagem com tech recruiter:</strong> tech recruiter é a pessoa de recrutamento especializada em tecnologia. Geralmente não é dev. Em 20 a 40 minutos, confere se o seu perfil bate com a vaga, se você se comunica bem, sua disponibilidade e expectativa salarial.</li>
+          <li><strong>Entrevista técnica:</strong> conversa com alguém do time, muitas vezes o <strong>tech lead</strong> (a pessoa que lidera tecnicamente o time). Perguntas sobre conceitos e, principalmente, sobre o que você já fez.</li>
+          <li><strong>Teste prático:</strong> pode ser um <em>live coding</em> (programar ao vivo, com a pessoa olhando), um desafio para fazer em casa com prazo, ou um <em>case</em> (um problema para discutir em voz alta, sem código).</li>
+          <li><strong>Comportamental e gestor:</strong> perguntas sobre situações reais (conflito, erro, prazo). Quem conduz costuma ser o gestor do time ou alguém de RH.</li>
+          <li><strong>Proposta:</strong> se der certo, chega a oferta: salário, regime de contratação (por exemplo, CLT, com carteira assinada, ou PJ, como prestador de serviço), benefícios e data de início.</li>
+        </ol>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A linha do tempo do processo seletivo">
+        <div class="filme-palco" style="height:360px">
+          <div class="ator caixa" data-x="15" data-y="27" data-brilha="1,6">📄<b>Candidatura</b><small>currículo</small></div>
+          <div class="ator caixa" data-x="50" data-y="27" data-brilha="2,6">🧑‍💼<b>Triagem</b><small>recruiter</small></div>
+          <div class="ator caixa" data-x="85" data-y="27" data-brilha="3,6">👩‍💻<b>Técnica</b><small>tech lead</small></div>
+          <div class="ator caixa" data-x="85" data-y="69" data-brilha="4,6">🧪<b>Teste prático</b><small>live coding</small></div>
+          <div class="ator caixa" data-x="50" data-y="69" data-brilha="5,6">🤝<b>Comportamental</b><small>gestor</small></div>
+          <div class="ator caixa" data-x="15" data-y="69" data-passos="7" data-brilha="7">📨<b>Proposta</b><small>oferta</small></div>
+          <div class="ator pacote azul" data-x="15" data-y="8" data-pos="2:50,8;3:85,8;4:85,90;5:50,90;7:15,90">🧑‍💻 você</div>
+          <div class="ator rotulo" data-x="50" data-y="48" data-troca="2:avalia: aderência e comunicação;3:avalia: como você pensa;4:avalia: raciocínio e organização;5:avalia: como você age com gente;6:o time compara as anotações;7:🎉 leia a proposta com calma">avalia: o currículo bate com a vaga?</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Tudo começa na <b>candidatura</b>. Alguém lê seu currículo e o LinkedIn procurando uma coisa: <b>o seu perfil tem a ver com a vaga?</b> Projetos descritos com clareza ajudam muito aqui.</li>
+          <li>Na <b>triagem</b>, o tech recruiter conversa com você por uns 30 minutos. Ele confere <b>aderência</b> (você leu a vaga?), <b>comunicação</b> e expectativas. Fale simples: ele geralmente não é dev.</li>
+          <li>Na <b>entrevista técnica</b>, alguém do time quer ver <b>como você pensa</b>. Vão perguntar conceitos e, mais ainda, sobre os projetos que você fez. É aqui que entra a técnica da ponte.</li>
+          <li>No <b>teste prático</b>, o que conta é o <b>caminho</b>: você pergunta para esclarecer, pensa em voz alta, testa? Um código pela metade bem explicado pode valer mais que um código pronto em silêncio.</li>
+          <li>Na conversa <b>comportamental</b>, o gestor pede histórias reais: conflito, erro, prazo apertado. Ele quer saber <b>como você age com pessoas e pressão</b>. Aqui entra o método STAR.</li>
+          <li>Depois, quem entrevistou <b>compara as anotações</b>. Todas as etapas entram na decisão: não existe "etapa que não conta".</li>
+          <li>Se der certo, chega a <b>proposta</b>. Leia com calma, tire dúvidas com o recruiter e, se precisar, peça um prazo para responder. Isso é normal.</li>
+        </ol>
+      </div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada etapa ao que ela avalia" data-sub="Clique numa etapa à esquerda e depois no que ela mais quer descobrir, à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="o currículo é a primeira peneira: ele precisa conversar com a vaga.">📄 Candidatura</li>
+          <li data-par="b" data-porque="a triagem confere se vale a pena seguir: aderência, comunicação, expectativas.">🧑‍💼 Triagem com tech recruiter</li>
+          <li data-par="c" data-porque="a técnica quer ouvir você explicar o que sabe e o que fez.">👩‍💻 Entrevista técnica</li>
+          <li data-par="d" data-porque="no teste prático, o caminho importa tanto quanto o resultado.">🧪 Live coding</li>
+          <li data-par="e" data-porque="o comportamental quer fatos: como você agiu de verdade.">🤝 Comportamental com gestor</li>
+          <li data-par="f" data-porque="a proposta é onde se negocia: com calma e por escrito.">📨 Proposta</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">O seu perfil tem a ver com o que a vaga pede?</li>
+          <li data-par="b">Você leu a vaga, se comunica bem e as expectativas batem?</li>
+          <li data-par="c">Você entende os conceitos e sabe explicar o que já fez?</li>
+          <li data-par="d">Como você raciocina diante de um problema, ao vivo?</li>
+          <li data-par="e">Como você age com prazo, conflito e erro?</li>
+          <li data-par="f">Salário, regime e data de início servem para os dois lados?</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-top:26px">🧩 O processo inteiro, peça por peça</h3>
+      <p>No vídeo abaixo, as peças que você acabou de ver caem uma a uma num tabuleiro e se ligam: a vaga, você, o currículo, o recruiter, a tech lead, o teste prático, o gestor e a proposta. Repare no que cada cabo diz: é o que liga uma etapa à outra.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-processo-seletivo" aria-labelledby="v-pecas-processo-seletivo"><video controls preload="none" playsinline poster="video/pecas-processo-seletivo-capa.jpg" width="1920" height="1080"><source src="video/pecas-processo-seletivo.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-processo-seletivo"><b>🧩 Peça por peça · O processo seletivo, peça por peça</b> (1 min 58 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Do currículo até a proposta, o processo seletivo tem poucas peças. Vamos montar, peça por peça.</li><li><strong>Tico:</strong> Tudo começa na vaga: a lista do que o time precisa, com requisitos e diferenciais.</li><li><strong>Lia:</strong> E do outro lado está você, que lê essa lista com calma e monta um plano de estudo.</li><li><strong>Tico:</strong> Você responde com o currículo e o LinkedIn: projetos que você fez de verdade, com link.</li><li><strong>Beto:</strong> Posso escrever que sou especialista em microsserviços? Ninguém vai conferir mesmo.</li><li><strong>Tico:</strong> Vão conferir, sim. Cada linha do currículo vira pergunta. Só escreva o que você consegue explicar.</li><li><strong>Tico:</strong> A primeira conversa é com o tech recruiter. É a triagem: aderência à vaga, comunicação e expectativas.</li><li><strong>Lia:</strong> Depois vem a entrevista técnica, com a tech lead. Comigo! Eu quero ver como você pensa.</li><li><strong>Tico:</strong> Muitas vezes há um teste prático: um live coding, um desafio para casa ou um case para discutir.</li><li><strong>Beto:</strong> No live coding eu travo! Fico mudo olhando para a tela.</li><li><strong>Tico:</strong> Então pense em voz alta. Quem avalia quer ver o raciocínio, não só o código pronto.</li><li><strong>Tico:</strong> Aí vem o gestor, com perguntas comportamentais: conflito, prazo, erro. Responda com histórias reais.</li><li><strong>Lia:</strong> No fim, o time junta as anotações de cada etapa e decide junto.</li><li><strong>Tico:</strong> Se der certo, chega a proposta: salário, regime de contratação, benefícios e data de início.</li><li><strong>Beto:</strong> E se vier um não?</li><li><strong>Tico:</strong> Peça retorno, anote o que caiu e ajuste o plano. Cada processo é um ensaio para o próximo.</li><li><strong>Tico:</strong> Cada peça avalia uma coisa diferente. Quem sabe o que cada uma quer, chega preparado em todas.</li></ol></details></figure>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · PARADA 1 ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1</div>
+        <div class="step-sub">da vaga até a proposta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam passa segurança: sabe por que cada etapa existe e o que fazer em cada uma. Aqui as peças são as do processo seletivo. Em cada missão, você liga duas peças e escolhe o que faz essa ligação dar certo.</div>
+      <ol class="steps">
+        <li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li>
+        <li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li>
+        <li>Escolha <strong>a peça</strong> que faz a ligação.</li>
+      </ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP01" data-cap="cap01" data-so="vaga-voce,cv-recruiter,recruiter-proposta"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 5. ANTES: PROJETOS, GITHUB, LINKEDIN ═══════════════ -->
+  <section class="step-section" id="antes">
+    <div class="step-header">
+      <div class="step-number sn-red">5</div>
+      <div>
+        <div class="step-title">Antes: revise seus projetos, GitHub e LinkedIn</div>
+        <div class="step-sub">tudo o que você mostra vira pergunta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a vitrine da loja</div>
+        <p>Quem passa na frente de uma loja decide se entra olhando a vitrine. Uma vitrine com poucos produtos, bem arrumados e com preço, convence mais que uma vitrine lotada e bagunçada. E se o produto da vitrine não existir lá dentro, o cliente vai embora irritado.</p>
+        <p>Seu currículo, seu LinkedIn e seu GitHub são a vitrine. Poucos projetos bem explicados valem mais que uma lista enorme de tecnologias. E <strong>tudo o que está na vitrine precisa existir de verdade</strong>, porque vai virar pergunta.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Projeto de estudo conta como experiência</div>
+        <p>Se você construiu uma API no curso, você de fato modelou dados, criou rotas, tratou erros, ligou num banco e caçou bugs. Isso é o trabalho do dia a dia de um dev. A diferença para um projeto de empresa é escala e pressão, não a natureza do trabalho. Então: <strong>apresente o projeto de estudo com respeito, dizendo o que ele é</strong>. Nem diminuir ("só um CRUDzinho de tutorial"), nem inflar ("sistema de alta escala").</p>
+      </div>
+
+      <h3>📝 Revise cada projeto com estas 5 perguntas</h3>
+      <p>Antes de cada entrevista, abra os seus 2 ou 3 melhores projetos e responda, em voz alta:</p>
+      <ol class="steps">
+        <li><strong>O que ele faz?</strong> Uma frase que sua avó entenderia: "é uma API que cadastra produtos e controla o estoque".</li>
+        <li><strong>Com o quê?</strong> As tecnologias principais e <strong>por que</strong> cada uma estava lá.</li>
+        <li><strong>Qual foi a parte mais difícil?</strong> Um bug, uma decisão, algo que você aprendeu apanhando. Essa é a pergunta que mais cai.</li>
+        <li><strong>O que você faria diferente hoje?</strong> Mostra que você evoluiu desde então.</li>
+        <li><strong>O que foi seu?</strong> Em projeto em grupo, separe com honestidade o que você fez do que o grupo fez.</li>
+      </ol>
+
+      <div class="dupla">
+        <div class="sim">
+          <h4>✅ GitHub que ajuda</h4>
+          <ul>
+            <li><strong>2 ou 3 repositórios fixados</strong> no perfil, os seus melhores.</li>
+            <li><strong>README</strong> (o arquivo de apresentação do repositório) dizendo o que é, as tecnologias, como rodar e, se der, um print.</li>
+            <li>Commits com mensagens que dizem o que mudou.</li>
+            <li>Código que você consegue explicar linha por linha.</li>
+          </ul>
+        </div>
+        <div class="sim">
+          <h4>✅ Currículo e LinkedIn que ajudam</h4>
+          <ul>
+            <li>Título claro: "Desenvolvedor Java em formação | Spring Boot · Angular".</li>
+            <li>Cada projeto em 1 ou 2 linhas: o que faz, com o quê, link.</li>
+            <li>Experiências de outras áreas também contam (atendimento, vendas, suporte): mostram comunicação e responsabilidade.</li>
+            <li>Uma página, sem foto obrigatória, sem dado pessoal desnecessário.</li>
+          </ul>
+        </div>
+        <div class="nao">
+          <h4>❌ O que atrapalha</h4>
+          <ul>
+            <li>Barrinhas de "nível" (Java 80%, Kafka 60%): não dizem nada e viram pergunta difícil.</li>
+            <li>Tecnologias que você só viu num vídeo listadas como "domínio".</li>
+            <li>Repositório sem README, com nome "teste123".</li>
+            <li>Código gerado por IA que você não sabe explicar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO apresentar um projeto</div>
+        <div class="robot-quote">"Ah, eu só fiz uns tutorialzinhos... segui um videozinho e fiz um CRUDzinho básico, nada de mais."</div>
+      </div>
+      <p class="text-dim" style="font-size:.9rem">Repare nos diminutivos. Você acabou de convencer o entrevistador de que o seu trabalho não vale nada, e ele nem precisou perguntar.</p>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Num projeto que desenvolvi no curso, construí uma API de produtos com Java e Spring Boot: cadastro com validação, banco PostgreSQL e testes no service. A parte mais difícil foi um erro de validação que só aparecia com preço negativo; foi ali que entendi por que a regra fica no service e não no controller.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> é tudo verdade e não esconde que foi de estudo ("no curso"), mas é dito por alguém que respeita o próprio trabalho. E já entrega uma história (o erro) para a próxima pergunta.</div>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        Apresentar bem não é inflar. Se perguntarem "isso foi em produção?" (produção é o sistema no ar, usado por clientes reais), responda a verdade: "foi um projeto de estudo, mas fiz de ponta a ponta". <strong>Honestidade sobre o contexto + orgulho do conteúdo</strong> passa em qualquer entrevista.
+      </div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · PARADA 2 ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2</div>
+        <div class="step-sub">do seu projeto até a conversa técnica</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Três ligações novas: como o seu trabalho chega ao currículo, como alguém confere que ele existe e o que acontece quando a tech lead abre o seu código.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP01" data-cap="cap01" data-so="voce-cv,cv-github,github-techlead"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 6. FALE SOBRE VOCÊ ═══════════════ -->
+  <section class="step-section" id="fale-sobre-voce">
+    <div class="step-header">
+      <div class="step-number sn-yellow">6</div>
+      <div>
+        <div class="step-title">O "fale sobre você"</div>
+        <div class="step-sub">a primeira pergunta de quase toda entrevista, em 60 a 90 segundos</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o trailer do filme</div>
+        <p>Um trailer não conta o filme inteiro, da primeira à última cena. Em dois minutos ele mostra <strong>quem é o personagem, de onde ele vem e para onde a história vai</strong>, e termina deixando você com vontade de ver mais.</p>
+        <p>O seu "fale sobre você" é um trailer. Não é a sua biografia desde a infância.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O pitch: presente → passado → futuro</div>
+        <p>Pitch é uma apresentação curta e ensaiada. Para entrevista, a estrutura mais segura tem três partes:</p>
+        <ol>
+          <li><strong>Presente (15 a 20 s):</strong> quem você é hoje, profissionalmente. "Sou dev em formação, focado em back-end com Java e Spring."</li>
+          <li><strong>Passado (30 a 40 s):</strong> o que te trouxe até aqui e o que você já construiu. Um ou dois projetos, uma experiência anterior que ensinou algo útil.</li>
+          <li><strong>Futuro (15 a 20 s):</strong> o que você procura e por que esta vaga faz sentido. Termine aqui, sem "é isso, acho".</li>
+        </ol>
+        <p>O total fica entre <strong>60 e 90 segundos</strong>. Por que tão curto? Porque essa pergunta é um aquecimento e um mapa: quem entrevista vai puxar o fio do que mais chamou atenção. Se você falar 5 minutos, roubou o tempo das perguntas que importam.</p>
+      </div>
+
+      <div class="dupla">
+        <div class="nao">
+          <h4>❌ Erros clássicos</h4>
+          <ul>
+            <li>Começar na infância ou no ensino médio.</li>
+            <li>Ler o currículo em voz alta, item por item.</li>
+            <li>Falar da vida pessoal (estado civil, filhos, religião): não é o que foi perguntado.</li>
+            <li>Terminar com "vendo o que aparece" ou "qualquer vaga serve".</li>
+          </ul>
+        </div>
+        <div class="sim">
+          <h4>✅ O que faz funcionar</h4>
+          <ul>
+            <li>Cada frase responde "por que isso importa para esta vaga?".</li>
+            <li>Um projeto concreto com nome e tecnologia.</li>
+            <li>Experiência de outra área ligada a uma habilidade útil (ouvir cliente, cumprir meta).</li>
+            <li>Um final que deixa uma porta aberta: o projeto que você quer que perguntem.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Um modelo para adaptar (troque pelos SEUS fatos)</div>
+        <div class="talk-quote"><span class="fala-p1">Hoje eu sou dev em formação, focado em back-end com Java e Spring Boot, e estudo Angular para entender a aplicação inteira.</span> <span class="fala-p2">Antes da programação eu trabalhei três anos com atendimento, o que me ensinou a ouvir o problema antes de propor solução. No curso, construí uma API de produtos com testes e um front em Angular que consome essa API.</span> <span class="fala-p3">Agora eu quero entrar num time de produto, aprender com gente mais experiente e crescer em Java. Vi que a vaga pede APIs REST e Angular, que é exatamente onde eu tenho praticado.</span></div>
+        <div class="ponte-legenda"><span class="l1">presente</span><span class="l2">passado</span><span class="l3">futuro</span></div>
+        <div class="talk-why"><strong>Por que funciona:</strong> em menos de um minuto e meio, quem entrevista sabe quem você é, o que já fez e por que está ali. E o final aponta para a API de produtos, que é onde você quer que a conversa vá.</div>
+      </div>
+
+      <div class="relampago" data-min="1.5" data-titulo="⚡ Grave o seu pitch · 90 segundos">
+        <p><strong>Pegue o celular e grave um áudio (ou vídeo) de você mesmo</strong> respondendo "me fala um pouco sobre você", em no máximo 90 segundos. Aperte "Valendo!" e comece. Depois ouça a gravação e confira: deu para identificar presente, passado e futuro? Tem um projeto concreto? O final foi firme? Grave de novo até ficar natural (não decorado palavra por palavra: decore a <em>estrutura</em>).</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver o checklist para ouvir a sua gravação</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <ul>
+              <li>Começou pelo <strong>presente</strong> (o que eu faço hoje), não pela infância?</li>
+              <li>Citou <strong>pelo menos um projeto</strong> pelo nome, com a tecnologia?</li>
+              <li>Ligou uma experiência anterior a uma <strong>habilidade útil</strong>?</li>
+              <li>Disse <strong>por que esta vaga</strong>?</li>
+              <li>Ficou entre <strong>60 e 90 segundos</strong>?</li>
+              <li>Teve muleta repetida ("né", "tipo", "então")? Uma ou outra é normal; dez é treino.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:26px">📹 Entrevista simulada: "Me fala um pouco sobre você?"</h3>
+      <p>A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar. Primeiro o Beto responde mal; depois, rebobina e responde bem.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-fale-sobre-voce" aria-labelledby="v-entrevista-fale-sobre-voce"><video controls preload="none" playsinline poster="video/entrevista-fale-sobre-voce-capa.jpg" width="1920" height="1080"><source src="video/entrevista-fale-sobre-voce.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-fale-sobre-voce"><b>📹 Entrevista simulada · Entrevista simulada · fale sobre você</b> (1 min 28 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, pra começar: me fala um pouco sobre você.</li><li><strong>Beto (candidato):</strong> Então, desde criança eu gostava de videogame. Aí fiz um técnico em eletrônica, depois trabalhei numa loja de celular...</li><li><strong>Beto (candidato):</strong> Aí entrei na faculdade, tranquei, voltei... e hoje tô meio que estudando Java, vendo o que aparece.</li><li><strong>Tico (narrador):</strong> Pausa! Ele começou na infância, foi pulando de assunto e fechou com vendo o que aparece.</li><li><strong>Tico (narrador):</strong> A Lia ainda não sabe o que ele faz hoje, o que já construiu, nem por que quer esta vaga.</li><li><strong>Beto (candidato):</strong> Hoje eu sou dev em formação, focado em back-end com Java e Spring, e estudo Angular pra entender a ponta toda.</li><li><strong>Beto (candidato):</strong> No curso eu construí uma API de produtos com testes. E antes trabalhei com atendimento, o que me ensinou a ouvir o cliente.</li><li><strong>Beto (candidato):</strong> Agora eu quero entrar num time de produto, aprender com gente experiente e crescer em Java. Por isso me candidatei.</li><li><strong>Tico (narrador):</strong> Agora sim! Presente, passado e futuro, em menos de um minuto. E tudo verdade, sem inflar nada.</li><li><strong>Lia (tech lead):</strong> Gostei. Me conta mais dessa API de produtos?</li><li><strong>Tico (narrador):</strong> A regra: presente, passado, futuro. E termine deixando uma porta aberta para a próxima pergunta.</li></ol></details></figure>
+      <div class="analise">
+        <div class="mal">
+          <h4>❌ Tentativa 1: o que deu errado</h4>
+          <ol>
+            <li><strong>Começou na infância</strong> ("desde criança eu gostava de videogame"). A Lia perguntou do profissional.</li>
+            <li><strong>Pulou de assunto sem fio:</strong> técnico, loja, faculdade, trancou, voltou. Nada ligava uma coisa à outra nem à vaga.</li>
+            <li><strong>Fechou com "vendo o que aparece".</strong> Soa como quem não escolheu esta vaga: qualquer uma serve.</li>
+          </ol>
+        </div>
+        <div class="bem">
+          <h4>✅ Tentativa 2: o que deu certo</h4>
+          <ol>
+            <li><strong>Presente:</strong> "dev em formação, focado em back-end com Java e Spring". Em uma frase, a Lia sabe quem ele é.</li>
+            <li><strong>Passado útil:</strong> a API de produtos do curso e o atendimento, ligado a uma habilidade (ouvir o cliente). Sem inflar nada.</li>
+            <li><strong>Futuro e porta aberta:</strong> disse o que procura, e a Lia puxou exatamente o fio que ele deixou: "me conta mais dessa API?".</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 7. STAR ═══════════════ -->
+  <section class="step-section" id="star">
+    <div class="step-header">
+      <div class="step-number sn-green">7</div>
+      <div>
+        <div class="step-title">Três histórias no método STAR</div>
+        <div class="step-sub">o formato que transforma "eu sou dedicado" em prova</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o boletim de ocorrência</div>
+        <p>Quando alguém registra uma ocorrência, o atendente não quer ouvir "foi horrível, eu sou uma pessoa muito azarada". Ele pergunta: <strong>onde e quando foi? O que você estava fazendo? O que você fez? Como terminou?</strong> Com essas quatro respostas, qualquer pessoa entende o que aconteceu.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O método STAR</div>
+        <p>STAR é uma sigla em inglês para as quatro partes de uma boa história de trabalho. Ele é usado para responder perguntas <strong>comportamentais</strong>, aquelas que começam com "me conta de uma vez em que...":</p>
+        <div class="keyword-grid">
+          <div class="keyword-chip"><span class="emoji">📍</span><span class="kw-name">S · Situação</span><span class="kw-desc">onde e quando: o contexto em 1 ou 2 frases</span></div>
+          <div class="keyword-chip"><span class="emoji">🎯</span><span class="kw-name">T · Tarefa</span><span class="kw-desc">qual era o SEU papel ou o problema que você tinha</span></div>
+          <div class="keyword-chip"><span class="emoji">🛠️</span><span class="kw-name">A · Ação</span><span class="kw-desc">o que VOCÊ fez, passo a passo (a maior parte)</span></div>
+          <div class="keyword-chip"><span class="emoji">🏁</span><span class="kw-name">R · Resultado</span><span class="kw-desc">como terminou e o que você aprendeu</span></div>
+        </div>
+        <p>(Em inglês: <em>Situation, Task, Action, Result</em>.) A parte mais importante é a <strong>Ação</strong>, e ela precisa ter "eu" no centro: "eu listei", "eu conversei", "eu testei". Se a história é toda "a gente fez", quem entrevista não sabe qual foi a sua parte.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 O STAR se encaixando numa história real">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="50" data-y="12" data-brilha="1">🧑‍💼<b>"Me conta de um feedback difícil que você recebeu."</b></div>
+          <div class="ator caixa" data-x="14" data-y="86" data-pos="2:14,48" data-apaga="1" data-brilha="2,6">📍<b>S</b><small>situação</small></div>
+          <div class="ator caixa" data-x="38" data-y="86" data-pos="3:38,48" data-apaga="1-2" data-brilha="3,6">🎯<b>T</b><small>tarefa</small></div>
+          <div class="ator caixa" data-x="62" data-y="86" data-pos="4:62,48" data-apaga="1-3" data-brilha="4,6">🛠️<b>A</b><small>ação</small></div>
+          <div class="ator caixa" data-x="86" data-y="86" data-pos="5:86,48" data-apaga="1-4" data-brilha="5,6">🏁<b>R</b><small>resultado</small></div>
+          <div class="ator rotulo" data-x="50" data-y="30" data-passos="2-7" data-troca="6:✅ história completa + o que aprendi;7:⏱️ uns 90 s · a Ação é a maior parte">montando a história...</div>
+          <div class="ator pacote verde" data-x="50" data-y="78" data-passos="6-7">💡 aprendi</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A pergunta chega. As quatro peças do STAR estão soltas lá embaixo. Em vez de responder "eu lido bem com feedback", você vai <b>contar uma vez em que isso aconteceu</b>.</li>
+          <li><b>S, Situação:</b> "No projeto em grupo da faculdade, eu mandei meu código para revisão de um colega mais experiente e voltou com catorze comentários."</li>
+          <li><b>T, Tarefa:</b> "Eu precisava corrigir tudo até o fim da semana. E confesso que, na hora, fiquei chateado."</li>
+          <li><b>A, Ação:</b> "Em vez de discutir comentário por comentário, pedi vinte minutos de conversa, entendi o padrão por trás deles e montei um checklist para mim."</li>
+          <li><b>R, Resultado:</b> "Corrigi no prazo, e a revisão seguinte voltou com três comentários. Uso esse checklist até hoje antes de mandar código para revisão."</li>
+          <li>As quatro peças encaixadas, mais <b>o que você aprendeu</b>: "feedback sobre o código não é sobre mim". Essa frase final mostra maturidade.</li>
+          <li>Tamanho certo: <b>uns 90 segundos</b>. Situação e tarefa rápidas; a <b>ação</b> ocupa a maior parte, porque é ali que você aparece.</li>
+        </ol>
+      </div>
+
+      <h3>📚 Monte o seu banco de 3 histórias</h3>
+      <p>Você não precisa de uma história para cada pergunta possível. Com <strong>3 histórias reais bem ensaiadas</strong>, dá para responder a maioria das perguntas comportamentais, só mudando o ângulo. Escolha:</p>
+      <ol class="steps">
+        <li><strong>Uma história de dificuldade técnica:</strong> um bug difícil, algo que você aprendeu do zero com prazo.</li>
+        <li><strong>Uma história com pessoas:</strong> trabalho em grupo, um desentendimento, um feedback, ajudar alguém.</li>
+        <li><strong>Uma história de erro seu:</strong> algo que deu errado por sua causa, como você corrigiu e o que mudou depois.</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        Não tem experiência como dev? As histórias podem vir de projetos de curso, faculdade, trabalho voluntário, de um emprego em outra área ou de um projeto pessoal. O que importa é ser <strong>real</strong> e mostrar como você age. "No meu trabalho no atendimento, um cliente..." é uma ótima situação.
+      </div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        Nunca conte a história de outra pessoa como se fosse sua, nem "aumente" o resultado. Pergunta comportamental tem sempre um segundo fio ("e o que você faria diferente?", "como o seu colega reagiu?"), e história inventada não aguenta o segundo fio.
+      </div></div>
+
+      <div class="relampago" data-min="2" data-titulo="⚡ Conte uma história STAR · 2 minutos">
+        <p><strong>Em voz alta, 2 minutos:</strong> responda "me conta de uma vez em que você teve que aprender algo novo rápido". Use uma história SUA. Antes de começar, anote no papel uma palavra para cada letra: S, T, A, R.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo (adapte, não copie)</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <div class="talk-box" style="margin:0">
+              <div class="talk-title">🎤 Resposta-modelo</div>
+              <div class="talk-quote"><strong>S:</strong> No curso, a gente tinha duas semanas para entregar um front em Angular consumindo a nossa API, e eu nunca tinha usado Angular. <strong>T:</strong> Eu fiquei com a tela de listagem e cadastro de produtos. <strong>A:</strong> Eu fiz o tutorial oficial nos dois primeiros dias, só a parte de componentes e serviços, e depois comecei pela tela mais simples, a de listagem. Quando travei no formulário, separei o problema num projeto pequeno até entender, e só aí trouxe para o projeto. <strong>R:</strong> Entreguei as duas telas no prazo. E aprendi que, para algo novo, eu rendo mais estudando só o necessário e indo logo para a prática.</div>
+              <div class="talk-why"><strong>Por que funciona:</strong> mostra um método de aprender (que é o que a pergunta quer descobrir), não só o resultado.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 8. VIDEOCHAMADA ═══════════════ -->
+  <section class="step-section" id="videochamada">
+    <div class="step-header">
+      <div class="step-number sn-blue">8</div>
+      <div>
+        <div class="step-title">Videochamada sem susto</div>
+        <div class="step-sub">checklist técnico, etiqueta e o que fazer se a internet cair</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o palco do show</div>
+        <p>Antes de um show, a equipe testa som, luz e microfone horas antes, para que o artista só precise se preocupar com a música. Ninguém lembra de um show em que o som funcionou; todo mundo lembra daquele em que o microfone falhou.</p>
+        <p>Na entrevista online, <strong>você é o artista e a equipe técnica ao mesmo tempo</strong>. Teste tudo antes, para na hora só pensar nas respostas.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Por que isso importa tanto</div>
+        <p>Quase todo processo para dev hoje tem pelo menos uma etapa por videochamada. Problemas técnicos não reprovam ninguém sozinhos, mas <strong>roubam minutos e tranquilidade</strong>: você chega na pergunta técnica já nervoso porque passou 5 minutos sem áudio. E uma imagem escura, um som com eco ou notificações apitando passam a impressão de pouco cuidado, mesmo que não seja verdade.</p>
+      </div>
+
+      <div class="dupla">
+        <div class="neutro">
+          <h4>🔧 Na véspera</h4>
+          <ul>
+            <li><strong>Teste a ferramenta</strong> (o link que mandaram): instale, entre numa sala de teste, confira câmera e microfone.</li>
+            <li><strong>Nome certo na tela:</strong> seu nome e sobrenome, não "Notebook do Primo".</li>
+            <li><strong>Câmera na altura dos olhos:</strong> apoie o notebook em livros. Câmera de baixo para cima mostra o teto e o queixo.</li>
+            <li><strong>Luz de frente</strong> (janela ou luminária atrás da câmera). Luz atrás de você deixa seu rosto escuro.</li>
+            <li><strong>Fundo neutro</strong> ou desfoque ligado.</li>
+            <li><strong>Salve o contato do recruiter</strong> (e-mail ou telefone) para o caso de algo dar errado.</li>
+          </ul>
+        </div>
+        <div class="neutro">
+          <h4>⏰ No dia</h4>
+          <ul>
+            <li><strong>Fone com microfone</strong>: evita eco e barulho da casa.</li>
+            <li><strong>Notificações desligadas</strong> no computador e no celular (modo "não perturbe").</li>
+            <li><strong>Feche abas e programas</strong> que pesam a internet ou que você não quer compartilhar sem querer na tela.</li>
+            <li><strong>Carregador na tomada</strong>, internet testada; se der, cabo em vez de wi-fi.</li>
+            <li><strong>Água, papel e caneta</strong> ao lado. Anotar a pergunta ajuda a não perder o fio.</li>
+            <li><strong>Entre 5 minutos antes</strong>, com câmera e microfone já testados.</li>
+          </ul>
+        </div>
+        <div class="neutro">
+          <h4>🗣️ Durante</h4>
+          <ul>
+            <li><strong>Olhe para a câmera</strong> quando estiver falando; olhar para a tela é normal enquanto escuta.</li>
+            <li><strong>Postura e expressão:</strong> sentado direito, rosto e mãos visíveis, sorriso na hora certa. A câmera "apaga" metade da energia: fale um pouco mais animado do que falaria pessoalmente.</li>
+            <li><strong>Pausa antes de responder</strong> é permitida: "boa pergunta, deixa eu pensar um segundo".</li>
+            <li><strong>Microfone no mudo</strong> só se houver barulho; lembre de tirar antes de falar.</li>
+            <li><strong>Não leia respostas</strong> em outra aba: o movimento dos olhos aparece, e quem entrevista percebe.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Isso ajuda ou atrapalha na videochamada?" data-sub="Clique numa carta e depois no balde certo.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="ajuda"><span class="cl-balde-nome">👍 Ajuda</span></div>
+          <div class="cl-balde" data-b="atrapalha"><span class="cl-balde-nome">👎 Atrapalha</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="ajuda" data-porque="a pessoa vê seu rosto de frente, como numa conversa." data-dica="Pense em como seu rosto aparece na tela.">Câmera na altura dos olhos</button>
+          <button class="cl-carta" data-b="atrapalha" data-porque="contraluz: a câmera escurece seu rosto e só mostra a janela." data-dica="Luz atrás de você deixa o rosto escuro.">Janela com sol bem atrás de você</button>
+          <button class="cl-carta" data-b="ajuda" data-porque="sem eco e sem o barulho da casa entrando." data-dica="Pense no eco e no barulho.">Fone com microfone</button>
+          <button class="cl-carta" data-b="atrapalha" data-porque="apitos e pop-ups tiram a sua atenção e a de quem entrevista." data-dica="Imagine um apito no meio da sua resposta.">Notificações do celular e do computador ligadas</button>
+          <button class="cl-carta" data-b="ajuda" data-porque="dá tempo de resolver qualquer problema sem atrasar." data-dica="E se a ferramenta pedir atualização na hora?">Entrar 5 minutos antes, com o link já testado</button>
+          <button class="cl-carta" data-b="atrapalha" data-porque="a primeira impressão é o seu nome; use nome e sobrenome." data-dica="O que a pessoa lê antes de ver seu rosto?">Nome na tela: "Notebook do Primo"</button>
+          <button class="cl-carta" data-b="atrapalha" data-porque="o movimento dos olhos aparece, e soa como decoreba ou cola." data-dica="O olhar de quem lê aparece na câmera.">Ler respostas prontas numa outra aba</button>
+          <button class="cl-carta" data-b="ajuda" data-porque="anotar a pergunta ajuda a não perder o fio, e a água ajuda na voz." data-dica="O que ajuda numa conversa longa?">Copo d'água, papel e caneta do lado</button>
+          <button class="cl-carta" data-b="ajuda" data-porque="olhar a câmera é o equivalente a olhar nos olhos." data-dica="Onde ficam 'os olhos' de quem está do outro lado?">Olhar para a câmera enquanto fala</button>
+          <button class="cl-carta" data-b="atrapalha" data-porque="tira a atenção do que importa. Desfoque ou parede lisa resolvem." data-dica="Para onde vai o olhar de quem entrevista?">Fundo com cama desfeita e roupa no varal</button>
+        </div>
+      </div>
+
+      <h3>📶 E se a internet cair?</h3>
+      <p>Acontece com todo mundo, inclusive com quem entrevista. O que avalia você não é a queda, é <strong>como você reage</strong>:</p>
+      <ol class="steps">
+        <li><strong>Tente voltar</strong> pelo mesmo link. Se o wi-fi caiu, use o roteador do celular.</li>
+        <li><strong>Avise em até 2 minutos</strong> pelo contato que você salvou: "Minha internet caiu, estou tentando voltar pelo celular. Se preferir, podemos remarcar."</li>
+        <li><strong>Ao voltar, retome sem drama:</strong> "Desculpe pela queda. Eu estava falando sobre a API de produtos; posso continuar de onde parei?"</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        Calma e comunicação rápida diante de um imprevisto são exatamente o que um time quer ver quando algo cai em produção. Uma queda de internet bem resolvida pode até contar a seu favor.
+      </div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> No meio da entrevista, sua internet cai. Você consegue voltar 4 minutos depois. O que fazer?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Não voltar: a entrevista já está perdida.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Avisar pelo contato salvo que está voltando, entrar de novo, pedir desculpas uma vez e retomar de onde parou.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Voltar e passar alguns minutos explicando em detalhe o problema do provedor.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Voltar sem comentar nada, como se nada tivesse acontecido.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Imprevisto acontece. Avisar rápido, voltar e retomar com tranquilidade mostra comunicação e calma, que é o que importa."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 9. TÉCNICA DA PONTE ═══════════════ -->
+  <section class="step-section" id="ponte">
+    <div class="step-header">
+      <div class="step-number sn-mint">9</div>
+      <div>
+        <div class="step-title">🌉 A técnica da ponte</div>
+        <div class="step-sub">o formato de toda resposta técnica deste material</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: quem visitou a cidade × quem leu o folheto</div>
+        <p>Duas pessoas falam de uma cidade. A primeira recita: "capital do estado, 2 milhões de habitantes, principais atrações: praia, mercado e centro histórico". A segunda conta: "o que mais me surpreendeu foi o ônibus: achei que ia me perder, e em dois dias já andava sozinho". Qual das duas <strong>esteve lá</strong>?</p>
+        <p>Entrevista técnica é isso: quem pergunta está tentando descobrir se você <em>visitou</em> a tecnologia ou só leu o folheto.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Três passos, sempre na mesma ordem</div>
+        <ol>
+          <li><strong>Conceito em 1 frase</strong>, com suas palavras. Mostra que você sabe o que é.</li>
+          <li><strong>A ponte: "na prática, quando eu..."</strong> Liga o conceito a algo que VOCÊ fez: projeto do curso, faculdade, estágio, projeto pessoal. Por menor que seja.</li>
+          <li><strong>Resultado ou aprendizado.</strong> O que funcionou, o que você aprendeu, o que faria diferente.</li>
+        </ol>
+        <p>A ponte inteira cabe em <strong>30 a 90 segundos</strong>. Depois, pare e deixe quem entrevista puxar o próximo fio. Conversa boa é pingue-pongue, não palestra.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A ponte montando uma resposta">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="50" data-y="14" data-brilha="1">👩‍💻<b>"Você já escreveu testes unitários?"</b></div>
+          <div class="ator caixa" data-x="18" data-y="56" data-passos="2-6" data-brilha="2">1️⃣<b>Conceito</b><small>1 frase</small></div>
+          <div class="ator caixa" data-x="50" data-y="56" data-passos="3-6" data-brilha="3" data-apaga="5" data-treme="5">2️⃣<b>Na prática, eu...</b><small>o que EU fiz</small></div>
+          <div class="ator caixa" data-x="82" data-y="56" data-passos="4-6" data-brilha="4">3️⃣<b>Resultado</b><small>aprendizado</small></div>
+          <div class="ator rotulo" data-x="50" data-y="80" data-passos="4-6" data-troca="5:sem o meio, vira decoreba;6:🌉 ponte inteira: 30 a 90 s">🌉 a ponte está de pé</div>
+          <div class="ator pacote verde" data-x="50" data-y="94" data-passos="6">👩‍💻 "Me conta mais desse bug?"</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A tech lead pergunta: <b>"Você já escreveu testes unitários?"</b> Responder só "sim" fecha a conversa; recitar a definição soa decorado. Vamos montar a ponte.</li>
+          <li><b>Conceito em 1 frase:</b> "Teste unitário testa uma parte pequena do código, isolada, para pegar erro cedo e sem precisar subir o sistema inteiro."</li>
+          <li><b>A ponte:</b> "Na prática, na API de produtos do curso, eu escrevi testes para a regra de preço do service, com JUnit."</li>
+          <li><b>Resultado:</b> "Um desses testes pegou um bug: o sistema aceitava preço negativo. Desde então eu escrevo o teste da regra antes de mexer nela."</li>
+          <li>Tire o passo do meio e veja: sobra conceito + conclusão genérica. <b>Sem a ponte, a resposta vira decoreba</b>, e quem entrevista não sabe se você já fez.</li>
+          <li>Com as três partes, a resposta tem uns 40 segundos e termina com um gancho. A tech lead puxa o fio que <b>você</b> escolheu: o bug.</li>
+        </ol>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 A resposta inteira, com as três partes coloridas</div>
+        <div class="talk-quote"><span class="fala-p1">Teste unitário testa uma parte pequena do código, isolada, para pegar erro cedo sem subir o sistema inteiro.</span> <span class="fala-p2">Na prática, na API de produtos que fiz no curso, escrevi testes com JUnit para a regra de preço do service.</span> <span class="fala-p3">Um deles pegou um bug: o sistema aceitava preço negativo. Desde então, escrevo o teste da regra antes de mexer nela.</span></div>
+        <div class="ponte-legenda"><span class="l1">1 · conceito</span><span class="l2">2 · a ponte para o que eu fiz</span><span class="l3">3 · resultado / aprendizado</span></div>
+        <div class="talk-why"><strong>Por que funciona:</strong> prova que você sabe (passo 1), que já usou (passo 2) e que aprendeu algo com isso (passo 3). E é curta o suficiente para virar conversa.</div>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO responder</div>
+        <div class="robot-quote">"Teste unitário é um tipo de teste de software que verifica unidades individuais de código-fonte, como métodos e classes, de forma isolada, garantindo que cada unidade funcione conforme especificado, geralmente utilizando frameworks como JUnit e Mockito, seguindo a pirâmide de testes..."</div>
+      </div>
+      <p class="text-dim" style="font-size:.9rem">Está tudo certo, e não serve para nada: parece lido, não diz se você já fez, e não deixa gancho para a conversa continuar.</p>
+
+      <div class="concept">
+        <div class="concept-title">📘 Tamanho de resposta: o semáforo</div>
+        <ul>
+          <li>🟢 <strong>30 a 90 segundos:</strong> o ideal para a maioria das perguntas técnicas.</li>
+          <li>🟡 <strong>Até uns 2 minutos:</strong> ok para "me conta um projeto" ou uma história STAR.</li>
+          <li>🔴 <strong>Mais de 3 minutos:</strong> você virou palestra. Pare, resuma em uma frase e pergunte: "quer que eu aprofunde em alguma parte?".</li>
+        </ul>
+        <p>E o oposto também é ruim: "Você conhece Docker?" "Conheço." (silêncio). Toda pergunta de sim ou não é um convite para uma ponte curta.</p>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        O passo 2 só funciona com <strong>experiência real</strong>. Se você não fez, não invente: pule para a seção seguinte, que mostra o que dizer quando não tem o "na prática, eu".
+      </div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A pergunta foi "o que é uma API REST?". Qual resposta usa a técnica da ponte?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"REST é um estilo arquitetural definido por Roy Fielding em 2000, com seis restrições: cliente-servidor, stateless, cache..."</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Conheço sim, já usei bastante."</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">"É um jeito de expor dados por HTTP, com recursos e verbos. Na minha API de produtos, fiz GET e POST em /produtos; aprendi a devolver 201 quando cria."</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Depende muito do contexto, cada empresa faz de um jeito."</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Conceito em uma frase, o que você fez (a API de produtos) e o que aprendeu (o 201). As outras são decoreba, resposta vazia ou fuga."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 10. QUANDO VOCÊ NÃO SABE ═══════════════ -->
+  <section class="step-section" id="nao-sei">
+    <div class="step-header">
+      <div class="step-number sn-yellow">10</div>
+      <div>
+        <div class="step-title">Quando você não sabe</div>
+        <div class="step-sub">o "não sei" honesto que ganha ponto, e por que inventar derruba</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o GPS que admite "recalculando"</div>
+        <p>Um GPS que erra a rota e diz "recalculando" continua confiável: você sabe que ele vai achar outro caminho. Agora imagine um GPS que, quando não conhece a rua, <strong>inventa uma</strong>. Na primeira vez que você bater num muro, nunca mais confia nele, nem nas rotas que estavam certas.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 A fórmula em três partes</div>
+        <p>Vai acontecer: uma pergunta sobre algo que você nunca usou. Existe uma resposta que <strong>ganha pontos</strong> mesmo começando com "não":</p>
+        <div class="keyword-grid">
+          <div class="keyword-chip"><span class="emoji">🙋</span><span class="kw-name">1. Diga, direto</span><span class="kw-desc">"Em projeto ainda não usei." Sem enrolar, sem pedir desculpas três vezes.</span></div>
+          <div class="keyword-chip"><span class="emoji">🧭</span><span class="kw-name">2. O que você sabe que encosta</span><span class="kw-desc">o conceito que estudou ou algo parecido que já usou</span></div>
+          <div class="keyword-chip"><span class="emoji">🗺️</span><span class="kw-name">3. Como chegaria lá</span><span class="kw-desc">o raciocínio ou o primeiro passo que você daria</span></div>
+        </div>
+        <p>Por que isso funciona? Porque no trabalho real você vai encontrar coisas que não conhece <strong>toda semana</strong>. Quem entrevista quer ver como você age nesse momento. Um time depende de gente que diz "não sei" quando não sabe: fingir que sabe, em produção, derruba sistema.</p>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO responder (inventar e se enrolar)</div>
+        <div class="robot-quote">"Kafka? Ah, sim, já usei bastante... a gente mandava as mensagens pra lá e... funcionava, né. Era o pessoal da infra que cuidava dos detalhes."</div>
+      </div>
+      <p class="text-dim" style="font-size:.9rem">Basta uma pergunta de detalhe ("quantas partições tinha o tópico?") e o silêncio responde tudo. Pior: agora quem entrevista desconfia de <strong>todas</strong> as outras respostas. Duas reprovações pelo preço de uma.</p>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Kafka em projeto eu ainda não usei. Estudei o conceito: o produtor publica mensagens num tópico e os consumidores leem no ritmo deles, e a mensagem fica guardada mesmo depois de lida. No curso eu usei uma fila com RabbitMQ, então a ideia de um serviço não esperar o outro eu já vi funcionando. Se eu precisasse usar Kafka amanhã, começaria subindo um ambiente local e fazendo um produtor e um consumidor simples.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> honesto na primeira frase, mostra estudo de verdade no meio, liga a algo que fez e termina com um plano. É o retrato de alguém que aprende.</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        <strong>Pense em voz alta</strong> quando a pergunta for de raciocínio: "não conheço esse comando, mas pelo nome imagino que... eu confirmaria na documentação". Raciocínio à mostra é quase tão bom quanto saber a resposta. E <strong>pergunte para esclarecer</strong> quando não entender a pergunta: "você está falando do lado do banco ou da API?". Isso não é fraqueza; é o que um bom dev faz antes de começar qualquer tarefa.
+      </div></div>
+
+      <h3 style="margin-top:26px">📹 Entrevista simulada: "Você já trabalhou com Kafka?"</h3>
+      <p>Kafka é um diferencial típico dessas vagas, e o Beto nunca usou. Veja a diferença entre inventar e ser honesto.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-nao-sei" aria-labelledby="v-entrevista-nao-sei"><video controls preload="none" playsinline poster="video/entrevista-nao-sei-capa.jpg" width="1920" height="1080"><source src="video/entrevista-nao-sei.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-nao-sei"><b>📹 Entrevista simulada · Entrevista simulada · quando você não sabe</b> (1 min 25 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! Hoje a Lia vai perguntar uma coisa que o Beto ainda não domina.</li><li><strong>Lia (tech lead):</strong> Beto, você já trabalhou com Kafka?</li><li><strong>Beto (candidato):</strong> Já, já! Usei bastante. A gente mandava as mensagens pra lá e... funcionava, né.</li><li><strong>Lia (tech lead):</strong> Legal! E quantas partições tinha o tópico de vocês?</li><li><strong>Beto (candidato):</strong> Ah... umas... várias? Depende, né. Era o pessoal da infra que via isso.</li><li><strong>Tico (narrador):</strong> Pausa! Ele inventou experiência. Bastou uma pergunta de detalhe e a história caiu.</li><li><strong>Tico (narrador):</strong> E agora a Lia desconfia de tudo o que ele disse antes. Inventar custa a entrevista inteira.</li><li><strong>Beto (candidato):</strong> Em projeto real, ainda não. Estudei o básico: o produtor publica num tópico, e os consumidores leem no ritmo deles.</li><li><strong>Beto (candidato):</strong> No curso eu usei uma fila com RabbitMQ, então a ideia de não esperar a resposta eu já vi. Kafka é o próximo da lista.</li><li><strong>Tico (narrador):</strong> Agora sim! Honesto na primeira frase, mostrou o que estudou e ligou ao que já fez de verdade.</li><li><strong>Lia (tech lead):</strong> Gostei da sinceridade. E como você estudaria Kafka na primeira semana?</li><li><strong>Tico (narrador):</strong> A regra: não sei, mas sei isto, e chegaria lá assim. Nunca invente experiência.</li></ol></details></figure>
+      <div class="analise">
+        <div class="mal">
+          <h4>❌ Tentativa 1: o que deu errado</h4>
+          <ol>
+            <li><strong>Inventou experiência:</strong> "já usei bastante". Ele nunca usou.</li>
+            <li><strong>Caiu na primeira pergunta de detalhe:</strong> não soube dizer nada sobre partições e jogou a culpa "no pessoal da infra".</li>
+            <li><strong>Perdeu a confiança:</strong> a partir daí, a Lia passa a duvidar de tudo o que ele disse antes, inclusive do que era verdade.</li>
+          </ol>
+        </div>
+        <div class="bem">
+          <h4>✅ Tentativa 2: o que deu certo</h4>
+          <ol>
+            <li><strong>Honesto logo na primeira frase:</strong> "em projeto real, ainda não".</li>
+            <li><strong>Mostrou que estudou:</strong> produtor, tópico, consumidor, cada um no seu ritmo. Termos certos, ditos com simplicidade.</li>
+            <li><strong>Ligou ao que já fez:</strong> a fila com RabbitMQ no curso. A Lia gostou tanto que puxou uma pergunta sobre como ele aprenderia, e essa ele sabe responder.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Perguntam sobre Kubernetes, que você só viu num vídeo. Qual é a melhor resposta?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Usei sim, em vários projetos." (dá para estudar depois, se passar)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Não sei." E esperar a próxima pergunta.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">"Ainda não usei. Pelo que estudei, ele gerencia containers em várias máquinas. Docker eu já usei; começaria por aí para aprender."</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">"Isso é coisa de DevOps, dev não precisa saber."</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Perfeito!" data-wrong="Quase!" data-explain="Honestidade + o que você sabe que encosta (Docker) + como chegaria lá. Inventar cai na primeira pergunta de detalhe; 'não sei' seco desperdiça a chance; desqualificar a pergunta soa arrogante."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 11. TESTE PRÁTICO E LIVE CODING ═══════════════ -->
+  <section class="step-section" id="live-coding">
+    <div class="step-header">
+      <div class="step-number sn-purple">11</div>
+      <div>
+        <div class="step-title">Teste prático e live coding</div>
+        <div class="step-sub">pensar em voz alta e perguntar antes de sair codando</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o exame de direção</div>
+        <p>No exame prático de direção, o avaliador não olha só se você chegou ao destino. Ele observa se você olhou o retrovisor, deu seta, respeitou a faixa. Dá para chegar ao destino e reprovar; e dá para errar uma baliza e passar, se o resto mostrou segurança.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Os três formatos e o que cada um avalia</div>
+        <ul>
+          <li><strong>Live coding:</strong> você programa ao vivo, compartilhando a tela. Avalia raciocínio, comunicação e como você reage quando trava.</li>
+          <li><strong>Desafio para casa:</strong> um pequeno projeto com prazo (alguns dias). Avalia organização, testes, README e se você entendeu o pedido. Geralmente vira conversa depois: você vai precisar explicar cada decisão.</li>
+          <li><strong>Case:</strong> um problema para discutir sem código ("como você faria uma tela de pedidos?"). Avalia visão de ponta a ponta e capacidade de fazer perguntas.</li>
+        </ul>
+      </div>
+      <h3>🧭 O roteiro do live coding, em 5 passos</h3>
+      <ol class="steps">
+        <li><strong>Repita o problema com suas palavras</strong>: "então eu recebo uma lista de pedidos e preciso devolver o total por cliente, certo?"</li>
+        <li><strong>Pergunte para esclarecer</strong>: "a lista pode vir vazia? Pode ter cliente repetido?". Quem pergunta antes erra menos depois.</li>
+        <li><strong>Diga o plano antes de digitar</strong>: "vou percorrer a lista e ir somando num mapa por cliente".</li>
+        <li><strong>Pense em voz alta enquanto escreve</strong>: "aqui eu preciso tratar o caso vazio...". Silêncio longo deixa quem assiste sem saber se você está pensando ou travado.</li>
+        <li><strong>Teste com um exemplo</strong> no fim, e diga o que melhoraria com mais tempo.</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        Travou? Diga: "travei nesta parte; vou tentar por outro caminho" ou "posso fazer a versão simples primeiro e melhorar depois?". Pedir uma dica também vale; muitas vezes quem entrevista está esperando isso para ver como você usa a ajuda.
+      </div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        No desafio para casa, se você usar IA para ajudar, tudo bem quando a vaga permite, mas <strong>você precisa saber explicar cada linha</strong>. A conversa seguinte costuma ser "por que você fez assim?". Código que você não entende vira a pergunta mais difícil da entrevista.
+      </div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim (no começo de um live coding)</div>
+        <div class="talk-quote">Deixa eu ver se entendi: eu recebo os pedidos e devolvo o total por cliente. Antes de começar, duas perguntas: a lista pode vir vazia? E se o valor vier nulo, eu ignoro ou trato como erro? Meu plano é percorrer a lista e ir somando por cliente. Vou fazer a versão simples primeiro e depois a gente vê os casos de borda.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> em 20 segundos você mostrou que entende o problema, pensa nos casos difíceis e se organiza. Quem assiste já tem o que anotar antes da primeira linha de código.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 12. COMPORTAMENTAIS ═══════════════ -->
+  <section class="step-section" id="comportamental">
+    <div class="step-header">
+      <div class="step-number sn-red">12</div>
+      <div>
+        <div class="step-title">Perguntas comportamentais</div>
+        <div class="step-sub">os 7 temas que mais aparecem e o que cada um quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Pergunta comportamental é aquela que pede uma <strong>situação que aconteceu</strong>: "me conta de uma vez em que...". A ideia por trás é simples: o jeito como você agiu no passado é a melhor pista de como vai agir no time. Por isso adjetivos ("sou proativo") não valem nada aqui, e histórias STAR valem muito.</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Tema</th><th>Como costuma vir</th><th>O que querem descobrir</th></tr>
+        <tr><td><strong>Conflito</strong></td><td>"Já discordou de alguém do time?"</td><td>Se você discorda com respeito, ouve o outro lado e busca solução, sem atacar pessoas.</td></tr>
+        <tr><td><strong>Erro</strong></td><td>"Me conta de um erro seu."</td><td>Se você assume, corrige e aprende. "Nunca errei" é a pior resposta.</td></tr>
+        <tr><td><strong>Prazo apertado</strong></td><td>"Uma vez em que o prazo apertou?"</td><td>Se você prioriza, avisa o risco cedo e entrega o essencial.</td></tr>
+        <tr><td><strong>Aprender rápido</strong></td><td>"Teve que aprender algo novo com pouco tempo?"</td><td>Qual é o seu método de aprender. Na vaga você vai aprender o tempo todo.</td></tr>
+        <tr><td><strong>Autonomia</strong></td><td>"O que você faz quando trava?"</td><td>Se você tenta sozinho com método e pede ajuda na hora certa, do jeito certo.</td></tr>
+        <tr><td><strong>Trabalho em equipe</strong></td><td>"Um projeto em grupo que deu certo (ou errado)?"</td><td>Qual foi a SUA parte e como você colabora.</td></tr>
+        <tr><td><strong>Feedback</strong></td><td>"Já recebeu uma crítica difícil?"</td><td>Se você escuta sem se defender e muda alguma coisa depois.</td></tr>
+      </table></div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Me conta de um erro que você cometeu."</div>
+        <div class="iq-body">
+          <p class="text-dim" style="font-size:.9rem">Escolha um erro <strong>real, de tamanho médio</strong> (nem catástrofe, nem "sou perfeccionista demais"), conte em STAR e gaste metade do tempo no que você mudou depois.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">No projeto final do curso, eu subi uma alteração no banco sem testar com os dados que já existiam, e a tela de produtos parou para o grupo inteiro numa tarde. Eu avisei o grupo assim que percebi, desfiz a alteração e refiz com um script testado numa cópia do banco. Desde então, eu sempre testo mudança de banco com dados reais antes, e aprendi que avisar rápido economiza mais tempo do que tentar consertar escondido.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> erro real, assumido sem desculpas, com ação concreta e uma mudança de hábito. É o que um time quer de quem vai mexer em produção.</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:26px">📹 Entrevista simulada: "Me conta de uma vez em que o prazo apertou."</h3>
+      <p>Aqui o erro do Beto é outro: ele não inventa nada, mas responde com adjetivos. Veja como o STAR muda tudo.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-comportamental-star" aria-labelledby="v-entrevista-comportamental-star"><video controls preload="none" playsinline poster="video/entrevista-comportamental-star-capa.jpg" width="1920" height="1080"><source src="video/entrevista-comportamental-star.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-comportamental-star"><b>📹 Entrevista simulada · Entrevista simulada · prazo apertado (STAR)</b> (1 min 29 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada, agora comportamental. A Lia quer ouvir uma história que aconteceu de verdade.</li><li><strong>Lia (tech lead):</strong> Beto, me conta de uma vez em que o prazo apertou. O que você fez?</li><li><strong>Beto (candidato):</strong> Ah, eu trabalho muito bem sob pressão. Sou focado, organizado e nunca perco prazo.</li><li><strong>Beto (candidato):</strong> Sempre dou um jeito, sabe? Eu me viro.</li><li><strong>Tico (narrador):</strong> Pausa! Ela pediu uma vez, e ele respondeu com adjetivos. Qualquer pessoa diz isso.</li><li><strong>Tico (narrador):</strong> Sem situação, sem ação, sem resultado. A Lia não tem nada para anotar.</li><li><strong>Beto (candidato):</strong> Na faculdade, faltando uma semana para a entrega do projeto em grupo, um colega saiu da equipe.</li><li><strong>Beto (candidato):</strong> Eu fiquei com a parte dele, a API de cadastro, além da minha.</li><li><strong>Beto (candidato):</strong> Listei o que era obrigatório, avisei o professor do risco no mesmo dia e fiz primeiro o essencial, com testes.</li><li><strong>Beto (candidato):</strong> Entregamos no prazo, com o principal funcionando. E aprendi a avisar o risco cedo, e não na véspera.</li><li><strong>Tico (narrador):</strong> Agora sim! Situação, tarefa, ação e resultado. É o método STAR, com uma história real dele.</li><li><strong>Lia (tech lead):</strong> Boa. E o que você faria diferente hoje?</li><li><strong>Tico (narrador):</strong> A regra: pediram uma vez, conte uma vez. Situação, tarefa, ação, resultado e o que aprendeu.</li></ol></details></figure>
+      <div class="analise">
+        <div class="mal">
+          <h4>❌ Tentativa 1: o que deu errado</h4>
+          <ol>
+            <li><strong>Respondeu com adjetivos:</strong> "focado, organizado, trabalho bem sob pressão". Qualquer candidato diz isso.</li>
+            <li><strong>Nenhuma situação real:</strong> a Lia pediu "uma vez em que" e não ouviu nenhuma vez.</li>
+            <li><strong>Nada para anotar:</strong> no fim, a Lia não tem um fato sequer para levar à reunião de decisão.</li>
+          </ol>
+        </div>
+        <div class="bem">
+          <h4>✅ Tentativa 2: o que deu certo</h4>
+          <ol>
+            <li><strong>Situação e tarefa claras:</strong> projeto da faculdade, uma semana, um colega saiu, ele assumiu a API de cadastro.</li>
+            <li><strong>Ação com o "eu" no centro:</strong> listou o obrigatório, avisou o risco no mesmo dia, fez o essencial com testes.</li>
+            <li><strong>Resultado + aprendizado:</strong> entregou no prazo e aprendeu a avisar o risco cedo. A Lia puxou o segundo fio ("o que faria diferente?"), e como a história é real, ele tem o que responder.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 13. SUAS PERGUNTAS ═══════════════ -->
+  <section class="step-section" id="suas-perguntas">
+    <div class="step-header">
+      <div class="step-number sn-blue">13</div>
+      <div>
+        <div class="step-title">Suas perguntas para quem entrevista</div>
+        <div class="step-sub">"você tem alguma pergunta para a gente?" nunca é só educação</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: visitar um apartamento para alugar</div>
+        <p>Quem visita um apartamento e não pergunta nada (nem sobre o condomínio, nem sobre o barulho, nem sobre a água) parece que não está interessado de verdade, ou que vai alugar qualquer coisa. Quem pergunta mostra que está imaginando morar ali.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Por que perguntar</div>
+        <p>No fim de quase toda etapa vem: "você tem alguma pergunta?". Responder "não, está tudo claro" soa como desinteresse. Uma boa pergunta mostra que você está se imaginando no time, e ainda te dá informação real para decidir. Leve <strong>3 perguntas prontas</strong> e use 1 ou 2, de acordo com quem está na sua frente.</p>
+      </div>
+      <div class="dupla">
+        <div class="sim">
+          <h4>✅ Para a tech lead ou alguém do time</h4>
+          <ul>
+            <li>"Como é um dia típico de quem entra nessa vaga?"</li>
+            <li>"Como funciona o código chegar até produção aqui? Tem revisão, testes automáticos?"</li>
+            <li>"O que uma pessoa nessa vaga precisa entregar nos primeiros 3 meses para vocês considerarem que foi bem?"</li>
+            <li>"Como o time ajuda quem está chegando a aprender o sistema?"</li>
+          </ul>
+        </div>
+        <div class="sim">
+          <h4>✅ Para o recruiter ou o gestor</h4>
+          <ul>
+            <li>"Quais são as próximas etapas do processo e em quanto tempo devo ter retorno?"</li>
+            <li>"Como funciona o acompanhamento e o feedback de quem é mais novo no time?"</li>
+            <li>"O que vocês mais valorizam em quem se dá bem nesse time?"</li>
+          </ul>
+        </div>
+        <div class="nao">
+          <h4>❌ Evite</h4>
+          <ul>
+            <li>Perguntar algo que está escrito na vaga (mostra que você não leu).</li>
+            <li>Abrir a conversa técnica com "quantos dias de folga eu tenho?". Benefícios são assunto legítimo, mas com o recruiter ou na proposta.</li>
+            <li>"Passei?" no fim da conversa: deixa a pessoa sem graça. Pergunte sobre as próximas etapas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 14. ERROS QUE DERRUBAM ═══════════════ -->
+  <section class="step-section" id="erros">
+    <div class="step-header">
+      <div class="step-number sn-red">14</div>
+      <div>
+        <div class="step-title">Erros que derrubam</div>
+        <div class="step-sub">nenhum deles é falta de conhecimento técnico, e todos têm conserto</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="redflags">
+        <div class="redflag"><b>❌ Inventar experiência</b><span>O maior de todos. Uma pergunta de detalhe desmonta a história, e todas as outras respostas ficam sob suspeita.</span></div>
+        <div class="redflag"><b>❌ Falar mal de empresa, chefe ou professor</b><span>Quem ouve pensa: "é assim que vai falar de nós". Critique situações com respeito, nunca pessoas.</span></div>
+        <div class="redflag"><b>❌ Responder com monossílabo</b><span>"Conhece Git?" "Conheço." Quem entrevista não quer arrancar resposta. Toda pergunta fechada pede uma ponte curta.</span></div>
+        <div class="redflag"><b>❌ Decoreba acelerada</b><span>Despejar a definição sem respirar, com medo de esquecer. Fale devagar, com pausas: quem sabe não tem pressa.</span></div>
+        <div class="redflag"><b>❌ Palestra de 5 minutos</b><span>Responder muito além do perguntado. Pare em 1 ou 2 minutos e ofereça: "quer que eu aprofunde?".</span></div>
+        <div class="redflag"><b>❌ Não ter nenhuma pergunta no fim</b><span>Soa como desinteresse. Leve 3 perguntas prontas.</span></div>
+        <div class="redflag"><b>❌ Não saber explicar o próprio projeto</b><span>Está no seu GitHub, então vai cair. Revise os projetos antes de toda entrevista.</span></div>
+        <div class="redflag"><b>❌ Atraso sem aviso</b><span>Imprevisto acontece; sumir não. Avise assim que souber, pelo contato do recruiter.</span></div>
+      </div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada erro ao que quem entrevista conclui" data-sub="O erro é o que você faz; a conclusão é o que fica anotado sobre você.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="mentir num detalhe contamina todas as outras respostas.">Diz que usou Kafka e não sabe nada sobre ele</li>
+          <li data-par="b" data-porque="falar mal do passado é a previsão de como você vai falar do time.">Reclama do antigo chefe por 2 minutos</li>
+          <li data-par="c" data-porque="quem só diz 'sim' obriga o outro a arrancar cada informação.">Responde "conheço" e fica em silêncio</li>
+          <li data-par="d" data-porque="o próprio projeto é o assunto mais fácil; não saber explicar acende alerta.">Não explica uma classe do próprio GitHub</li>
+          <li data-par="e" data-porque="sem perguntas, parece que qualquer vaga serve.">Diz "não tenho perguntas" no fim</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">"Não dá para confiar no que essa pessoa diz."</li>
+          <li data-par="b">"Vai falar assim do nosso time também."</li>
+          <li data-par="c">"Vou ter que arrancar informação dessa pessoa."</li>
+          <li data-par="d">"Será que foi ela mesma que fez?"</li>
+          <li data-par="e">"Parece que não está tão interessada na vaga."</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 15. DEPOIS ═══════════════ -->
+  <section class="step-section" id="depois">
+    <div class="step-header">
+      <div class="step-number sn-green">15</div>
+      <div>
+        <div class="step-title">Depois: agradecer, anotar e lidar com o "não"</div>
+        <div class="step-sub">a entrevista termina, o treino continua</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o atleta que assiste ao vídeo da partida</div>
+        <p>Depois de um jogo, ganhando ou perdendo, o atleta profissional assiste ao vídeo para ver onde errou. Quem só joga e nunca revê repete os mesmos erros por anos. Cada entrevista, aprovada ou não, é um vídeo da partida: <strong>a informação mais valiosa que você vai conseguir sobre o que estudar</strong>.</p>
+      </div>
+      <h3>1️⃣ Agradeça (no mesmo dia)</h3>
+      <p>Uma mensagem curta para o recruiter, pelo canal que vocês já usam. Não precisa ser elaborada:</p>
+      <div class="talk-box">
+        <div class="talk-title">✉️ Um modelo de mensagem</div>
+        <div class="talk-quote">Oi! Obrigado pela conversa de hoje. Gostei de entender como o time trabalha com revisão de código e fiquei ainda mais interessado na vaga. Fico à disposição para as próximas etapas.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> é curta, cita algo específico da conversa (prova que você prestou atenção) e reforça o interesse sem pressionar.</div>
+      </div>
+      <h3>2️⃣ Anote o que caiu (na mesma hora)</h3>
+      <p>Em uma hora você já esqueceu metade. Mantenha um "diário de entrevistas" com este modelo:</p>
+      <div class="diario"><pre>DATA: ____   ETAPA: triagem / técnica / teste / comportamental
+PERGUNTAS QUE CAÍRAM:
+  1. ...
+  2. ...
+ONDE EU FUI BEM:
+ONDE EU TRAVEI (e o que vou estudar):
+O QUE EU PERGUNTEI / O QUE APRENDI SOBRE A VAGA:
+PRÓXIMO PASSO E PRAZO DE RETORNO:</pre></div>
+      <p>Depois de 3 ou 4 entrevistas, esse diário vira o seu material de estudo mais certeiro: as perguntas se repetem muito.</p>
+      <h3>3️⃣ Lide com o "não"</h3>
+      <div class="concept">
+        <div class="concept-title">📘 O que um "não" significa (e o que não significa)</div>
+        <p>Um "não" quer dizer que, <strong>naquele momento, para aquela vaga</strong>, outra pessoa encaixou melhor. Pode ser por um motivo que você nem controla: alguém com mais tempo de experiência, uma vaga que foi congelada, alguém de dentro. Não é um veredito sobre você como dev.</p>
+        <ul>
+          <li><strong>Peça retorno, com educação:</strong> "Se puder, eu gostaria de saber em que ponto posso melhorar." Nem sempre respondem; quando respondem, é ouro.</li>
+          <li><strong>Atualize o diário</strong> e o seu plano de estudo.</li>
+          <li><strong>Não pare tudo esperando uma resposta:</strong> mantenha mais de um processo andando ao mesmo tempo.</li>
+          <li><strong>Mantenha a porta aberta:</strong> agradeça. Vagas reabrem, e recruiters lembram de quem foi educado no "não".</li>
+        </ul>
+      </div>
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Você recebeu um "não" depois da entrevista técnica. Qual é a melhor próxima ação?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Responder dizendo que a avaliação foi injusta.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Parar de se candidatar até estudar todos os capítulos de novo.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Agradecer, pedir com educação um retorno, anotar o que caiu e ajustar o plano de estudo.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ignorar a mensagem e seguir em frente.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="O 'não' vira informação: o que caiu e onde você travou é exatamente o que estudar. E ser educado mantém a porta aberta para a próxima vaga."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 16. PLANO DE ESTUDO ═══════════════ -->
+  <section class="step-section" id="plano">
+    <div class="step-header">
+      <div class="step-number sn-yellow">16</div>
+      <div>
+        <div class="step-title">📅 Plano de estudo com este material</div>
+        <div class="step-sub">ordem sugerida e quanto tempo reservar</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Os capítulos foram pensados para serem estudados em ordem: cada um usa o vocabulário do anterior. Uma sugestão para quem tem <strong>cerca de 1 hora por dia</strong> (ajuste ao seu ritmo e, principalmente, à vaga que você mira):</p>
+      <div class="tabela-wrap mapa-vaga"><table class="tabela">
+        <tr><th>Semana</th><th>Capítulos</th><th>Por que nessa ordem</th></tr>
+        <tr><td><strong>1</strong></td><td><a href="#por-que" onclick="goTo('por-que');return false">🎤 Cap 01</a> + <a href="../02-java-moderno/">☕ Cap 02</a></td><td>Postura desde o primeiro dia (grave o pitch!) e a base da linguagem.</td></tr>
+        <tr><td><strong>2</strong></td><td><a href="../03-spring-boot-apis-rest/">🍃 Cap 03</a> + <a href="../05-bancos-sql-nosql/">🗄️ Cap 05</a></td><td>A API e o banco: o miolo de quase toda vaga back-end.</td></tr>
+        <tr><td><strong>3</strong></td><td><a href="../04-arquitetura-clean-code-solid/">🏛️ Cap 04</a> + <a href="../09-git-testes-qualidade-cicd/">✅ Cap 09</a></td><td>Organizar e testar o código que você já sabe escrever.</td></tr>
+        <tr><td><strong>4</strong></td><td><a href="../07-typescript-angular/">🅰️ Cap 07</a> + <a href="../08-node-micro-frontend/">🧩 Cap 08</a></td><td>O lado da tela, completando o "full stack".</td></tr>
+        <tr><td><strong>5</strong></td><td><a href="../06-microsservicos-mensageria/">📨 Cap 06</a> + <a href="../10-nuvem-docker-kubernetes-observabilidade/">☁️ Cap 10</a></td><td>Os diferenciais: só fazem sentido depois de API, banco e testes.</td></tr>
+        <tr><td><strong>6</strong></td><td><a href="../11-ia-ponta-a-ponta-simulado/">🤖 Cap 11</a></td><td>Visão de ponta a ponta e o simulado final com perguntas de todos os capítulos.</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">
+        <strong>Entrevista em poucos dias?</strong> Faça assim: (1) este capítulo inteiro, com o pitch gravado e as 3 histórias STAR; (2) a seção <em>"Perguntas que costumam cair"</em> dos capítulos que cobrem os <strong>requisitos</strong> da vaga, respondendo em voz alta; (3) revise os seus projetos com as 5 perguntas da seção 5. Diferenciais ficam para o conceito em uma frase.
+      </div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">
+        Ler não é treinar. Em todo capítulo, <strong>responda as perguntas em voz alta</strong> antes de abrir a resposta-modelo. A boca tropeça onde o olho passa liso, e é melhor tropeçar no seu quarto do que na entrevista.
+      </div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ LIGA PONTOS · FINAL ═══════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-main">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">o processo seletivo inteiro, ligado</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Todas as peças do capítulo no mesmo tabuleiro. As ligações que você já fez nas paradas ficam guardadas; faltam as do comportamental e da decisão do time.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP01" data-cap="cap01" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 17. PERGUNTAS QUE COSTUMAM CAIR ═══════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-purple">17</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">responda em voz alta ANTES de abrir cada uma</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Estas perguntas não são técnicas, e aparecem em quase todo processo. Regra do treino: leia, <strong>responda em voz alta</strong>, e só depois abra o olhinho para comparar. As respostas-modelo usam fatos de exemplo: troque pelos <strong>seus</strong>.</p>
+      <p class="text-dim" style="font-size:.85rem">🟢 básica · 🟡 intermediária · 🔴 avançada (pega muita gente)</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>1. "Fale um pouco sobre você."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Hoje eu sou dev em formação, focado em back-end com Java e Spring Boot. Antes eu trabalhei com atendimento, o que me ensinou a entender o problema antes de propor solução. No curso construí uma API de produtos com testes e um front em Angular. Agora quero entrar num time de produto para crescer em Java, e esta vaga junta exatamente as duas pontas que eu estudo.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> presente, passado, futuro, em menos de 90 segundos, terminando no projeto que você quer que perguntem.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>2. "Por que você quer esta vaga?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Porque ela junta o que eu mais pratiquei, APIs em Java com Spring e telas em Angular, com o que eu quero aprender, que é trabalhar num sistema real com time, revisão de código e deploy. Li que vocês usam testes automatizados e CI, e é justamente o tipo de ambiente em que eu quero crescer.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> mostra que você leu a vaga e liga o que ela pede ao que você já fez. "Preciso de emprego" é verdade, mas não responde a pergunta.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>3. "Me conta de um projeto que você fez."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">O que eu mais gosto é a API de produtos do curso. Ela cadastra produtos e controla o estoque, com Java 17, Spring Boot e PostgreSQL, e tem um front em Angular. O mais difícil foi a validação: no começo eu validava no controller e repetia código; quando passei a regra para o service e escrevi testes, um deles pegou um bug de preço negativo. Hoje eu separaria melhor os DTOs desde o começo.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> o que faz, com o quê, a parte difícil e o que faria diferente: as 5 perguntas de revisão da seção 5, contadas em 1 minuto.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span>4. "Onde você se vê daqui a alguns anos?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Eu me vejo como uma pessoa que entrega funcionalidades de ponta a ponta com autonomia, do entendimento da tarefa até ela estar no ar, e que já consegue ajudar quem está chegando. Tecnicamente, quero estar forte em Java e Spring e entender bem a parte de nuvem e observabilidade.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> mostra ambição ligada à vaga (crescer ali dentro), sem cargo inventado nem "quero abrir minha empresa ano que vem".</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>5. "Qual é o seu ponto fraco?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Eu demorava para pedir ajuda: ficava horas travado tentando resolver sozinho. No projeto em grupo isso atrasou uma entrega minha. Hoje eu uso uma regra: tento sozinho por um tempo definido, anoto o que já tentei e, se não andar, pergunto mostrando essas anotações. Ainda estou melhorando nisso, mas já rende muito mais.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> é um ponto fraco real, com consequência, e com o que você já faz para melhorar. Evite o clichê "sou perfeccionista demais": soa ensaiado e esconde a resposta.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>6. "Me conta de um erro que você cometeu."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">No projeto final do curso, subi uma alteração no banco sem testar com os dados que já existiam, e a tela de produtos parou para o grupo numa tarde. Avisei assim que percebi, desfiz e refiz com um script testado numa cópia do banco. Desde então sempre testo mudança de banco com dados reais antes, e aprendi que avisar rápido economiza tempo de todo mundo.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> STAR completo, erro assumido sem desculpas e uma mudança de hábito no fim.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>7. "O que você faz quando trava num problema?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Primeiro eu tento reproduzir o problema do jeito mais simples possível e leio a mensagem de erro com calma. Depois procuro na documentação e em problemas parecidos. Se em mais ou menos uma hora não andou, peço ajuda já dizendo o que tentei. Na API do curso, foi assim que resolvi um erro de conversão de data: isolei num teste pequeno e achei o formato errado.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> é a definição de autonomia que a vaga pede: método próprio + saber a hora de pedir ajuda, com um exemplo real.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span>8. "Já teve um conflito com alguém do time?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">No projeto em grupo da faculdade, eu e um colega discordamos sobre a estrutura do banco: ele queria uma tabela só, eu queria separar. Em vez de decidir na discussão, propus a gente listar as telas que iam usar aqueles dados e testar as duas ideias nelas. Ficou claro que separar evitava dado repetido, e ele mesmo concordou. Aprendi que discussão técnica se resolve melhor com exemplo do que com opinião.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> discordância respeitosa, resolvida com critério e sem "eu estava certo e ele errado".</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span>9. "Qual é a sua pretensão salarial?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Pesquisei vagas parecidas para esse nível e regime, e vi uma faixa entre tal e tal valor. Por isso eu pensei em algo em torno de [um valor dentro dessa faixa]. Mas estou aberto a conversar considerando o pacote todo, com benefícios e o regime de contratação.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> mostra que você pesquisou e dá uma faixa realista, sem se vender barato nem travar a conversa. Pesquise <strong>antes</strong> em fontes públicas de salário e com pessoas da área; confira se a vaga é CLT ou PJ, porque o valor muda bastante entre os dois. Este material não pode te dizer um número: ele depende de região, empresa e momento.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span>10. "Por que devemos contratar você?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Porque eu já tenho a base do que a vaga pede, Java, Spring e Angular, colocada em prática num projeto que eu sei explicar de ponta a ponta. E porque eu aprendo rápido com método: aprendi Angular em duas semanas para entregar o front do projeto. Não vou chegar sabendo tudo, mas vou chegar sabendo perguntar e entregando cedo.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> resume as três perguntas que quem entrevista se faz (consegue fazer, consegue aprender, dá para trabalhar junto) com fatos. Sem se comparar com outros candidatos, que você nem conhece.</p>
+        </div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span>11. "Você tem experiência profissional com isso?" (e você não tem)</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body">
+          <div class="talk-box" style="margin:0 0 8px"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Profissional, ainda não. A minha experiência é de projetos de estudo, mas feitos de ponta a ponta: na API de produtos eu modelei o banco, escrevi a API, testei e coloquei um front para consumir. Então o dia a dia de criar endpoint, tratar erro e corrigir bug eu já vivi. O que me falta é o ritmo de um time real, que é exatamente o que eu quero ganhar aqui.</div></div>
+          <p class="text-dim" style="font-size:.85rem"><strong>Por que funciona:</strong> honestidade sobre o contexto + orgulho do conteúdo. Ninguém se decepciona depois, porque você não prometeu o que não tem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ 18. REVISÃO RELÂMPAGO ═══════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-blue">18</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">tente responder antes de virar cada carta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Quais as 3 perguntas que quem entrevista quer responder?</div><div class="flip-v">Consegue fazer? Consegue aprender? Dá para trabalhar junto?</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Requisito × diferencial?</div><div class="flip-v">Requisito é o miolo do trabalho: domine o básico. Diferencial é bônus: saiba o conceito e seja honesto sobre o uso.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que a triagem com o tech recruiter avalia?</div><div class="flip-v">Aderência à vaga, comunicação, disponibilidade e expectativas. Fale simples: geralmente não é dev.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">A estrutura do "fale sobre você"?</div><div class="flip-v">Presente → passado → futuro, em 60 a 90 segundos, terminando com uma porta aberta.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que significa STAR?</div><div class="flip-v">Situação, Tarefa, Ação, Resultado (+ o que aprendeu). A Ação é a maior parte, com "eu" no centro.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Os 3 passos da técnica da ponte?</div><div class="flip-v">Conceito em 1 frase → "na prática, quando eu..." → resultado ou aprendizado. 30 a 90 segundos.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">A fórmula do "não sei"?</div><div class="flip-v">"Ainda não usei" + o que eu sei que encosta + como eu chegaria lá. Nunca invente.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Live coding: o que fazer antes de digitar?</div><div class="flip-v">Repetir o problema, perguntar para esclarecer e dizer o plano. Depois, pensar em voz alta.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════ CHECKLIST ═══════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-mint">✅</div>
+      <div>
+        <div class="step-title">Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue fazer em voz alta, sem olhar</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap01">
+        <li><label><input type="checkbox"> Sei explicar o que quem entrevista quer descobrir (fazer, aprender, trabalhar junto).</label></li>
+        <li><label><input type="checkbox"> Sei ler uma vaga separando requisitos de diferenciais e montar meu plano de estudo com o mapa da vaga.</label></li>
+        <li><label><input type="checkbox"> Sei explicar cada etapa do processo seletivo e o que ela avalia.</label></li>
+        <li><label><input type="checkbox"> Sei apresentar meus 2 ou 3 projetos: o que fazem, com o quê, a parte difícil e o que faria diferente.</label></li>
+        <li><label><input type="checkbox"> Sei responder "fale sobre você" em 60 a 90 segundos (e gravei pelo menos uma vez).</label></li>
+        <li><label><input type="checkbox"> Sei contar 3 histórias reais no método STAR.</label></li>
+        <li><label><input type="checkbox"> Sei preparar a videochamada e sei o que fazer se a internet cair.</label></li>
+        <li><label><input type="checkbox"> Sei responder uma pergunta técnica com a técnica da ponte.</label></li>
+        <li><label><input type="checkbox"> Sei responder com honestidade quando não sei, mostrando o que sei e como chegaria lá.</label></li>
+        <li><label><input type="checkbox"> Sei quais perguntas fazer no fim e o que fazer depois da entrevista, inclusive com um "não".</label></li>
+      </ul>
+
+      <nav class="chapter-nav">
+        <a class="prev" href="../../index.html"><span class="cn-label">← Anterior</span><span class="cn-title">Mapa do preparatório</span></a>
+        <a class="next" href="../02-java-moderno/"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 02 · Java 17 moderno</span></a>
+      </nav>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga01.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

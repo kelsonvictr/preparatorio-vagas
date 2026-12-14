@@ -1,0 +1,69 @@
+{
+  "tipo": "pecas",
+  "capitulo": "05-bancos-sql-nosql",
+  "titulo": "O banco de dados, peça por peça",
+  "falas": [
+    {"quem": "LLM", "texto": "Vamos seguir um pedido da API até o banco de dados, peça por peça."},
+    {"quem": "LLM", "texto": "Primeiro, a API Spring. O Service decide que esse pedido precisa ser salvo."},
+    {"quem": "LIA", "texto": "E quem conversa com o banco? O próprio Service?"},
+    {"quem": "LLM", "texto": "Não. Quem conversa é o Repository. Por baixo, o Hibernate transforma o objeto em ésse quê éle.", "legenda": "Não. Quem conversa é o Repository. Por baixo, o Hibernate transforma o objeto em SQL."},
+    {"quem": "LLM", "texto": "Do outro lado, o banco relacional: Oracle, ésse quê éle Server, DB dois ou Póstgres.", "legenda": "Do outro lado, o banco relacional: Oracle, SQL Server, DB2 ou PostgreSQL."},
+    {"quem": "LLM", "texto": "Lá dentro, os dados moram em tabelas. Cada linha é um pedido, e a chave primária é o RG de cada linha."},
+    {"quem": "BETO", "texto": "Então salvar é só mandar um insert e pronto?", "legenda": "Então salvar é só mandar um INSERT e pronto?"},
+    {"quem": "LLM", "texto": "Quase. Gravar o pedido e baixar o estoque precisam andar juntos. Isso se chama transação."},
+    {"quem": "LLM", "texto": "Ou tudo dá certo e vem o commit, ou algo falha e vem o rollback. Nada fica pela metade."},
+    {"quem": "LIA", "texto": "E se a tabela tiver milhões de pedidos? A busca não fica lenta?"},
+    {"quem": "LLM", "texto": "Fica, se o banco ler linha por linha. Por isso existe o índice, como o índice no fim de um livro."},
+    {"quem": "BETO", "texto": "Então vou criar índice em todas as colunas!"},
+    {"quem": "LLM", "texto": "Calma, Beto. Cada índice deixa a escrita mais lenta e ocupa espaço. Crie onde a busca precisa."},
+    {"quem": "LIA", "texto": "E o Mongo dê bê? Onde ele entra nessa história?", "legenda": "E o MongoDB? Onde ele entra nessa história?"},
+    {"quem": "LLM", "texto": "O Mongo guarda documentos, parecidos com jêison. O pedido e os itens ficam juntos, num documento só.", "legenda": "O Mongo guarda documentos, parecidos com JSON. O pedido e os itens ficam juntos, num documento só."},
+    {"quem": "LLM", "texto": "Não tem esquema fixo e espalha bem por várias máquinas. Mas ligar coleções diferentes dá mais trabalho que um join.", "legenda": "Não tem esquema fixo e espalha bem por várias máquinas. Mas ligar coleções diferentes dá mais trabalho que um JOIN."},
+    {"quem": "LLM", "texto": "Relacional quando os dados se ligam muito e a consistência manda. Documento quando o formato varia e você lê tudo junto."},
+    {"quem": "LLM", "texto": "Esse é o caminho do dado. Na entrevista, conte essa história peça por peça."}
+  ],
+  "pecas": [
+    {"id": "api", "nome": "API Spring", "sub": "o Service decide", "forma": "caixa", "cor": "#6db33f", "x": -6, "z": 0, "em": [2, 2]},
+    {"id": "repo", "nome": "Repository", "sub": "JPA + Hibernate", "forma": "engrenagem", "cor": "#59666c", "x": -3, "z": 0, "em": [4, 5]},
+    {"id": "banco", "nome": "Banco relacional", "sub": "Oracle, DB2, SQL Server", "forma": "cilindro", "cor": "#336791", "x": 0.5, "z": 0, "em": [5, 4]},
+    {"id": "tabela", "nome": "Tabela pedidos", "sub": "linhas + chave primária", "forma": "placa", "cor": "#4a7fb5", "x": 0.5, "z": -3, "em": [6, 6]},
+    {"id": "indice", "nome": "Índice", "sub": "busca sem ler tudo", "forma": "placa", "cor": "#f7b731", "x": 4.2, "z": -3, "em": [11, 12]},
+    {"id": "transacao", "nome": "Transação", "sub": "tudo ou nada", "forma": "cadeado", "cor": "#8e6bd8", "x": 4.2, "z": 1, "em": [8, 14]},
+    {"id": "mongo", "nome": "MongoDB", "sub": "coleções de documentos", "forma": "cilindro", "cor": "#47a248", "x": -3, "z": 3.2, "em": [14, 2]},
+    {"id": "documento", "nome": "Documento JSON", "sub": "pedido + itens juntos", "forma": "placa", "cor": "#7bc96f", "x": 0.8, "z": 3.4, "em": [15, 3]}
+  ],
+  "ligacoes": [
+    {"de": "api", "para": "repo", "rotulo": "chamada Java", "em": [4, 5]},
+    {"de": "repo", "para": "banco", "rotulo": "SQL via JDBC", "em": [5, 6]},
+    {"de": "banco", "para": "tabela", "rotulo": "guarda em", "em": [6, 6]},
+    {"de": "banco", "para": "transacao", "rotulo": "COMMIT ou ROLLBACK", "em": [8, 14]},
+    {"de": "tabela", "para": "indice", "rotulo": "acelera a busca", "em": [11, 12]},
+    {"de": "api", "para": "mongo", "rotulo": "Spring Data Mongo", "em": [15, 1]},
+    {"de": "mongo", "para": "documento", "rotulo": "coleção pedidos", "em": [15, 3]}
+  ],
+  "pacotes": [
+    {"de": "api", "para": "repo", "texto": "save(pedido)", "em": [4, 10]},
+    {"de": "repo", "para": "banco", "texto": "INSERT pedido", "em": [7, 5]},
+    {"de": "api", "para": "mongo", "texto": "insertOne(pedido)", "em": [15, 9]}
+  ],
+  "destaques": [
+    {"peca": "transacao", "em": [9, 7], "tipo": "ok"},
+    {"peca": "tabela", "em": [10, 12], "tipo": "erro"},
+    {"peca": "indice", "em": [12, 3], "tipo": "erro"},
+    {"peca": "indice", "em": [13, 12], "tipo": "ok"},
+    {"peca": "documento", "em": [17, 7], "tipo": "brilho"},
+    {"peca": "banco", "em": [17, 0], "tipo": "brilho"}
+  ],
+  "titulos": [
+    {"em": [6, 14], "texto": "Essa é a tabela", "sub": "linhas, colunas e chave primária"},
+    {"em": [9, 15], "texto": "Essa é a transação", "sub": "tudo ou nada: commit ou rollback"},
+    {"em": [13, 12], "texto": "Esse é o índice", "sub": "busca rápida, escrita mais cara"},
+    {"em": [16, 0], "texto": "Esse é o documento", "sub": "o pedido inteiro num lugar só"}
+  ],
+  "editor": [
+    {"em": [8, 1], "arquivo": "PedidoService.java", "codigo": "@Transactional\npublic void finalizar(Pedido pedido) {\n  pedidoRepository.save(pedido);\n  estoqueService.baixar(pedido);\n}"},
+    {"em": [11, 12], "arquivo": "indice.sql", "codigo": "CREATE INDEX idx_pedidos_cliente\n  ON pedidos (cliente_id);"},
+    {"em": [15, 9], "arquivo": "pedido.json", "codigo": "{ \"cliente\": \"Ana\",\n  \"status\": \"PAGO\",\n  \"itens\": [\n    { \"produto\": \"Teclado\", \"qtd\": 1 }\n  ] }"}
+  ],
+  "fim": {"titulo": "PARABÉNS!", "sub": "O banco de dados, peça por peça"}
+}

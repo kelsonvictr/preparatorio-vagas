@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Microsserviços, comunicação síncrona e assíncrona, resiliência, RabbitMQ e Kafka do zero, e como falar de tudo isso numa entrevista técnica.">
+<title>Cap 06 · Microsserviços e mensageria | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas (regra do workspace) antes de qualquer regra de pre */
+  pre, code { font-variant-ligatures:none; font-feature-settings:"liga" 0,"clig" 0,"calt" 0; }
+  ol.steps{margin:10px 0 14px 22px;display:grid;gap:6px;font-size:.94rem}
+  ol.steps li::marker{color:var(--accent5);font-weight:900}
+  .nivel{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .duas-colunas > div{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;font-size:.92rem}
+  .duas-colunas h4{margin:0 0 8px;font-size:.98rem}
+  .duas-colunas ul{margin:0 0 0 18px;display:grid;gap:4px}
+  @media(max-width:640px){.duas-colunas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>📨 Cap 06 · Microsserviços e mensageria</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que-cai')"><span class="dot" style="background:var(--accent5)"></span> Por que isso cai</a>
+    <a class="sidebar-link" onclick="goTo('monolito')"><span class="dot" style="background:var(--accent2)"></span> Monólito × microsserviços</a>
+    <a class="sidebar-link" onclick="goTo('sincrono-assincrono')"><span class="dot" style="background:var(--accent4)"></span> Síncrono × assíncrono</a>
+    <a class="sidebar-link" onclick="goTo('gateway')"><span class="dot" style="background:var(--accent6)"></span> API Gateway</a>
+    <a class="sidebar-link" onclick="goTo('resiliencia')"><span class="dot" style="background:var(--accent5)"></span> Timeout, retry e circuit breaker</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('broker')"><span class="dot" style="background:var(--accent7)"></span> O que é um broker</a>
+    <a class="sidebar-link" onclick="goTo('rabbitmq')"><span class="dot" style="background:var(--rabbit)"></span> RabbitMQ</a>
+    <a class="sidebar-link" onclick="goTo('kafka')"><span class="dot" style="background:var(--kafka)"></span> Kafka</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('rabbit-ou-kafka')"><span class="dot" style="background:var(--accent6)"></span> Kafka ou RabbitMQ?</a>
+    <a class="sidebar-link" onclick="goTo('consistencia')"><span class="dot" style="background:var(--accent2)"></span> Saga e idempotência</a>
+    <a class="sidebar-link" onclick="goTo('eventos')"><span class="dot" style="background:var(--accent4)"></span> Orientado a eventos</a>
+    <a class="sidebar-link" onclick="goTo('sem-experiencia')"><span class="dot" style="background:var(--accent7)"></span> Diferencial sem experiência</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent5)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> 🔗 Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent6)"></span> Perguntas que caem</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent7)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent5)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">📨 🐇 📜</div>
+  <span class="hero-badge">Cap 06 · Preparatório Vagas</span>
+  <h1>Microsserviços e mensageria</h1>
+  <p class="subtitle">Como serviços pequenos conversam, sobrevivem às falhas uns dos outros e trocam mensagens por RabbitMQ e Kafka, e como explicar isso com segurança na entrevista.</p>
+  <div class="vaga-pede"><span>Microsserviços</span><span>Spring Boot</span><span>APIs REST</span><span class="dif">Kafka (diferencial)</span><span class="dif">RabbitMQ (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Microsserviço</strong> é um pedaço do sistema com deploy e banco próprios. Ganha independência; paga com rede, dados espalhados e mais coisa para operar. Não é o ponto de partida padrão.</li>
+      <li><strong>Síncrono</strong> (REST): quem chama espera a resposta. <strong>Assíncrono</strong> (mensagem): quem publica segue a vida e o outro processa quando puder.</li>
+      <li>Chamada síncrona entre serviços pede <strong>timeout</strong>, <strong>retry</strong> com cuidado e <strong>circuit breaker</strong> (Resilience4j) para uma falha não derrubar todo mundo em cascata.</li>
+      <li><strong>RabbitMQ</strong>: a mensagem passa por uma <strong>exchange</strong>, que usa a <strong>routing key</strong> para pôr nas <strong>filas</strong> certas; o consumidor confirma com <strong>ack</strong> e a mensagem sai da fila.</li>
+      <li><strong>Kafka</strong>: os eventos ficam gravados num <strong>tópico</strong> dividido em <strong>partições</strong>; cada <strong>consumer group</strong> guarda seu <strong>offset</strong> (onde parou) e pode <strong>reprocessar</strong> enquanto a retenção guardar.</li>
+      <li>Mensagem pode chegar <strong>duas vezes</strong>: o consumidor precisa ser <strong>idempotente</strong>. Entre serviços não há transação única: <strong>saga</strong> com compensação e <strong>consistência eventual</strong>.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════ 1. POR QUE CAI ═══════════════════ -->
+  <section class="step-section" id="por-que-cai">
+    <div class="step-header">
+      <div class="step-number sn-main">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o que o entrevistador quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Vagas desse perfil trazem "microsserviços" nos requisitos e "Kafka" e "RabbitMQ" nos diferenciais. Ninguém espera que um iniciante tenha operado um cluster de Kafka. O entrevistador quer descobrir três coisas:</p>
+      <ol class="steps">
+        <li><strong>Você entende o porquê?</strong> Sabe que problema os microsserviços e as mensagens resolvem, e o que eles custam.</li>
+        <li><strong>Você pensa em falha?</strong> Num sistema espalhado pela rede, algo sempre cai. Quem pergunta "e se o outro serviço estiver fora do ar?" mostra maturidade.</li>
+        <li><strong>Você é honesto sobre o que sabe?</strong> Diferencial é diferencial: dá para falar bem de Kafka sem ter usado em produção, desde que você diga a verdade e mostre que estudou de verdade.</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Neste capítulo, todo exemplo é a mesma <strong>loja online de estudo</strong>: um cliente fecha uma compra, e o sistema precisa cobrar, dar baixa no estoque, mandar e-mail e alimentar relatórios. Guarde essa loja: ela vira o seu projeto para citar na entrevista.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 2. MONÓLITO × MICROSSERVIÇOS ═══════════════════ -->
+  <section class="step-section" id="monolito">
+    <div class="step-header">
+      <div class="step-number sn-red">2</div>
+      <div>
+        <div class="step-title">Monólito × microsserviços</div>
+        <div class="step-sub">a república e o prédio de kitnets</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a república e o prédio de kitnets</div>
+        <p>Numa <strong>república</strong>, cinco pessoas dividem uma casa: uma cozinha, uma geladeira, uma conta de luz. É barato e simples. Mas se alguém quer reformar a cozinha, todo mundo fica sem cozinha. Se a geladeira quebra, ninguém janta.</p>
+        <p>Num <strong>prédio de kitnets</strong>, cada pessoa tem a sua: sua chave, sua cozinha, <strong>sua geladeira</strong>. Uma reforma não atrapalha o vizinho. Mas agora são cinco contas de luz, cinco fechaduras, e se você precisa de açúcar do vizinho não pode abrir a geladeira dele: tem que <strong>bater na porta</strong> ou <strong>deixar um bilhete</strong>.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Monólito</strong> é uma aplicação só: um projeto, um deploy (a publicação de uma versão nova), em geral um banco. Tudo roda no mesmo processo e uma parte chama a outra como chama um método Java.</p>
+        <p><strong>Microsserviço</strong> é um pedaço do sistema com uma responsabilidade de negócio (pedidos, pagamentos, estoque) que tem <strong>deploy próprio</strong> e <strong>dados próprios</strong>. Os serviços conversam <strong>pela rede</strong>: por HTTP (REST, visto no Cap 03) ou por mensagens.</p>
+        <p>Onde a analogia não é literal: os serviços não precisam estar em máquinas separadas. O que separa é ter <strong>código, deploy e banco independentes</strong>.</p>
+      </div>
+
+      <div class="duas-colunas">
+        <div>
+          <h4>✅ O que se ganha</h4>
+          <ul>
+            <li><strong>Deploy independente</strong>: o time do estoque publica sem esperar o time de pagamentos.</li>
+            <li><strong>Escala independente</strong>: na Black Friday, só o serviço de pedidos ganha mais cópias.</li>
+            <li><strong>Falha isolada</strong>: se o e-mail cair, a compra continua.</li>
+            <li><strong>Times autônomos</strong>, cada um dono de um pedaço.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>💸 O que custa</h4>
+          <ul>
+            <li><strong>Rede</strong>: chamada que era um método agora pode demorar ou falhar.</li>
+            <li><strong>Dados espalhados</strong>: acabou o <code>JOIN</code> entre tabelas de serviços diferentes e a transação única.</li>
+            <li><strong>Operação</strong>: muitos deploys, logs e alertas para cuidar.</li>
+            <li><strong>Depurar</strong> um erro que atravessa cinco serviços é mais difícil.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p><strong>A regra do banco por serviço.</strong> Cada microsserviço é dono dos seus dados. O serviço de estoque <em>não</em> faz <code>SELECT</code> na tabela de pedidos: ele pergunta ao serviço de pedidos ou recebe uma mensagem dele. É a geladeira da kitnet. Se dois serviços mexem no mesmo banco, você tem um monólito distribuído: todos os custos e nenhum ganho.</p>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Microsserviço não é o ponto de partida padrão.</strong> Para um sistema pequeno, com um time pequeno, um <strong>monólito bem organizado em módulos</strong> é mais barato e mais rápido de evoluir. A conta só fecha quando há muitos times, partes com cargas muito diferentes ou necessidade real de deploy independente. Muita gente boa começa com um monólito modular e separa depois, onde dói.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Microsserviço, para mim, é separar o sistema em partes com deploy e banco próprios, para cada time evoluir no seu ritmo. No meu projeto de estudo de uma loja, eu comecei com um monólito Spring Boot e depois separei pedidos e estoque em dois serviços. Na prática eu senti o custo: o que era uma chamada de método virou chamada de rede, e tive que tratar o caso de o outro serviço estar fora. Por isso eu não começaria um sistema pequeno já com microsserviços.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito em uma frase, um exemplo que você fez de verdade (mesmo que seja estudo) e o trade-off. "Não é bala de prata" dito com um exemplo vale mais que dez vantagens decoradas.</div>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO responder</div>
+        <div class="robot-quote">"Microsserviços são a arquitetura moderna, escalável e resiliente, usada por Netflix e Amazon, enquanto o monólito é legado."</div>
+      </div>
+      <p class="text-dim" style="font-size:.86rem;margin-top:-4px">Soa como propaganda. Não diz o que é, não diz o custo e chama de "legado" algo que muito time escolhe de propósito. O entrevistador vai puxar: "e quando você não usaria?". Quem só decorou as vantagens trava.</p>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Um sistema interno novo, com 2 devs e prazo de 3 meses. O que faz mais sentido começar?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Oito microsserviços, para já nascer escalável</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Um monólito organizado em módulos, separando depois se precisar</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Dois microsserviços dividindo o mesmo banco, para facilitar os JOINs</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Com 2 devs não há times para tornar independentes, e o custo de rede e operação viria sem nenhum ganho. E serviços dividindo o mesmo banco é o pior dos dois mundos: um monólito distribuído."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 3. SÍNCRONO × ASSÍNCRONO ═══════════════════ -->
+  <section class="step-section" id="sincrono-assincrono">
+    <div class="step-header">
+      <div class="step-number sn-blue">3</div>
+      <div>
+        <div class="step-title">Comunicação síncrona × assíncrona</div>
+        <div class="step-sub">bater na porta ou deixar um bilhete</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: de volta ao prédio de kitnets</div>
+        <p>Você precisa de açúcar. Opção 1: <strong>bater na porta</strong> do vizinho e esperar. Se ele está em casa, você sai com o açúcar na hora. Se não está, você fica parado no corredor. Opção 2: <strong>deixar um bilhete</strong> na caixa de correio da portaria: "me empresta açúcar?". Você volta para casa e segue a vida. Ele lê quando chegar e resolve.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Os dois jeitos de serviços conversarem</div>
+        <p><strong>Síncrono</strong> é bater na porta: o serviço A faz uma requisição HTTP (REST) ao serviço B e <strong>fica parado esperando</strong> a resposta. Se B demora, A demora. Se B caiu, A recebe erro.</p>
+        <p><strong>Assíncrono</strong> é o bilhete: A publica uma <strong>mensagem</strong> num intermediário chamado <strong>broker</strong> (a portaria; RabbitMQ e Kafka são brokers) e segue em frente. B lê quando puder. Se B está fora do ar, a mensagem espera.</p>
+      </div>
+
+      <p>Veja os dois jeitos lado a lado, passo a passo:</p>
+
+      <div class="filme" data-filme data-titulo="🎬 Bater na porta × deixar um bilhete">
+        <div class="filme-palco" style="height:360px">
+          <div class="ator caixa" data-x="12" data-y="30" data-apaga="5-7" data-treme="4" data-troca="2:⏳<b>Pedidos</b><small>esperando</small>;4:💥<b>Pedidos</b><small>erro 500</small>">🧾<b>Pedidos</b><small>quer cobrar</small></div>
+          <div class="ator caixa" data-x="50" data-y="30" data-apaga="5-7" data-treme="4" data-troca="3:⏳<b>Pagamento</b><small>esperando</small>;4:💥<b>Pagamento</b><small>erro</small>">💳<b>Pagamento</b></div>
+          <div class="ator caixa" data-x="88" data-y="30" data-apaga="4-7" data-treme="4" data-troca="4:🔌<b>Antifraude</b><small>caiu</small>">🕵️<b>Antifraude</b></div>
+          <div class="ator pacote" data-x="18" data-y="9" data-passos="1-3" data-pos="2:50,9;3:82,9" data-troca="3:POST /analise">POST /pagamentos</div>
+          <div class="ator pacote vermelho" data-x="88" data-y="9" data-passos="4" data-pos="4:12,9">timeout!</div>
+          <div class="ator rotulo" data-x="50" data-y="52" data-troca="4:falha em cascata: um caiu, três sofreram;5:assíncrono: publica e segue a vida">síncrono: cada um espera o próximo</div>
+          <div class="ator caixa" data-x="12" data-y="74" data-passos="5-7" data-troca="6:✅<b>Pedidos</b><small>já respondeu 201</small>">🧾<b>Pedidos</b><small>salvou o pedido</small></div>
+          <div class="ator caixa" data-x="50" data-y="74" data-passos="5-7">📬<b>Broker</b><small>a portaria</small></div>
+          <div class="ator caixa" data-x="88" data-y="74" data-passos="5-7" data-apaga="5-6" data-brilha="7" data-troca="7:✉️<b>E-mail</b><small>voltou!</small>">✉️<b>E-mail</b><small>fora do ar</small></div>
+          <div class="ator pacote verde" data-x="16" data-y="94" data-passos="5-7" data-pos="6:50,94;7:84,94">PedidoCriado</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O cliente fecha a compra. O serviço de <b>Pedidos</b> precisa cobrar e monta uma requisição <b>POST /pagamentos</b>.</li>
+          <li>A chamada é <b>síncrona</b>: a requisição viaja até o Pagamento e o Pedidos fica <b>parado, esperando</b> (a thread dele está presa).</li>
+          <li>O Pagamento, por sua vez, chama o <b>Antifraude</b> e também espera. Agora são dois serviços presos na mesma corrente.</li>
+          <li>O Antifraude <b>caiu</b>. Depois de muito tempo, volta um <b>timeout</b> que derruba o Pagamento e o Pedidos juntos. Isso é <b>falha em cascata</b>.</li>
+          <li>Agora o jeito <b>assíncrono</b>, para o que não precisa de resposta na hora: Pedidos salva o pedido e publica a mensagem <b>PedidoCriado</b>.</li>
+          <li>A mensagem fica guardada no <b>broker</b>. O E-mail está fora do ar, mas ninguém travou: o cliente já recebeu <b>201 Created</b>.</li>
+          <li>O E-mail <b>volta</b>, pega a mensagem e manda o aviso. Houve atraso de alguns minutos, mas <b>nenhum erro</b> para o cliente.</li>
+        </ol>
+      </div>
+
+      <p><strong>Por que a cadeia síncrona assusta.</strong> Se cada serviço fica no ar 99% do tempo, três serviços em fila ficam no ar juntos só 0,99 × 0,99 × 0,99 ≈ <strong>97%</strong>. Cada elo novo na corrente reduz a disponibilidade de todos.</p>
+
+      <p>Em Spring Boot, uma chamada síncrona entre serviços é só um cliente HTTP. Desde o Spring Boot 3.2 o jeito moderno é o <code>RestClient</code> (também existe o OpenFeign, do Spring Cloud, que gera o cliente a partir de uma interface):</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PagamentoClient.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Component</span>
+<span class="kw">public class</span> <span class="tp">PagamentoClient</span> <span class="punc">{</span>
+  <span class="kw">private final</span> <span class="tp">RestClient</span> http<span class="punc">;</span>
+
+  <span class="kw">public</span> <span class="fn">PagamentoClient</span><span class="punc">(</span><span class="tp">RestClient</span><span class="punc">.</span><span class="tp">Builder</span> builder<span class="punc">)</span> <span class="punc">{</span>
+    <span class="cm">// endereço do OUTRO serviço (em produção vem da configuração)</span>
+    <span class="kw">this</span><span class="punc">.</span>http <span class="op">=</span> builder<span class="punc">.</span><span class="fn">baseUrl</span><span class="punc">(</span><span class="st">"http://pagamentos:8080"</span><span class="punc">).</span><span class="fn">build</span><span class="punc">();</span>
+  <span class="punc">}</span>
+
+  <span class="kw">public</span> <span class="tp">PagamentoResposta</span> <span class="fn">cobrar</span><span class="punc">(</span><span class="tp">Cobranca</span> cobranca<span class="punc">)</span> <span class="punc">{</span>
+    <span class="cm">// a thread do serviço de pedidos PARA aqui até a resposta chegar</span>
+    <span class="kw">return</span> http<span class="punc">.</span><span class="fn">post</span><span class="punc">().</span><span class="fn">uri</span><span class="punc">(</span><span class="st">"/pagamentos"</span><span class="punc">).</span><span class="fn">body</span><span class="punc">(</span>cobranca<span class="punc">)</span>
+               <span class="punc">.</span><span class="fn">retrieve</span><span class="punc">().</span><span class="fn">body</span><span class="punc">(</span><span class="tp">PagamentoResposta</span><span class="punc">.</span><span class="kw">class</span><span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Quando usar cada um</div>
+        <p><strong>Síncrono</strong> quando você <strong>precisa da resposta para continuar</strong>: o cartão foi aprovado? O CEP existe? Tem saldo? <strong>Assíncrono</strong> quando o trabalho <strong>pode acontecer depois</strong> e você não quer que a sua operação dependa do outro estar de pé: mandar e-mail, atualizar relatório, dar baixa no estoque de um pedido já pago.</p>
+        <p>Duas palavras que aparecem muito: <strong>comando</strong> é um pedido para alguém fazer algo ("ReservarEstoque"); <strong>evento</strong> é um fato que já aconteceu, escrito no passado ("PedidoCriado"). Quem publica um evento não sabe quem vai reagir a ele.</p>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível:</strong> chamar outro serviço sem <strong>timeout</strong>. Se o Pagamento travar, cada requisição de Pedidos fica presa esperando, as threads do servidor acabam e o Pedidos para de responder até para quem nem ia pagar. Toda chamada de rede precisa de um tempo máximo de espera. É o assunto da seção 5.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu uso síncrono quando preciso da resposta para decidir, e assíncrono para o que pode acontecer depois. Na minha loja de estudo, a cobrança é síncrona, porque eu só confirmo o pedido se o pagamento for aprovado. Já o e-mail de confirmação vai por mensagem: se o serviço de e-mail estiver fora, a compra não pode falhar por causa disso.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você deu o critério (preciso da resposta agora?) e um exemplo de cada lado. Mostra que não é "assíncrono é melhor", é ferramenta certa para cada caso.</div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A tela só pode mostrar "Compra confirmada" depois que o cartão for aprovado. Como o serviço de pedidos deve falar com o de pagamento?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Publicar uma mensagem e mostrar "confirmada" na hora</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Chamada síncrona (REST) com timeout, porque a resposta decide o que mostrar</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ler direto a tabela de pagamentos no banco do outro serviço</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="A resposta é pré-condição para continuar, então é síncrono (com timeout). Existe ainda um terceiro desenho, mostrar 'pagamento em análise' e avisar depois, mas aí a tela muda: não dá para dizer 'confirmada' sem saber."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 4. API GATEWAY ═══════════════════ -->
+  <section class="step-section" id="gateway">
+    <div class="step-header">
+      <div class="step-number sn-purple">4</div>
+      <div>
+        <div class="step-title">API Gateway</div>
+        <div class="step-sub">a portaria do prédio</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a portaria</div>
+        <p>O entregador não precisa saber em qual andar mora cada pessoa. Ele chega na <strong>portaria</strong>, mostra o pacote, o porteiro confere se pode entrar e diz para onde ir. Se alguém tenta entrar sem autorização, é barrado ali mesmo, antes de chegar a qualquer porta.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>API Gateway</strong> é um serviço que fica na frente de todos os microsserviços e vira o <strong>único endereço</strong> que o front-end (o Angular) conhece. Ele:</p>
+        <ol class="steps">
+          <li><strong>Roteia</strong>: olha o caminho da requisição e encaminha ao serviço certo (<code>/api/pedidos/**</code> vai para Pedidos, <code>/api/estoque/**</code> vai para Estoque).</li>
+          <li><strong>Confere a autenticação</strong>: valida o token (JWT, visto no Cap 03) uma vez, na entrada.</li>
+          <li>Cuida de coisas de borda: <strong>limite de requisições</strong> por cliente (rate limiting), CORS, logs de acesso.</li>
+        </ol>
+        <p>No mundo Spring, o mais comum é o <strong>Spring Cloud Gateway</strong>; nas nuvens existem versões gerenciadas (como o Azure API Management, citado no Cap 10).</p>
+      </div>
+
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Requisição que chega</th><th>Para onde o gateway manda</th></tr>
+        <tr><td><code>POST /api/pedidos</code></td><td>Serviço de Pedidos</td></tr>
+        <tr><td><code>GET /api/estoque/42</code></td><td>Serviço de Estoque</td></tr>
+        <tr><td><code>GET /api/pedidos</code> sem token</td><td>Lugar nenhum: <strong>401</strong> na portaria</td></tr>
+      </table></div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Duas armadilhas.</strong> 1) Pôr <strong>regra de negócio</strong> no gateway ("se o pedido for acima de R$ 500, aplica desconto"): a portaria não decide o cardápio. Regra mora no serviço dono do assunto. 2) Esquecer que, se o gateway cair, cai tudo: ele roda com <strong>várias cópias</strong> (réplicas) atrás de um balanceador.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O gateway é a porta única da API. O front conhece só um endereço, e o gateway roteia pelo caminho, valida o token e aplica limite de requisições. Eu tomo cuidado para não colocar regra de negócio nele: ele encaminha, quem decide é o serviço. Eu estudei com o Spring Cloud Gateway, configurando rotas por caminho.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> três responsabilidades claras, uma armadilha que mostra critério e uma ferramenta citada com honestidade ("estudei", não "usei em produção").</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 5. RESILIÊNCIA ═══════════════════ -->
+  <section class="step-section" id="resiliencia">
+    <div class="step-header">
+      <div class="step-number sn-yellow">5</div>
+      <div>
+        <div class="step-title">Timeout, retry e circuit breaker</div>
+        <div class="step-sub">como um serviço sobrevive quando o outro cai</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Resiliência é a capacidade de o sistema <strong>continuar funcionando, mesmo que pior</strong>, quando uma parte falha. Três ferramentas, uma por vez.</p>
+
+      <div class="concept">
+        <div class="concept-title">📘 1. Timeout: o tempo máximo de espera</div>
+        <p>Você liga para alguém e, se ninguém atende em 30 segundos, desliga. <strong>Timeout</strong> é isso: "se o Pagamento não responder em 2 segundos, desisto e trato o erro". Sem timeout, uma chamada pode ficar presa por minutos. Ele é configurado no cliente HTTP (no <code>RestClient</code>, por exemplo, há tempo de conexão e tempo de leitura).</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 2. Retry: tentar de novo, com calma</div>
+        <p>Muita falha de rede é passageira: um pacote perdido, um serviço reiniciando. <strong>Retry</strong> é tentar de novo algumas vezes. O jeito certo é com <strong>backoff</strong> (esperar cada vez mais entre as tentativas: 200 ms, 400 ms, 800 ms) e um <strong>limite</strong> de tentativas.</p>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Retry que piora tudo.</strong> Se mil clientes fazem retry imediato num serviço que está sobrecarregado, ele recebe três mil requisições em vez de mil e não levanta nunca (é a "tempestade de retries"). E cuidado com retry em operação que <strong>não pode repetir</strong>: repetir um <code>POST /pagamentos</code> que deu timeout pode cobrar o cliente duas vezes, se a primeira tentativa tiver funcionado e só a resposta se perdeu. Retry pede idempotência (seção 10).</div></div>
+
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o disjuntor da sua casa</div>
+        <p>Quando um chuveiro dá curto, o <strong>disjuntor</strong> desarma e corta a energia daquele circuito, antes que o fio pegue fogo. Ele não conserta o chuveiro: só para de mandar corrente para um lugar que está com defeito. Depois de um tempo, você religa e testa. Se o curto continuar, ele desarma de novo.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 3. Circuit breaker: parar de insistir</div>
+        <p>O <strong>circuit breaker</strong> (disjuntor, em inglês) fica entre o seu serviço e o serviço chamado, contando sucessos e falhas. Ele tem três estados:</p>
+        <ol class="steps">
+          <li><strong>Fechado</strong> (normal): as chamadas passam. Ele vai contando as falhas numa janela (por exemplo, as últimas 10 chamadas).</li>
+          <li><strong>Aberto</strong>: a taxa de falhas passou do limite (por exemplo, 50%). Agora ele <strong>nem tenta</strong> chamar: responde na hora com um <strong>fallback</strong> (uma resposta alternativa, como "pagamento pendente"). O serviço doente ganha fôlego.</li>
+          <li><strong>Meio-aberto</strong>: depois de um tempo de espera, deixa passar algumas chamadas de teste. Se derem certo, fecha. Se falharem, abre de novo.</li>
+        </ol>
+        <p>Onde a analogia não é literal: o disjuntor de casa você religa na mão; o circuit breaker testa e religa <strong>sozinho</strong>.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 O circuit breaker abrindo e fechando">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="12" data-y="55">🧾<b>Pedidos</b><small>quem chama</small></div>
+          <div class="ator caixa" data-x="50" data-y="55" data-treme="3" data-brilha="5" data-troca="3:🔴<b>Circuit breaker</b><small>ABERTO</small>;5:🟡<b>Circuit breaker</b><small>MEIO-ABERTO</small>;6:🟢<b>Circuit breaker</b><small>FECHADO</small>">🟢<b>Circuit breaker</b><small>FECHADO</small></div>
+          <div class="ator caixa" data-x="88" data-y="55" data-apaga="3-4" data-troca="2:🐢<b>Pagamento</b><small>lento</small>;5:💳<b>Pagamento</b><small>se recuperando</small>;6:💳<b>Pagamento</b><small>saudável</small>">💳<b>Pagamento</b><small>saudável</small></div>
+          <div class="ator pacote verde" data-x="12" data-y="24" data-passos="1" data-pos="1:70,24">200 OK em 80 ms</div>
+          <div class="ator pacote vermelho" data-x="12" data-y="24" data-passos="2-3" data-pos="2:70,24">timeout 2 s</div>
+          <div class="ator pacote azul" data-x="50" data-y="24" data-passos="4" data-pos="4:31,24">fallback: pendente</div>
+          <div class="ator pacote" data-x="50" data-y="24" data-passos="5" data-pos="5:70,24">teste 1 de 3</div>
+          <div class="ator pacote verde" data-x="50" data-y="24" data-passos="6" data-pos="6:70,24">200 OK</div>
+          <div class="ator rotulo" data-x="50" data-y="88" data-troca="2:falhas: 4 de 10;3:falhas: 6 de 10 (60%), passou de 50%;4:chamadas bloqueadas, resposta na hora;5:espera de 30 s acabou;6:falhas: 0 de 10">falhas: 0 de 10</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Tudo normal. As chamadas passam pelo circuit breaker <b>fechado</b> e voltam rápido. Ele só vai contando.</li>
+          <li>O Pagamento fica <b>lento</b>. As chamadas estouram o <b>timeout</b> de 2 segundos e o contador de falhas sobe.</li>
+          <li>Passou do limite: 6 das últimas 10 chamadas falharam. O circuit breaker <b>abre</b>.</li>
+          <li>Aberto, ele <b>nem chama</b> o Pagamento: devolve o <b>fallback</b> na hora e o pedido fica "aguardando pagamento". O Pagamento ganha fôlego.</li>
+          <li>Acabou o tempo de espera: ele fica <b>meio-aberto</b> e deixa passar só algumas <b>chamadas de teste</b>.</li>
+          <li>Os testes deram certo: o circuit breaker <b>fecha</b> e tudo volta ao normal. Se tivessem falhado, ele abriria de novo.</li>
+        </ol>
+      </div>
+
+      <p>No Spring Boot, a biblioteca padrão para isso é a <strong>Resilience4j</strong> (dependência <code>resilience4j-spring-boot3</code> mais o starter de AOP do Spring). Você anota o método que faz a chamada:</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PagamentoClient.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// "pagamentos" é o nome da configuração lá no application.yml</span>
+<span class="dec">@CircuitBreaker</span><span class="punc">(</span>name <span class="op">=</span> <span class="st">"pagamentos"</span><span class="punc">,</span> fallbackMethod <span class="op">=</span> <span class="st">"pagamentoIndisponivel"</span><span class="punc">)</span>
+<span class="kw">public</span> <span class="tp">PagamentoResposta</span> <span class="fn">cobrar</span><span class="punc">(</span><span class="tp">Cobranca</span> cobranca<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">return</span> http<span class="punc">.</span><span class="fn">post</span><span class="punc">().</span><span class="fn">uri</span><span class="punc">(</span><span class="st">"/pagamentos"</span><span class="punc">).</span><span class="fn">body</span><span class="punc">(</span>cobranca<span class="punc">)</span>
+             <span class="punc">.</span><span class="fn">retrieve</span><span class="punc">().</span><span class="fn">body</span><span class="punc">(</span><span class="tp">PagamentoResposta</span><span class="punc">.</span><span class="kw">class</span><span class="punc">);</span>
+<span class="punc">}</span>
+
+<span class="cm">// mesmo retorno, mesmos parâmetros + a exceção no fim</span>
+<span class="kw">private</span> <span class="tp">PagamentoResposta</span> <span class="fn">pagamentoIndisponivel</span><span class="punc">(</span><span class="tp">Cobranca</span> cobranca<span class="punc">,</span> <span class="tp">Throwable</span> erro<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">return</span> <span class="tp">PagamentoResposta</span><span class="punc">.</span><span class="fn">pendente</span><span class="punc">();</span> <span class="cm">// o pedido fica "aguardando pagamento"</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">application.yml</span><span class="lang-badge js">YAML</span></div>
+<pre><span class="var">resilience4j</span><span class="punc">:</span>
+  <span class="var">circuitbreaker</span><span class="punc">:</span>
+    <span class="var">instances</span><span class="punc">:</span>
+      <span class="var">pagamentos</span><span class="punc">:</span>
+        <span class="var">sliding-window-size</span><span class="punc">:</span> <span class="num">10</span>                  <span class="cm"># olha as últimas 10 chamadas</span>
+        <span class="var">minimum-number-of-calls</span><span class="punc">:</span> <span class="num">10</span>              <span class="cm"># só avalia depois de 10 chamadas</span>
+        <span class="var">failure-rate-threshold</span><span class="punc">:</span> <span class="num">50</span>               <span class="cm"># 50% de falha: abre</span>
+        <span class="var">wait-duration-in-open-state</span><span class="punc">:</span> <span class="st">30s</span>         <span class="cm"># fica aberto 30 s</span>
+        <span class="var">permitted-number-of-calls-in-half-open-state</span><span class="punc">:</span> <span class="num">3</span> <span class="cm"># 3 chamadas de teste</span></pre>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>"Anotei e não funciona!"</strong> Duas causas clássicas. 1) O <code>@CircuitBreaker</code> funciona por um <strong>proxy</strong> do Spring (o mesmo truque do <code>@Transactional</code>): se um método da <em>mesma classe</em> chama <code>cobrar()</code> direto, a chamada não passa pelo proxy e a anotação é ignorada. Chame a partir de outro bean. 2) O fallback com assinatura errada (outro retorno, parâmetros diferentes ou sem a exceção no fim): o Resilience4j não o encontra e dá erro ao chamar.</div></div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">A Resilience4j também tem <code>@Retry</code>, <code>@TimeLimiter</code> (timeout), <code>@RateLimiter</code> e <code>@Bulkhead</code> (limita quantas chamadas simultâneas vão para um serviço, para uma dependência lenta não ocupar todas as threads). Na entrevista, saber que eles existem e para que servem basta.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada proteção ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="sem limite de espera, uma chamada travada prende a thread por minutos.">Timeout</li>
+          <li data-par="b" data-porque="falha passageira some na segunda tentativa; o backoff evita sobrecarregar quem já está mal.">Retry com backoff</li>
+          <li data-par="c" data-porque="ele protege os dois lados: quem chama não espera à toa e quem está doente se recupera.">Circuit breaker</li>
+          <li data-par="d" data-porque="o usuário recebe algo útil em vez de um erro 500.">Fallback</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">desiste de esperar depois de um tempo máximo</li>
+          <li data-par="b">tenta de novo, esperando cada vez mais entre as tentativas</li>
+          <li data-par="c">para de chamar um serviço que está falhando muito e testa depois</li>
+          <li data-par="d">a resposta alternativa quando a chamada não dá certo</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Circuit breaker é um disjuntor entre dois serviços: se a taxa de falha passa de um limite, ele abre e para de chamar, devolvendo um fallback, e depois testa algumas chamadas para ver se pode fechar. No meu projeto de estudo eu usei o <code>@CircuitBreaker</code> da Resilience4j na chamada ao serviço de pagamento, com fallback "pagamento pendente", e desliguei o serviço de pagamento de propósito para ver ele abrir. Junto, sempre coloco timeout, porque sem ele o circuit breaker demora a perceber a falha.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito, os três estados, a ferramenta real e um teste que você fez com as mãos. "Desliguei de propósito para ver" é um detalhe de quem estudou de verdade.</div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O circuit breaker está ABERTO. Chega uma nova chamada para o serviço de pagamento. O que acontece?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ele chama o Pagamento três vezes seguidas para garantir</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Ele não chama o Pagamento e devolve o fallback na hora</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ele guarda a chamada numa fila e envia quando fechar</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Aberto significa 'nem tento': a resposta vem do fallback, sem esperar timeout. Quem guarda mensagem para depois é um broker, não o circuit breaker."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ LIGA PONTOS · PARADA 1 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1</div>
+        <div class="step-sub">a porta de entrada e a chamada que pode travar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (quem chama quem, por qual caminho e o que protege cada ligação) mostra visão de engenharia. Decorar o nome das peças não basta: o jogo pergunta <em>o que faz a ligação</em>.</div>
+      <ol class="steps">
+        <li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li>
+        <li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li>
+        <li>Escolha <strong>a peça</strong> que faz a ligação.</li>
+      </ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP06" data-cap="cap06" data-so="front-gateway,gateway-pedidos,pedidos-pagamento"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 6. O QUE É UM BROKER ═══════════════════ -->
+  <section class="step-section" id="broker">
+    <div class="step-header">
+      <div class="step-number sn-green">6</div>
+      <div>
+        <div class="step-title">Mensageria: o que é um broker</div>
+        <div class="step-sub">duas famílias: a fila que esvazia e o livro que guarda</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="concept">
+        <div class="concept-title">📘 As quatro palavras básicas</div>
+        <p>Toda mensageria tem as mesmas quatro peças:</p>
+        <div class="keyword-grid">
+          <div class="keyword-chip"><span class="emoji">✉️</span><span class="kw-name">Mensagem</span><span class="kw-desc">um pacote de dados, quase sempre JSON: o evento "PedidoCriado" com id, cliente e itens.</span></div>
+          <div class="keyword-chip"><span class="emoji">📤</span><span class="kw-name">Producer</span><span class="kw-desc">quem publica a mensagem (o serviço de pedidos).</span></div>
+          <div class="keyword-chip"><span class="emoji">📬</span><span class="kw-name">Broker</span><span class="kw-desc">o servidor intermediário que recebe, guarda e entrega (RabbitMQ, Kafka).</span></div>
+          <div class="keyword-chip"><span class="emoji">📥</span><span class="kw-name">Consumer</span><span class="kw-desc">quem lê e processa a mensagem (estoque, e-mail).</span></div>
+        </div>
+        <p style="margin-top:12px">O ganho central é o <strong>desacoplamento</strong>: o producer não sabe quem consome, nem precisa que o consumer esteja de pé naquele segundo.</p>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o correio e o livro de registro</div>
+        <p>Existem dois jeitos de um prédio repassar recados. O <strong>correio</strong>: a carta vai para a caixa postal certa, o morador retira, assina o recibo e a caixa fica vazia. E o <strong>livro de registro da portaria</strong>: cada ocorrência é anotada numa linha numerada, ninguém apaga nada ao ler, e cada morador marca com um clipe a última linha que leu.</p>
+        <p>O <strong>RabbitMQ</strong> nasceu como o correio. O <strong>Kafka</strong> nasceu como o livro de registro. Essa diferença explica quase todas as outras.</p>
+      </div>
+
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>📮 Fila (estilo RabbitMQ)</th><th>📜 Log (estilo Kafka)</th></tr>
+        <tr><td>Depois de processada</td><td>a mensagem <strong>sai</strong> da fila</td><td>a mensagem <strong>continua</strong> lá até a retenção vencer</td></tr>
+        <tr><td>Quem controla o "onde parei"</td><td>o broker (entregou e recebeu o ack)</td><td>cada grupo de consumidores (o offset)</td></tr>
+        <tr><td>Ler de novo o passado</td><td>não, na fila clássica</td><td>sim, voltando o offset</td></tr>
+        <tr><td>Pensado para</td><td>distribuir <strong>tarefas</strong>, com roteamento flexível</td><td>guardar um <strong>histórico de eventos</strong> em volume alto</td></tr>
+      </table></div>
+      <p class="text-dim" style="font-size:.86rem">Simplificação honesta: o RabbitMQ moderno também tem <em>streams</em> (desde a versão 3.9), que funcionam como log. Mas quando alguém diz "RabbitMQ" numa entrevista, quase sempre está falando das filas clássicas.</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 7. RABBITMQ ═══════════════════ -->
+  <section class="step-section" id="rabbitmq">
+    <div class="step-header">
+      <div class="step-number sn-mint">7</div>
+      <div>
+        <div class="step-title">🐇 RabbitMQ</div>
+        <div class="step-sub">exchange, routing key, fila e ack</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a agência de correio com triagem</div>
+        <p>Você não põe a carta direto na caixa postal de ninguém. Você entrega no <strong>balcão de triagem</strong>. O funcionário lê o <strong>CEP</strong> da etiqueta, consulta a tabela "este CEP vai para estas caixas" e põe uma cópia em cada caixa postal da lista. O destinatário retira a carta e <strong>assina o recibo</strong>. Sem recibo, a carta volta para a caixa.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 As peças do RabbitMQ</div>
+        <ol class="steps">
+          <li>O <strong>producer</strong> publica a mensagem numa <strong>exchange</strong> (o balcão de triagem), nunca direto numa fila.</li>
+          <li>A mensagem leva uma <strong>routing key</strong> (o CEP), como <code>pedido.criado</code>.</li>
+          <li>A exchange consulta os <strong>bindings</strong> (a tabela de ligação "fila X quer mensagens com tal chave") e põe uma cópia em cada <strong>queue</strong> (fila) que combina.</li>
+          <li>O <strong>consumer</strong> lê da fila. Ao terminar com sucesso, manda o <strong>ack</strong> (acknowledgement, o recibo) e a mensagem é apagada. Se ele cair antes do ack, a mensagem volta para a fila e é entregue de novo.</li>
+        </ol>
+      </div>
+
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Tipo de exchange</th><th>Como decide as filas</th><th>Exemplo</th></tr>
+        <tr><td><strong>direct</strong></td><td>routing key exatamente igual à do binding</td><td><code>pagamento.aprovado</code> só para a fila que pediu exatamente isso</td></tr>
+        <tr><td><strong>topic</strong></td><td>padrão com curingas: <code>*</code> = uma palavra, <code>#</code> = zero ou mais</td><td>binding <code>pedido.*</code> pega <code>pedido.criado</code> e <code>pedido.cancelado</code></td></tr>
+        <tr><td><strong>fanout</strong></td><td>ignora a chave: cópia para todas as filas ligadas</td><td>"avisar todo mundo"</td></tr>
+        <tr><td><strong>headers</strong></td><td>pelos cabeçalhos da mensagem (pouco usado)</td><td>em noção</td></tr>
+      </table></div>
+
+      <div class="filme" data-filme data-titulo="🎬 A viagem de uma mensagem no RabbitMQ">
+        <div class="filme-palco" style="height:360px">
+          <div class="ator caixa" data-x="9" data-y="50">🧾<b>Pedidos</b><small>producer</small></div>
+          <div class="ator caixa" data-x="35" data-y="50" data-brilha="2">🔀<b>Exchange</b><small>topic</small></div>
+          <div class="ator caixa" data-x="64" data-y="22" data-troca="5:📭<b>fila estoque</b><small>vazia</small>">📥<b>fila estoque</b><small>pedido.*</small></div>
+          <div class="ator caixa" data-x="64" data-y="72">📥<b>fila e-mail</b><small>pedido.criado</small></div>
+          <div class="ator caixa" data-x="91" data-y="22" data-brilha="5">📦<b>Estoque</b></div>
+          <div class="ator caixa" data-x="91" data-y="72" data-treme="6" data-troca="6:💥<b>E-mail</b><small>exceção</small>">✉️<b>E-mail</b></div>
+          <div class="ator caixa" data-x="35" data-y="88" data-passos="7">🪦<b>DLQ</b><small>mensagens mortas</small></div>
+          <div class="ator pacote" data-x="35" data-y="50" data-passos="3-4" data-pos="3:64,6;4:86,6">PedidoCriado</div>
+          <div class="ator pacote" data-x="35" data-y="50" data-passos="3-7" data-pos="3:64,94;6:86,94;7:35,72">PedidoCriado</div>
+          <div class="ator pacote verde" data-x="86" data-y="6" data-passos="5" data-pos="5:64,6">ack ✔</div>
+          <div class="ator pacote" data-x="15" data-y="28" data-passos="1-2" data-pos="2:35,28">pedido.criado</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O serviço de <b>Pedidos</b> publica a mensagem com a routing key <b>pedido.criado</b>. Repare: ele não sabe que filas existem.</li>
+          <li>A mensagem chega na <b>exchange</b>, que confere os bindings: a fila do estoque quer <b>pedido.*</b>, a do e-mail quer <b>pedido.criado</b>. As duas combinam.</li>
+          <li>A exchange põe <b>uma cópia em cada fila</b>. Cada interessado tem a sua.</li>
+          <li>O consumidor do <b>Estoque</b> recebe a mensagem. Ela ainda não foi apagada: está "entregue, esperando o ack".</li>
+          <li>O Estoque deu baixa nos produtos e mandou o <b>ack</b>. Agora sim a mensagem sai da fila.</li>
+          <li>O <b>E-mail</b> recebe a dele, mas lança uma exceção. Sem ack, a mensagem <b>volta para a fila</b> e será entregue de novo.</li>
+          <li>Se o erro for permanente, isso viraria um loop infinito. Com <b>retry limitado</b> e uma <b>DLQ</b> (dead letter queue, a fila de mensagens mortas), depois de algumas tentativas ela é estacionada lá para alguém analisar, e a fila segue andando.</li>
+        </ol>
+      </div>
+
+      <p><strong>No Spring Boot</strong> (starter <code>spring-boot-starter-amqp</code>; AMQP é o protocolo que o RabbitMQ fala), você declara as peças como beans, publica com o <code>RabbitTemplate</code> e consome com <code>@RabbitListener</code>:</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">RabbitConfig.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Configuration</span>
+<span class="kw">public class</span> <span class="tp">RabbitConfig</span> <span class="punc">{</span>
+  <span class="dec">@Bean</span> <span class="tp">TopicExchange</span> <span class="fn">pedidosExchange</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">return new</span> <span class="tp">TopicExchange</span><span class="punc">(</span><span class="st">"pedidos.exchange"</span><span class="punc">);</span>
+  <span class="punc">}</span>
+  <span class="dec">@Bean</span> <span class="tp">Queue</span> <span class="fn">filaEstoque</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">return</span> <span class="tp">QueueBuilder</span><span class="punc">.</span><span class="fn">durable</span><span class="punc">(</span><span class="st">"estoque.pedidos"</span><span class="punc">)</span>
+        <span class="punc">.</span><span class="fn">deadLetterExchange</span><span class="punc">(</span><span class="st">"pedidos.dlx"</span><span class="punc">)</span> <span class="cm">// para onde vão as mortas</span>
+        <span class="punc">.</span><span class="fn">build</span><span class="punc">();</span>
+  <span class="punc">}</span>
+  <span class="dec">@Bean</span> <span class="tp">Binding</span> <span class="fn">estoqueOuvePedidos</span><span class="punc">(</span><span class="tp">Queue</span> filaEstoque<span class="punc">,</span> <span class="tp">TopicExchange</span> pedidosExchange<span class="punc">)</span> <span class="punc">{</span>
+    <span class="cm">// a tabela da triagem: "esta fila quer pedido.qualquer-coisa"</span>
+    <span class="kw">return</span> <span class="tp">BindingBuilder</span><span class="punc">.</span><span class="fn">bind</span><span class="punc">(</span>filaEstoque<span class="punc">).</span><span class="fn">to</span><span class="punc">(</span>pedidosExchange<span class="punc">).</span><span class="fn">with</span><span class="punc">(</span><span class="st">"pedido.*"</span><span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java · EstoqueListener.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// no serviço de PEDIDOS: publica na exchange, com a routing key</span>
+rabbit<span class="punc">.</span><span class="fn">convertAndSend</span><span class="punc">(</span><span class="st">"pedidos.exchange"</span><span class="punc">,</span> <span class="st">"pedido.criado"</span><span class="punc">,</span> evento<span class="punc">);</span>
+
+<span class="cm">// no serviço de ESTOQUE: escuta a fila</span>
+<span class="dec">@Component</span>
+<span class="kw">public class</span> <span class="tp">EstoqueListener</span> <span class="punc">{</span>
+  <span class="dec">@RabbitListener</span><span class="punc">(</span>queues <span class="op">=</span> <span class="st">"estoque.pedidos"</span><span class="punc">)</span>
+  <span class="kw">public void</span> <span class="fn">receber</span><span class="punc">(</span><span class="tp">PedidoCriado</span> evento<span class="punc">)</span> <span class="punc">{</span>
+    estoque<span class="punc">.</span><span class="fn">reservar</span><span class="punc">(</span>evento<span class="punc">.</span><span class="fn">itens</span><span class="punc">());</span>
+    <span class="cm">// terminou sem exceção: o Spring manda o ack sozinho</span>
+    <span class="cm">// lançou exceção: o Spring rejeita e a mensagem volta para a fila</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Dois erros que todo mundo encontra no primeiro dia.</strong> 1) <code>SimpleMessageConverter only supports String, byte[] and Serializable payloads</code>: sem configurar um conversor JSON, o Spring tenta serializar o objeto Java. Declare um bean de conversor JSON (<code>Jackson2JsonMessageConverter</code>; nas versões mais novas do Spring AMQP, <code>JacksonJsonMessageConverter</code>). 2) <strong>A mesma mensagem processada sem parar</strong> e o log enchendo de erro: por padrão, exceção no listener devolve a mensagem para a fila, para sempre. Ative o retry com limite (<code>spring.rabbitmq.listener.simple.retry.enabled=true</code>) e configure a DLQ.</div></div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Mesma fila ≠ cópia para cada um.</strong> Se você sobe três instâncias do Estoque ouvindo a <em>mesma</em> fila, elas <strong>dividem</strong> as mensagens (cada mensagem vai para só uma delas). Isso é ótimo para repartir trabalho. Mas se o E-mail também quer todos os pedidos, ele precisa da <strong>sua própria fila</strong>, ligada à mesma exchange.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada termo ao que ele é" data-sub="Vale RabbitMQ e Kafka. Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="o producer fala com a exchange, nunca direto com a fila.">Exchange</li>
+          <li data-par="b" data-porque="é o CEP da etiqueta: pedido.criado, pagamento.aprovado.">Routing key</li>
+          <li data-par="c" data-porque="sem ack, o RabbitMQ considera que a mensagem não foi processada.">Ack</li>
+          <li data-par="d" data-porque="vem já na seção do Kafka: é o que dá paralelismo ao tópico.">Partição</li>
+          <li data-par="e" data-porque="o número da linha no livro de registro.">Offset</li>
+          <li data-par="f" data-porque="cada grupo lê o tópico inteiro; dentro do grupo, o trabalho é dividido.">Consumer group</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">recebe a mensagem e decide em quais filas pôr</li>
+          <li data-par="b">a etiqueta que a exchange lê para decidir</li>
+          <li data-par="c">o recibo: "processei, pode apagar"</li>
+          <li data-par="d">pedaço do tópico; a ordem só vale dentro dele</li>
+          <li data-par="e">a posição da mensagem e o marcador de onde o grupo parou</li>
+          <li data-par="f">os consumidores que dividem as partições entre si</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">No RabbitMQ, o producer publica numa exchange com uma routing key, e a exchange, pelos bindings, põe uma cópia em cada fila interessada. O consumidor processa e manda o ack, e só aí a mensagem sai da fila. No meu projeto de estudo, o serviço de pedidos publicava <code>pedido.criado</code> numa exchange do tipo topic, e estoque e e-mail tinham cada um a sua fila. A primeira coisa que deu errado foi uma exceção no listener do e-mail virando loop infinito, e foi assim que eu aprendi a configurar retry com limite e DLQ.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> o caminho completo da mensagem em ordem, um desenho concreto e um erro real que você resolveu. Contar o que deu errado mostra que você mexeu de verdade.</div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Duas instâncias do serviço de Estoque escutam a MESMA fila. Chega uma mensagem. Quem recebe?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">As duas, cada uma recebe uma cópia</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Só uma delas: as instâncias dividem as mensagens da fila</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nenhuma: fila com dois consumidores dá erro</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Consumidores da mesma fila competem pelas mensagens (é assim que se reparte trabalho). Para cada interessado receber tudo, cada um precisa da própria fila ligada à exchange."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 8. KAFKA ═══════════════════ -->
+  <section class="step-section" id="kafka">
+    <div class="step-header">
+      <div class="step-number sn-main">8</div>
+      <div>
+        <div class="step-title">📜 Kafka</div>
+        <div class="step-sub">tópico, partição, offset, consumer group e retenção</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: os cadernos de registro da portaria</div>
+        <p>Imagine que o prédio ficou enorme e o porteiro passou a anotar as ocorrências em <strong>três cadernos</strong>, para três pessoas poderem escrever e ler ao mesmo tempo. Cada linha de cada caderno é <strong>numerada</strong> (0, 1, 2...). Tudo o que é do apartamento 42 vai sempre para o <strong>mesmo caderno</strong>, então a história do 42 fica em ordem. Ler não apaga nada. Cada equipe do condomínio (limpeza, segurança, síndico) tem o <strong>próprio marcador</strong> em cada caderno. E todo domingo os cadernos com mais de uma semana vão para o lixo.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 As peças do Kafka, uma de cada vez</div>
+        <ol class="steps">
+          <li><strong>Tópico</strong>: o assunto, como <code>pedidos</code> (o conjunto dos cadernos). O producer publica num tópico.</li>
+          <li><strong>Partição</strong>: cada tópico é dividido em partições (os cadernos). Elas permitem escrever e ler em paralelo, em máquinas diferentes do cluster (os servidores do Kafka se chamam <strong>brokers</strong>).</li>
+          <li><strong>Chave</strong>: a mensagem pode ter uma chave (o id do pedido). O Kafka calcula um hash da chave, e a mesma chave cai sempre na <strong>mesma partição</strong>. A <strong>ordem só é garantida dentro de uma partição</strong>.</li>
+          <li><strong>Offset</strong>: o número da mensagem dentro da partição (o número da linha).</li>
+          <li><strong>Consumer group</strong>: um grupo de consumidores com o mesmo <code>groupId</code>. Dentro do grupo, cada partição tem <strong>um único dono</strong>, e o grupo guarda o offset até onde já leu (o marcador). Grupos diferentes leem o tópico inteiro, cada um no seu ritmo.</li>
+          <li><strong>Retenção</strong>: as mensagens ficam guardadas por um tempo (o padrão é 7 dias), <strong>lidas ou não</strong>. Por isso dá para <strong>reprocessar</strong>: é só voltar o offset.</li>
+        </ol>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Partições, offsets e consumer groups">
+        <div class="filme-palco" style="height:360px">
+          <div class="ator caixa" data-x="8" data-y="50">🧾<b>Pedidos</b><small>producer</small></div>
+          <div class="ator caixa" data-x="42" data-y="18" data-troca="7:📜<b>Partição 0</b><small>offsets 5 6 7</small>">📜<b>Partição 0</b><small>offsets 0 1 2</small></div>
+          <div class="ator caixa" data-x="42" data-y="50" data-brilha="2-3" data-troca="2:📜<b>Partição 1</b><small>offsets 0 1 2 3</small>;3:📜<b>Partição 1</b><small>offsets 0 1 2 3 4</small>">📜<b>Partição 1</b><small>offsets 0 1 2</small></div>
+          <div class="ator caixa" data-x="42" data-y="82">📜<b>Partição 2</b><small>offsets 0 1</small></div>
+          <div class="ator caixa" data-x="80" data-y="20" data-passos="4-7" data-brilha="5" data-troca="5:📦<b>Estoque A</b><small>leu até o 4</small>">📦<b>Estoque A</b><small>lê P0 e P1</small></div>
+          <div class="ator caixa" data-x="80" data-y="54" data-passos="4-7">📦<b>Estoque B</b><small>lê P2</small></div>
+          <div class="ator caixa" data-x="80" data-y="88" data-passos="6-7" data-brilha="6">📊<b>Analytics</b><small>grupo novo, do 0</small></div>
+          <div class="ator pacote" data-x="15" data-y="34" data-passos="1-2" data-pos="2:42,36">pedido 42 criado</div>
+          <div class="ator pacote roxo" data-x="15" data-y="34" data-passos="3" data-pos="3:42,36">pedido 42 pago</div>
+          <div class="ator pacote verde" data-x="80" data-y="36" data-passos="5" data-pos="5:61,36">commit: 4</div>
+          <div class="ator pacote azul" data-x="42" data-y="66" data-passos="6" data-pos="6:78,72">lendo do 0</div>
+          <div class="ator rotulo" data-x="42" data-y="2" data-troca="7:retenção: o que passou de 7 dias foi apagado">tópico pedidos · 3 partições</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O tópico <b>pedidos</b> tem 3 partições, e cada mensagem tem um número, o <b>offset</b>. O serviço de Pedidos vai publicar o evento do pedido 42, com a <b>chave 42</b>.</li>
+          <li>O Kafka faz o hash da chave 42 e ela cai na <b>partição 1</b>. A mensagem entra no fim, com o offset <b>3</b>.</li>
+          <li>Chega outro evento do pedido 42, o pagamento. Mesma chave, <b>mesma partição</b>, logo depois: offset <b>4</b>. A ordem do pedido 42 está garantida.</li>
+          <li>O consumer group <b>estoque</b> tem duas instâncias. O Kafka reparte: A fica com as partições 0 e 1, B com a 2. Cada partição tem um único dono no grupo.</li>
+          <li>A processou até o offset 4 e faz o <b>commit</b>: "o grupo estoque leu até aqui". Repare que <b>nada foi apagado</b>.</li>
+          <li>Chega o time de dados com um grupo <b>novo</b>, o analytics. Configurado para começar do mais antigo (<b>earliest</b>), ele lê tudo desde o offset 0, sem atrapalhar o estoque.</li>
+          <li>Passados 7 dias (a <b>retenção</b> padrão), o Kafka apaga as mensagens antigas, tenham sido lidas ou não. Reprocessar só funciona dentro dessa janela.</li>
+        </ol>
+      </div>
+
+      <p><strong>No Spring Boot</strong> (dependência <code>spring-kafka</code>), publicar e consumir fica assim:</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoEventos.java · AnalyticsListener.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// no serviço de PEDIDOS: tópico, chave e mensagem</span>
+<span class="kw">private final</span> <span class="tp">KafkaTemplate</span><span class="punc">&lt;</span><span class="tp">String</span><span class="punc">,</span> <span class="tp">PedidoCriado</span><span class="punc">&gt;</span> kafka<span class="punc">;</span>
+
+<span class="kw">public void</span> <span class="fn">publicar</span><span class="punc">(</span><span class="tp">PedidoCriado</span> evento<span class="punc">)</span> <span class="punc">{</span>
+  <span class="cm">// chave = id do pedido: todos os eventos dele vão para a mesma partição</span>
+  kafka<span class="punc">.</span><span class="fn">send</span><span class="punc">(</span><span class="st">"pedidos"</span><span class="punc">,</span> evento<span class="punc">.</span><span class="fn">pedidoId</span><span class="punc">().</span><span class="fn">toString</span><span class="punc">(),</span> evento<span class="punc">);</span>
+<span class="punc">}</span>
+
+<span class="cm">// no serviço de ANALYTICS: o groupId é o "marcador" deste time</span>
+<span class="dec">@KafkaListener</span><span class="punc">(</span>topics <span class="op">=</span> <span class="st">"pedidos"</span><span class="punc">,</span> groupId <span class="op">=</span> <span class="st">"analytics"</span><span class="punc">)</span>
+<span class="kw">public void</span> <span class="fn">ler</span><span class="punc">(</span><span class="tp">PedidoCriado</span> evento<span class="punc">)</span> <span class="punc">{</span>
+  relatorio<span class="punc">.</span><span class="fn">registrar</span><span class="punc">(</span>evento<span class="punc">);</span> <span class="cm">// terminou sem erro: o Spring faz o commit do offset</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">application.yml</span><span class="lang-badge js">YAML</span></div>
+<pre><span class="var">spring</span><span class="punc">:</span>
+  <span class="var">kafka</span><span class="punc">:</span>
+    <span class="var">bootstrap-servers</span><span class="punc">:</span> <span class="st">localhost:9092</span>
+    <span class="var">consumer</span><span class="punc">:</span>
+      <span class="cm"># grupo SEM offset salvo começa do início (o padrão, latest, começa do fim)</span>
+      <span class="var">auto-offset-reset</span><span class="punc">:</span> <span class="st">earliest</span>
+<span class="cm"># faltam ainda os (de)serializadores JSON da mensagem: veja a doc do spring-kafka da sua versão</span></pre>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>"Subi o consumidor novo e ele não leu nada do que já estava no tópico!"</strong> O padrão do <code>auto-offset-reset</code> é <code>latest</code>: um grupo novo, sem offset salvo, começa do <em>fim</em> e só vê mensagens que chegarem dali para frente. Para ler o histórico, use <code>earliest</code>. Repare que isso só vale na <strong>primeira vez</strong> do grupo: depois, ele continua de onde parou.</div></div>
+
+      <p>E se você precisar <strong>reprocessar</strong> (corrigiu um bug no relatório e quer recalcular a semana)? Com o grupo parado, volte o marcador:</p>
+
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group analytics --topic pedidos --reset-offsets --to-earliest --execute"></span><span class="cursor"></span><br><span class="out">GROUP      TOPIC    PARTITION  NEW-OFFSET</span><br><span class="out">analytics  pedidos  0          0</span><br><span class="out">analytics  pedidos  1          0</span><br><span class="out">analytics  pedidos  2          0</span></div>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Partições limitam o paralelismo.</strong> Num grupo, cada partição tem um único dono. Tópico com 3 partições e grupo com 5 instâncias: <strong>2 ficam paradas</strong>, sem nada para ler. E não existe ordem global no tópico: quem precisa de ordem escolhe bem a <strong>chave</strong>.</div></div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Se o assunto "Zookeeper" aparecer: era o serviço que coordenava o cluster Kafka. O Kafka moderno usa o modo <strong>KRaft</strong>, que faz essa coordenação dentro dos próprios brokers; desde o Kafka 4.0 o Zookeeper foi removido.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O Kafka guarda os eventos num tópico dividido em partições, e cada mensagem tem um offset. Quem consome se organiza em consumer groups: dentro do grupo as partições são divididas, e cada grupo guarda até onde leu. Como a mensagem não some depois de lida, dá para ter vários times lendo o mesmo tópico e reprocessar voltando o offset. No meu estudo, eu publiquei os eventos de pedido com o id do pedido como chave, para garantir a ordem de cada pedido, e testei subir um grupo novo com <code>earliest</code> para ver ele ler o histórico.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> é uma narrativa (publica, guarda, consome), não um glossário. E a escolha da chave mostra que você entendeu a regra mais cobrada: ordem só dentro da partição.</div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O tópico tem 3 partições. Você sobe 5 instâncias do mesmo consumer group. O que acontece?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">As 5 leem tudo, então cada mensagem é processada 5 vezes</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O Kafka cria mais 2 partições automaticamente</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">3 instâncias ficam com uma partição cada e 2 ficam paradas</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="Dentro de um grupo, cada partição tem um único dono. O número de partições é o teto de consumidores trabalhando ao mesmo tempo no grupo. As paradas servem de reserva se uma instância cair."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ LIGA PONTOS · PARADA 2 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2</div>
+        <div class="step-sub">o pedido vira mensagem</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Mesmo tabuleiro, agora com os brokers. Três ligações: o pedido saindo para o RabbitMQ, a fila chegando ao estoque e o evento entrando no Kafka.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP06" data-cap="cap06" data-so="pedidos-rabbit,rabbit-estoque,pedidos-kafka"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 9. KAFKA OU RABBITMQ ═══════════════════ -->
+  <section class="step-section" id="rabbit-ou-kafka">
+    <div class="step-header">
+      <div class="step-number sn-purple">9</div>
+      <div>
+        <div class="step-title">Kafka ou RabbitMQ?</div>
+        <div class="step-sub">a resposta começa com "depende", e termina com o critério</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Essa é a pergunta mais provável do capítulo. A resposta boa <strong>não torce</strong> por nenhum dos dois: ela mostra o critério.</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>🐇 RabbitMQ</th><th>📜 Kafka</th></tr>
+        <tr><td>Modelo</td><td>fila: entrega e apaga depois do ack</td><td>log: grava e guarda pela retenção</td></tr>
+        <tr><td>Roteamento</td><td>rico: exchanges direct, topic, fanout</td><td>simples: tópico e chave</td></tr>
+        <tr><td>Reprocessar o passado</td><td>não (na fila clássica)</td><td>sim, voltando o offset</td></tr>
+        <tr><td>Vários times lendo tudo</td><td>uma fila para cada um</td><td>um consumer group para cada um, no mesmo tópico</td></tr>
+        <tr><td>Ordem</td><td>por fila (com um consumidor)</td><td>por partição (escolha da chave)</td></tr>
+        <tr><td>Volume</td><td>alto</td><td>muito alto (milhões de eventos por segundo em cluster)</td></tr>
+        <tr><td>Caso típico</td><td>tarefas: gerar PDF, mandar e-mail, processar pagamento em background</td><td>fluxo de eventos: histórico de pedidos, cliques, integração entre muitos sistemas</td></tr>
+      </table></div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O critério em uma frase</div>
+        <p><strong>Preciso distribuir tarefas e rotear com flexibilidade?</strong> RabbitMQ. <strong>Preciso guardar um fluxo de eventos para vários consumidores lerem no seu ritmo e reprocessar?</strong> Kafka. Muitas empresas usam os dois, cada um no seu papel. E, na prática, a escolha também depende do que o time já opera bem.</p>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ RabbitMQ, Kafka ou REST síncrono?" data-sub="Clique numa carta e depois no balde. Pense: preciso da resposta agora? Preciso guardar o histórico?">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="rabbit"><span class="cl-balde-nome">🐇 RabbitMQ</span></div>
+          <div class="cl-balde" data-b="kafka"><span class="cl-balde-nome">📜 Kafka</span></div>
+          <div class="cl-balde" data-b="rest"><span class="cl-balde-nome">📞 REST síncrono</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="rabbit" data-porque="tarefa que some depois de feita, repartida entre workers na mesma fila." data-dica="É uma tarefa a ser feita uma vez, não um histórico.">Gerar o PDF da nota de cada pedido, dividindo entre 3 workers</button>
+          <button class="cl-carta" data-b="rabbit" data-porque="roteamento por routing key é o forte da exchange topic." data-dica="A palavra-chave é 'rotear pela etiqueta'.">Mandar só os pedidos internacionais para a fila da alfândega</button>
+          <button class="cl-carta" data-b="rabbit" data-porque="tarefa em background que não precisa ficar guardada depois." data-dica="Ninguém vai querer reler esse e-mail daqui a uma semana.">Enviar o e-mail de "redefinir senha" em background</button>
+          <button class="cl-carta" data-b="kafka" data-porque="histórico guardado e reprocessável é o forte do log." data-dica="Pense em guardar e reler depois.">Guardar os cliques do site para o time de dados reprocessar</button>
+          <button class="cl-carta" data-b="kafka" data-porque="cada time vira um consumer group lendo o mesmo tópico, no seu ritmo." data-dica="Três times, o mesmo histórico, ritmos diferentes.">Três times novos querem ler o mesmo histórico de pedidos</button>
+          <button class="cl-carta" data-b="kafka" data-porque="volume muito alto e ordem por chave (o id do sensor) cabem nas partições." data-dica="Volume enorme e ordem por sensor: lembre da chave.">Milhões de leituras de sensor por minuto, em ordem por sensor</button>
+          <button class="cl-carta" data-b="kafka" data-porque="voltar o offset e reler a janela da retenção." data-dica="Reler o passado só dá num log.">Recalcular os relatórios da semana depois de corrigir um bug</button>
+          <button class="cl-carta" data-b="rest" data-porque="a resposta decide o que acontece em seguida: é síncrono." data-dica="Dá para aprovar a compra sem saber o saldo?">Consultar o saldo antes de aprovar a compra</button>
+          <button class="cl-carta" data-b="rest" data-porque="o usuário está esperando a resposta na tela." data-dica="O usuário está parado olhando a tela.">Validar o CEP enquanto o usuário preenche o formulário</button>
+        </div>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO responder</div>
+        <div class="robot-quote">"Kafka, porque é mais moderno e mais rápido. O RabbitMQ é ultrapassado."</div>
+      </div>
+      <p class="text-dim" style="font-size:.86rem;margin-top:-4px">É torcida, não engenharia. Os dois são usados e mantidos ativamente, e cada um é melhor em coisas diferentes. Responder sem critério sinaliza que você leu um título de artigo, não que entendeu.</p>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pergunta "Kafka ou RabbitMQ? Por quê?". Responda com o critério e um exemplo da loja de estudo, sem dizer que um é "melhor".</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <div class="talk-box" style="margin:0">
+              <div class="talk-title">🎤 Resposta-modelo</div>
+              <div class="talk-quote">Depende do problema. Os dois desacoplam serviços, mas o modelo é diferente. O RabbitMQ é uma fila: entrega, recebe o ack e apaga, com roteamento flexível pelas exchanges. Eu usaria para tarefas, como gerar a nota fiscal ou mandar e-mail. O Kafka é um log: guarda os eventos pela retenção, cada consumer group lê no seu ritmo e dá para reprocessar. Eu usaria para o histórico de pedidos que vários times consomem. Na minha loja de estudo eu usei o RabbitMQ para avisar estoque e e-mail, e o Kafka para alimentar um relatório que eu podia recalcular.</div>
+              <div class="talk-why"><strong>Por que funciona:</strong> começa com "depende", dá a diferença de modelo (fila × log), um caso para cada e fecha com o que você fez.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 10. CONSISTÊNCIA, SAGA, IDEMPOTÊNCIA ═══════════════════ -->
+  <section class="step-section" id="consistencia">
+    <div class="step-header">
+      <div class="step-number sn-red">10</div>
+      <div>
+        <div class="step-title">Consistência eventual, saga e idempotência</div>
+        <div class="step-sub">quando não existe mais uma transação que cubra tudo</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>No monólito, "cobrar e dar baixa no estoque" cabia numa <strong>transação</strong> só: ou tudo dava certo, ou o banco desfazia tudo (o ACID do Cap 05). Com cada serviço no seu banco, isso acabou. O que entra no lugar?</p>
+
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a viagem montada em três sites</div>
+        <p>Você compra a passagem num site, reserva o hotel em outro e aluga o carro num terceiro. Não existe um botão "desfazer tudo". Se o hotel não tem vaga, <strong>você mesmo</strong> cancela a passagem e o carro: cada passo bem-sucedido tem a sua <strong>ação de desfazer</strong>. E por alguns minutos você tem passagem sem hotel: a viagem fica coerente <strong>no fim</strong>, não a cada segundo.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Consistência eventual e saga</div>
+        <p><strong>Consistência eventual</strong>: os dados dos serviços podem discordar por um tempo curto, mas convergem para um estado correto. O e-mail chega alguns segundos depois do pedido; o relatório atualiza em um minuto.</p>
+        <p><strong>Saga</strong>: uma operação que atravessa vários serviços vira uma sequência de <strong>passos locais</strong> (cada um com sua transação no próprio banco). Se um passo falha, os anteriores são desfeitos por <strong>compensações</strong> (estornar, cancelar). Dois estilos:</p>
+        <ol class="steps">
+          <li><strong>Coreografia</strong>: sem chefe. Cada serviço reage a eventos e publica os seus.</li>
+          <li><strong>Orquestração</strong>: um serviço orquestrador manda comandos ("cobre", "reserve") e decide as compensações.</li>
+        </ol>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Uma saga com compensação">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="12" data-y="50" data-brilha="5" data-troca="5:❌<b>Pedidos</b><small>CANCELADO</small>">🧾<b>Pedidos</b><small>PENDENTE</small></div>
+          <div class="ator caixa" data-x="50" data-y="20" data-brilha="5" data-troca="2:✅<b>Pagamento</b><small>cobrou R$ 200</small>;5:↩️<b>Pagamento</b><small>estornou R$ 200</small>">💳<b>Pagamento</b></div>
+          <div class="ator caixa" data-x="88" data-y="50" data-treme="3" data-troca="3:🚫<b>Estoque</b><small>sem estoque!</small>">📦<b>Estoque</b></div>
+          <div class="ator pacote" data-x="12" data-y="34" data-passos="2" data-pos="2:50,40">PedidoCriado</div>
+          <div class="ator pacote verde" data-x="50" data-y="40" data-passos="3" data-pos="3:76,32">PagamentoAprovado</div>
+          <div class="ator pacote vermelho" data-x="82" data-y="70" data-passos="4" data-pos="4:50,70">EstoqueFalhou</div>
+          <div class="ator rotulo" data-x="50" data-y="90" data-troca="2:passo 1 feito (no banco do Pagamento);3:passo 2 falhou;4:o evento de falha avisa quem precisa desfazer;5:compensações: estorno e cancelamento;6:consistência eventual: coerente no fim">pedido de R$ 200 criado</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O pedido nasce como <b>PENDENTE</b> no banco do serviço de Pedidos. Ainda não está confirmado.</li>
+          <li>O evento <b>PedidoCriado</b> chega ao Pagamento, que cobra R$ 200 e confirma na transação <b>dele</b>.</li>
+          <li>O evento <b>PagamentoAprovado</b> chega ao Estoque, que tenta reservar o produto... e <b>não tem</b>.</li>
+          <li>Não dá para dar "rollback" no banco do Pagamento. O Estoque publica <b>EstoqueFalhou</b>.</li>
+          <li>Cada um faz a sua <b>compensação</b>: o Pagamento <b>estorna</b> os R$ 200 e o Pedidos marca o pedido como <b>CANCELADO</b>.</li>
+          <li>Tudo coerente de novo. Mas, por alguns segundos, existia um pagamento para um pedido sem estoque: isso é <b>consistência eventual</b>. Este foi o estilo <b>coreografia</b>, sem chefe.</li>
+        </ol>
+      </div>
+
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o carimbo de "PAGO" no boleto</div>
+        <p>O caixa da lotérica recebe um boleto, confere se ele já tem o carimbo <strong>PAGO</strong> e só então cobra. Se você entregar o mesmo boleto duas vezes, a segunda vez não cobra nada: o carimbo denuncia a repetição.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 Idempotência do consumidor</div>
+        <p>Brokers entregam, na prática, <strong>pelo menos uma vez</strong> (at-least-once): se o consumidor processa e cai antes do ack (ou antes do commit do offset), a mensagem chega <strong>de novo</strong>. Por isso o consumidor precisa ser <strong>idempotente</strong>: processar a mesma mensagem duas vezes tem o mesmo efeito de processar uma vez. O jeito clássico: cada evento carrega um <strong>id único</strong>, e o consumidor anota os ids que já processou.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">EstoqueListener.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@KafkaListener</span><span class="punc">(</span>topics <span class="op">=</span> <span class="st">"pedidos"</span><span class="punc">,</span> groupId <span class="op">=</span> <span class="st">"estoque"</span><span class="punc">)</span>
+<span class="dec">@Transactional</span> <span class="cm">// a baixa e o "carimbo" no MESMO banco, na mesma transação</span>
+<span class="kw">public void</span> <span class="fn">receber</span><span class="punc">(</span><span class="tp">PedidoCriado</span> evento<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">if</span> <span class="punc">(</span>processados<span class="punc">.</span><span class="fn">existsById</span><span class="punc">(</span>evento<span class="punc">.</span><span class="fn">eventoId</span><span class="punc">()))</span> <span class="punc">{</span>
+    <span class="kw">return</span><span class="punc">;</span> <span class="cm">// já tem carimbo: é repetição, ignoro</span>
+  <span class="punc">}</span>
+  estoque<span class="punc">.</span><span class="fn">reservar</span><span class="punc">(</span>evento<span class="punc">.</span><span class="fn">itens</span><span class="punc">());</span>
+  processados<span class="punc">.</span><span class="fn">save</span><span class="punc">(</span><span class="kw">new</span> <span class="tp">EventoProcessado</span><span class="punc">(</span>evento<span class="punc">.</span><span class="fn">eventoId</span><span class="punc">()));</span>
+<span class="punc">}</span>
+<span class="cm">// na tabela, eventoId é chave primária: duas threads com o mesmo id</span>
+<span class="cm">// ao mesmo tempo? a segunda falha na gravação em vez de duplicar</span></pre>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>A armadilha da escrita dupla (dual write).</strong> O serviço salva o pedido no banco e, logo depois, publica no broker. E se o broker estiver fora naquele segundo? O pedido existe e ninguém foi avisado. Inverter a ordem cria o problema contrário. A solução conhecida é o padrão <strong>Transactional Outbox</strong>: na mesma transação, grava o pedido e o evento numa tabela "outbox"; um processo separado lê essa tabela e publica no broker. Na entrevista, saber o nome e o problema que ele resolve já é diferencial.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Como cada serviço tem seu banco, eu não tenho uma transação que cubra tudo. Para uma operação que atravessa serviços, uso uma saga: cada passo é local e, se um falhar, os anteriores são compensados, como estornar um pagamento. Isso traz consistência eventual. E como a mensagem pode chegar duas vezes, faço o consumidor idempotente. No meu estudo, eu gravava o id do evento numa tabela com chave primária, na mesma transação da baixa no estoque, e reenviei a mesma mensagem de propósito para ver ela ser ignorada.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você liga as ideias numa cadeia de causa (sem transação única, então saga; entrega pelo menos uma vez, então idempotência) e mostra um teste concreto.</div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Por causa de um retry, o Estoque recebeu o evento "PedidoCriado #123" duas vezes. O que impede a baixa em dobro?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A retenção do Kafka, que guarda a mensagem</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A DLQ, que recebe as mensagens repetidas</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O consumidor idempotente, que confere se o id #123 já foi processado</button>
+        </div>
+        <div class="quiz-feedback" data-correct="É isso!" data-wrong="Quase!" data-explain="Idempotência é o carimbo de PAGO: o id já processado é ignorado. A DLQ é para mensagens que falham sempre, não para repetidas, e a retenção só define quanto tempo o Kafka guarda."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 11. ORIENTADA A EVENTOS ═══════════════════ -->
+  <section class="step-section" id="eventos">
+    <div class="step-header">
+      <div class="step-number sn-blue">11</div>
+      <div>
+        <div class="step-title">Arquitetura orientada a eventos</div>
+        <div class="step-sub">juntando todas as peças</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="concept">
+        <div class="concept-title">📘 O que é</div>
+        <p>Numa <strong>arquitetura orientada a eventos</strong> (EDA, de <em>event-driven architecture</em>), os serviços avisam o que aconteceu publicando <strong>eventos</strong>, e quem se interessa <strong>reage</strong>. O serviço de pedidos não manda o estoque "dar baixa": ele anuncia "pedido criado", e o estoque decide o que fazer com isso. Para adicionar um serviço novo (um programa de pontos, por exemplo), basta ele começar a ouvir o evento. O serviço de pedidos <strong>nem muda</strong>.</p>
+      </div>
+
+      <div class="duas-colunas">
+        <div>
+          <h4>✅ Ganhos</h4>
+          <ul>
+            <li>Serviço novo entra sem mexer em quem publica.</li>
+            <li>Um consumidor fora do ar não derruba o fluxo.</li>
+            <li>Picos de carga ficam na fila e são processados no ritmo do consumidor.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>⚠️ Cuidados</h4>
+          <ul>
+            <li>Fica mais difícil seguir o caminho de um pedido: use um <strong>id de correlação</strong> nos logs (Cap 10).</li>
+            <li>O formato do evento vira um <strong>contrato</strong>: mudar um campo pode quebrar consumidores que você nem conhece.</li>
+            <li>Consistência eventual e idempotência deixam de ser opcionais.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>Agora que você viu cada peça, assista ao quadro inteiro sendo montado: o pedido criado vira um evento, passa pelo RabbitMQ e pelo Kafka e chega a vários consumidores.</p>
+
+      <figure class="video-8bit" data-video-pronto="pecas-mensageria" aria-labelledby="v-pecas-mensageria"><video controls preload="none" playsinline poster="video/pecas-mensageria-capa.jpg" width="1920" height="1080"><source src="video/pecas-mensageria.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-mensageria"><b>🧩 Peça por peça · Mensageria, peça por peça</b> (2 min 01 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Um pedido numa loja online dispara muita coisa por trás. Vamos montar esse caminho, peça por peça.</li><li><strong>Tico:</strong> Tudo começa na tela da loja, feita em Angular. O cliente clica em finalizar compra.</li><li><strong>Tico:</strong> Quem recebe é o serviço de pedidos, um microsserviço Spring Boot.</li><li><strong>Tico:</strong> Ele salva o pedido no banco dele. Só esse serviço mexe nesse banco.</li><li><strong>Lia:</strong> E o estoque, o e-mail e os relatórios? Ele chama um por um e espera cada resposta?</li><li><strong>Beto:</strong> Eu chamaria todos por REST, um depois do outro. Simples!</li><li><strong>Tico:</strong> Aí, se o e-mail cair, o pedido falha junto. Em vez disso, ele publica um evento: pedido criado.</li><li><strong>Tico:</strong> O evento vai para o RabbitMQ. A exchange lê a routing key e entrega uma cópia em cada fila ligada a ela.</li><li><strong>Tico:</strong> Uma fila é do estoque, que dá baixa nos produtos.</li><li><strong>Tico:</strong> Outra fila é do e-mail, que avisa o cliente. Cada consumidor confirma com um ack quando termina.</li><li><strong>Lia:</strong> E se o time de dados quiser ler os pedidos da semana passada?</li><li><strong>Tico:</strong> No RabbitMQ, a mensagem confirmada sai da fila. Para guardar o histórico existe o Kafka: os eventos ficam num tópico.</li><li><strong>Tico:</strong> O analytics lê o tópico no seu ritmo. E pode voltar o offset para reprocessar tudo desde o começo.</li><li><strong>Beto:</strong> E se o serviço de e-mail cair agora, no meio do dia?</li><li><strong>Tico:</strong> A mensagem espera na fila. Quando ele volta, processa. O pedido do cliente nunca ficou travado.</li><li><strong>Tico:</strong> Só tem um porém: a mesma mensagem pode chegar duas vezes. Por isso o consumidor confere o id antes de agir.</li><li><strong>Tico:</strong> Esse é o desenho: um evento, vários consumidores, cada um no seu tempo. Parabéns, você montou a mensageria!</li></ol></details></figure>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Orientado a eventos é quando os serviços publicam o que aconteceu e os outros reagem. A vantagem que eu mais senti foi adicionar um consumidor novo sem tocar no serviço que publica: no meu projeto, eu criei o serviço de e-mail depois, só ouvindo o <code>PedidoCriado</code>. O cuidado é que o evento vira contrato, então eu só adicionava campos, nunca renomeava ou removia.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> uma vantagem vivida e um cuidado concreto. "Evento é contrato" é um sinal de maturidade que poucos iniciantes trazem.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 12. SEM EXPERIÊNCIA ═══════════════════ -->
+  <section class="step-section" id="sem-experiencia">
+    <div class="step-header">
+      <div class="step-number sn-green">12</div>
+      <div>
+        <div class="step-title">Diferencial sem experiência: como falar com honestidade</div>
+        <div class="step-sub">"nunca usei em produção" não é o fim da resposta</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Kafka e RabbitMQ aparecem como <strong>diferencial</strong> justamente porque muita gente boa nunca usou em produção. O entrevistador sabe disso. O que ele avalia é <strong>como você reage</strong>: inventa, trava ou mostra que entendeu e sabe aprender.</p>
+
+      <div class="concept">
+        <div class="concept-title">📘 Três situações, três respostas honestas</div>
+        <ol class="steps">
+          <li><strong>Usei no trabalho ou estágio:</strong> conte o caso real, o seu papel e um problema que apareceu.</li>
+          <li><strong>Usei em projeto de estudo:</strong> diga que foi estudo e conte o que você montou, testou e aprendeu com os erros. Isso tem muito valor.</li>
+          <li><strong>Só li a respeito:</strong> diga isso, explique o modelo com as suas palavras e como você começaria. Ex.: "nunca usei, mas sei que é um log com partições; para aprender, eu subiria um ambiente local e faria um producer e um consumer".</li>
+        </ol>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Nunca invente experiência.</strong> Basta uma pergunta de aprofundamento ("quantas partições vocês usavam? como tratavam erro no consumidor?") para a história desmoronar, e aí o entrevistador passa a duvidar de <em>todo</em> o resto que você disse. Um "não usei, mas estudei assim" honesto vale muito mais.</div></div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Um projeto de estudo de fim de semana que te dá o que contar:</strong>
+        <ol class="steps" style="margin-top:8px">
+          <li>Suba RabbitMQ e Kafka na sua máquina com Docker Compose (Docker é assunto do Cap 10; as imagens oficiais funcionam com poucas linhas).</li>
+          <li>Crie dois serviços Spring Boot: <strong>pedidos</strong> (publica <code>PedidoCriado</code>) e <strong>estoque</strong> (consome).</li>
+          <li><strong>Derrube o consumidor</strong>, crie pedidos e veja as mensagens esperando na fila (o painel de gestão do RabbitMQ mostra).</li>
+          <li><strong>Lance uma exceção</strong> no listener e veja o loop; depois configure retry com limite e DLQ.</li>
+          <li>No Kafka, suba um <strong>grupo novo</strong> com <code>earliest</code> e veja ele ler o histórico; depois resete o offset.</li>
+          <li>Ponha um <code>@CircuitBreaker</code> numa chamada REST e desligue o serviço chamado.</li>
+          <li>Escreva no README o que deu errado e como resolveu. É literalmente o roteiro da sua resposta.</li>
+        </ol>
+      </div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Em produção eu ainda não usei Kafka. Mas, como vi que é um diferencial comum, montei um projeto de estudo com dois serviços Spring Boot trocando eventos de pedido, um com RabbitMQ e outro com Kafka. O que mais me ensinou foi o erro: uma exceção no consumidor virou loop infinito até eu configurar retry e DLQ. Então eu entendo o modelo e os problemas típicos, e sei que no dia a dia de produção ainda tenho coisa para aprender, como monitorar o atraso dos consumidores.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> começa pela verdade, mostra iniciativa (estudou porque a vaga pede), traz um aprendizado concreto e reconhece o limite. Honestidade com substância.</div>
+      </div>
+
+      <div class="robot-box">
+        <div class="robot-title">🤖 Como NÃO responder</div>
+        <div class="robot-quote">"Sim, usei bastante Kafka no meu último projeto." (e, na pergunta seguinte, não sabe dizer o que é um consumer group)</div>
+      </div>
+      <div class="robot-box">
+        <div class="robot-title">🤖 Também NÃO responda assim</div>
+        <div class="robot-quote">"Não, nunca usei." (e para por aí)</div>
+      </div>
+      <p class="text-dim" style="font-size:.86rem;margin-top:-4px">A primeira é o pior erro de entrevista: experiência inventada. A segunda é honesta, mas desperdiça a chance: depois do "não usei", venha o que você <strong>sabe</strong> e como você <strong>aprenderia</strong>.</p>
+
+      <div class="relampago" data-min="1.5">
+        <p><strong>Em voz alta, 1 minuto e meio:</strong> o entrevistador pergunta "Você já trabalhou com RabbitMQ?". Responda com a <strong>sua</strong> verdade (usei / estudei / só li) e emende o que você sabe explicar.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo (versão "só li")</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <div class="talk-box" style="margin:0">
+              <div class="talk-title">🎤 Resposta-modelo</div>
+              <div class="talk-quote">Ainda não trabalhei com RabbitMQ. O que eu sei: ele é um broker de filas; o producer publica numa exchange com uma routing key, a exchange põe nas filas ligadas, e o consumidor confirma com ack. Sei que é muito usado para tarefas em background. Nos meus projetos a comunicação foi toda REST, então eu já senti o problema que ele resolve: quando um serviço caía, o outro falhava junto. Se eu entrar, o primeiro passo seria subir um ambiente local e reproduzir o fluxo que vocês usam.</div>
+              <div class="talk-why"><strong>Por que funciona:</strong> verdade logo de cara, o modelo explicado com segurança e uma ponte com o que você viveu de verdade (REST e falha em cascata).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 13. ENTREVISTA SIMULADA ═══════════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-yellow">13</div>
+      <div>
+        <div class="step-title">📹 Entrevista simulada</div>
+        <div class="step-sub">"Kafka ou RabbitMQ? Qual você escolheria e por quê?"</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead e o Beto é o candidato. Na primeira tentativa ele erra; o Tico pausa, explica e rebobina.</p>
+
+      <figure class="video-8bit" data-video-pronto="entrevista-kafka-rabbit" aria-labelledby="v-entrevista-kafka-rabbit"><video controls preload="none" playsinline poster="video/entrevista-kafka-rabbit-capa.jpg" width="1920" height="1080"><source src="video/entrevista-kafka-rabbit.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-kafka-rabbit"><b>📹 Entrevista simulada · Entrevista simulada · Kafka ou RabbitMQ</b> (1 min 44 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! Tema: mensageria. A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, a vaga cita Kafka e RabbitMQ como diferencial. Qual você escolheria, e por quê?</li><li><strong>Beto (candidato):</strong> Kafka, com certeza. Usei muito em produção no meu último projeto. O RabbitMQ é ultrapassado, o Kafka é melhor em tudo.</li><li><strong>Beto (candidato):</strong> Lá a gente tinha umas filas no Kafka... e o RabbitMQ guardava os tópicos... hã, era mais ou menos isso.</li><li><strong>Tico (narrador):</strong> Pausa! O Beto inventou experiência e se enrolou no primeiro detalhe: trocou fila e tópico de lugar.</li><li><strong>Tico (narrador):</strong> E não existe melhor em tudo: cada um resolve um problema. Experiência inventada a entrevistadora descobre em duas perguntas.</li><li><strong>Beto (candidato):</strong> Em produção eu ainda não usei. Mas montei um projeto de estudo: um serviço de pedidos avisando estoque e e-mail por mensagem.</li><li><strong>Beto (candidato):</strong> Aprendi que depende. RabbitMQ para distribuir tarefas, com roteamento e ack. Kafka para guardar eventos e reprocessar.</li><li><strong>Tico (narrador):</strong> Agora sim! Foi honesto, mostrou que estudou com as mãos e escolheu por um critério, não por torcida.</li><li><strong>Lia (tech lead):</strong> Gostei da sinceridade. E no seu projeto, como você evitava processar o mesmo pedido duas vezes?</li><li><strong>Tico (narrador):</strong> A regra: sem experiência, diga a verdade e mostre o que estudou. Na escolha, comece com depende e dê o critério.</li></ol></details></figure>
+
+      <div class="duas-colunas">
+        <div>
+          <h4>❌ Tentativa 1: o que deu errado</h4>
+          <ul>
+            <li><strong>Inventou experiência</strong> ("usei muito em produção") e se enrolou no primeiro detalhe.</li>
+            <li><strong>Trocou os conceitos</strong>: falou em "filas no Kafka" e "tópicos no RabbitMQ", o contrário do modelo de cada um.</li>
+            <li><strong>Torcida</strong>: "o Kafka é melhor em tudo" não é critério. Cada um resolve um problema.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>✅ Tentativa 2: o que funcionou</h4>
+          <ul>
+            <li><strong>Verdade primeiro</strong>: "em produção ainda não usei".</li>
+            <li><strong>Prova de estudo</strong>: um projeto concreto, com serviços avisando estoque e e-mail por mensagem.</li>
+            <li><strong>Critério</strong>: RabbitMQ para distribuir tarefas com roteamento e ack; Kafka para guardar eventos e reprocessar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "E no seu projeto, como você evitava processar o mesmo pedido duas vezes?"</div>
+        <div class="iq-body">
+          <p class="text-dim" style="font-size:0.9rem">É a pergunta de aprofundamento da Lia no fim do vídeo. Quem estudou de verdade responde com tranquilidade; quem inventou trava aqui.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Resposta que soa natural</div>
+            <div class="talk-quote">Como a entrega é pelo menos uma vez, eu deixei o consumidor idempotente. Cada evento tinha um id único, e o consumidor gravava esse id numa tabela com chave primária, na mesma transação da baixa no estoque. Se o evento chegasse de novo, ele via o id e ignorava. Eu testei reenviando a mesma mensagem pelo painel do RabbitMQ.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> o porquê (pelo menos uma vez), o como (id + chave primária + mesma transação) e o teste.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ LIGA PONTOS · FINAL ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">a loja inteira, do clique ao relatório</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora o tabuleiro completo pede as ligações que faltam: o segundo interessado no RabbitMQ e o time que chegou depois no Kafka. Se você pulou alguma parada, ela aparece aqui também.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP06" data-cap="cap06" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 14. PERGUNTAS QUE COSTUMAM CAIR ═══════════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-purple">14</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="text-dim" style="font-size:.9rem">🟢 básica · 🟡 intermediária · 🔴 avançada/diferencial. As respostas usam a técnica da ponte: conceito em uma frase, "na prática, quando eu...", resultado. Troque o exemplo da loja pelo que <strong>você</strong> fez de verdade.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 O que é um microsserviço? Quando você não usaria?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">É uma parte do sistema com uma responsabilidade de negócio, deploy próprio e banco próprio, que conversa com as outras pela rede. Eu não usaria num sistema pequeno ou com um time só: o custo de rede, dados espalhados e operação não se paga. No meu projeto de estudo eu separei pedidos e estoque e senti isso: a chamada que era um método virou uma chamada que pode falhar.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 Qual a diferença entre comunicação síncrona e assíncrona?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Na síncrona, quem chama espera a resposta, como numa chamada REST. Na assíncrona, quem publica manda uma mensagem para um broker e segue, e o outro processa quando puder. Eu uso síncrono quando a resposta decide o próximo passo, como aprovar o pagamento, e assíncrono para o que pode acontecer depois, como o e-mail de confirmação. Assim, se o e-mail cair, a compra não falha.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 Para que serve um API Gateway?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">É a porta única da API: o front conhece um endereço só, e o gateway roteia pelo caminho para o serviço certo, valida o token e aplica limite de requisições. Regra de negócio fica fora dele. Eu estudei com o Spring Cloud Gateway, com uma rota por serviço, e ele rodando com mais de uma réplica para não virar ponto único de falha.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 O que é um circuit breaker e como ele funciona?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">É um disjuntor entre dois serviços. Fechado, deixa passar e conta as falhas; se a taxa passa do limite, abre e devolve um fallback sem chamar; depois de um tempo fica meio-aberto e testa algumas chamadas para decidir se fecha. Eu usei o <code>@CircuitBreaker</code> da Resilience4j com fallback "pagamento pendente", e sempre junto com timeout.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Explique o caminho de uma mensagem no RabbitMQ.</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">O producer publica numa exchange com uma routing key. A exchange olha os bindings e põe uma cópia em cada fila que combina. O consumidor lê, processa e manda o ack, e só então a mensagem sai da fila; se ele cair antes, ela é reentregue. No meu estudo, usei uma exchange topic com <code>pedido.criado</code> e uma fila para estoque e outra para e-mail.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Como o Kafka funciona? O que são partição, offset e consumer group?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">O Kafka grava os eventos num tópico, dividido em partições para dar paralelismo. Cada mensagem tem um offset, a posição dela na partição. Consumidores com o mesmo groupId formam um grupo que divide as partições entre si e guarda até onde leu. Como a mensagem fica pela retenção, outro grupo pode ler tudo de novo. Eu testei isso subindo um grupo novo com <code>earliest</code>.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Kafka ou RabbitMQ? Quando usar cada um?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Depende. O RabbitMQ é uma fila com roteamento flexível: ótimo para distribuir tarefas, e a mensagem some depois do ack. O Kafka é um log: guarda os eventos, vários grupos leem no seu ritmo e dá para reprocessar. Eu usaria RabbitMQ para gerar nota fiscal ou mandar e-mail, e Kafka para o histórico de pedidos consumido por vários times.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 O que acontece se o consumidor falhar ao processar uma mensagem?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Primeiro, retry com limite e intervalo crescente, porque muita falha é passageira. Se continuar falhando, a mensagem vai para uma DLQ, para não travar as seguintes nem se perder. E como retry significa que a mesma mensagem pode chegar de novo, o consumidor tem que ser idempotente. No meu estudo, sem configurar nada, uma exceção virou loop infinito; foi assim que aprendi a pôr limite e DLQ.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 Como manter os dados consistentes entre serviços sem uma transação única?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">Com saga: cada passo é uma transação local e, se um falha, os anteriores são compensados, como estornar um pagamento. Pode ser por coreografia, com eventos, ou por orquestração, com um coordenador. O resultado é consistência eventual. E para não perder o evento entre salvar no banco e publicar, existe o padrão Transactional Outbox. Na prática eu implementei uma saga simples por eventos no estudo; o outbox eu conheço o conceito.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 Como garantir a ordem das mensagens no Kafka?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">O Kafka só garante ordem dentro de uma partição, então o segredo é a chave: mensagens com a mesma chave vão para a mesma partição. Se eu uso o id do pedido como chave, todos os eventos daquele pedido chegam em ordem, mesmo que pedidos diferentes sejam processados em paralelo. Ordem global no tópico inteiro só com uma partição, e aí eu perco o paralelismo.</div></div></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 Você já usou Kafka ou RabbitMQ em produção?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box" style="margin:0"><div class="talk-quote">(Responda a SUA verdade.) Em produção, ainda não. Estudei os dois montando um projeto com serviços Spring Boot trocando eventos de pedido, e passei pelos problemas típicos: loop de reentrega, DLQ, consumidor idempotente, grupo novo lendo o histórico. Entendo o modelo e sei que operar em produção tem coisas que eu ainda vou aprender, como monitorar o atraso dos consumidores.</div><div class="talk-why"><strong>Por que funciona:</strong> verdade, prova de estudo e humildade sobre o limite. Nunca troque o "ainda não" por uma experiência inventada.</div></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 15. REVISÃO RELÂMPAGO ═══════════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-mint">15</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">toque para virar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Microsserviço em uma frase?</div><div class="flip-v">Parte do sistema com responsabilidade de negócio, deploy e banco próprios, que conversa pela rede.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Quando usar chamada síncrona?</div><div class="flip-v">Quando a resposta decide o próximo passo (pagamento aprovado? saldo?). Sempre com timeout.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Os três estados do circuit breaker?</div><div class="flip-v">Fechado (passa e conta), aberto (devolve fallback sem chamar), meio-aberto (testa algumas chamadas).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Caminho da mensagem no RabbitMQ?</div><div class="flip-v">Producer, exchange (lê a routing key), bindings, fila, consumer, ack. Depois do ack, a mensagem sai.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Onde o Kafka garante ordem?</div><div class="flip-v">Só dentro de uma partição. Mesma chave, mesma partição.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">3 partições e 5 consumidores no mesmo grupo?</div><div class="flip-v">3 trabalham, 2 ficam parados. Partições são o teto de paralelismo do grupo.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que o consumidor precisa ser idempotente?</div><div class="flip-v">A entrega é "pelo menos uma vez": a mesma mensagem pode chegar de novo. Confira o id antes de agir.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que é uma saga?</div><div class="flip-v">Passos locais em vários serviços; se um falha, os anteriores são desfeitos por compensação. Resultado: consistência eventual.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 16. CHECKLIST ═══════════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-main">16</div>
+      <div>
+        <div class="step-title">✅ Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você já consegue dizer em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap06">
+        <li><label><input type="checkbox"> Sei explicar monólito × microsserviços com um ganho, um custo e quando eu não usaria.</label></li>
+        <li><label><input type="checkbox"> Sei explicar quando usar comunicação síncrona e quando usar assíncrona, com um exemplo de cada.</label></li>
+        <li><label><input type="checkbox"> Sei explicar o papel do API Gateway e por que regra de negócio não fica nele.</label></li>
+        <li><label><input type="checkbox"> Sei explicar timeout, retry com backoff e os três estados do circuit breaker (Resilience4j).</label></li>
+        <li><label><input type="checkbox"> Sei responder o caminho de uma mensagem no RabbitMQ: exchange, routing key, fila, ack e DLQ.</label></li>
+        <li><label><input type="checkbox"> Sei explicar tópico, partição, offset, consumer group e retenção no Kafka, e como reprocessar.</label></li>
+        <li><label><input type="checkbox"> Sei responder "Kafka ou RabbitMQ?" com um critério, sem torcida.</label></li>
+        <li><label><input type="checkbox"> Sei explicar saga, consistência eventual e consumidor idempotente.</label></li>
+        <li><label><input type="checkbox"> Sei responder com honestidade se já usei Kafka/RabbitMQ, emendando o que estudei.</label></li>
+      </ul>
+
+      <div class="chapter-nav">
+        <a href="../05-bancos-sql-nosql/index.html" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 05 · Bancos de dados: SQL e NoSQL</span></a>
+        <a href="../07-typescript-angular/index.html" class="next"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 07 · TypeScript e Angular 17</span></a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga06.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

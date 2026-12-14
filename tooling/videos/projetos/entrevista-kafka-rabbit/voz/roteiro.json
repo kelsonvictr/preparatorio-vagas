@@ -1,0 +1,72 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! Tema: mensageria. A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, a vaga cita Kafka e Rébit ême quê como diferencial. Qual você escolheria, e por quê?",
+      "legenda": "Beto, a vaga cita Kafka e RabbitMQ como diferencial. Qual você escolheria, e por quê?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Kafka, com certeza. Usei muito em produção no meu último projeto. O Rébit é ultrapassado, o Kafka é melhor em tudo.",
+      "legenda": "Kafka, com certeza. Usei muito em produção no meu último projeto. O RabbitMQ é ultrapassado, o Kafka é melhor em tudo."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Lá a gente tinha umas filas no Kafka... e o Rébit guardava os tópicos... hã, era mais ou menos isso.",
+      "legenda": "Lá a gente tinha umas filas no Kafka... e o RabbitMQ guardava os tópicos... hã, era mais ou menos isso."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! O Beto inventou experiência e se enrolou no primeiro detalhe: trocou fila e tópico de lugar."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "E não existe melhor em tudo: cada um resolve um problema. Experiência inventada a entrevistadora descobre em duas perguntas."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Em produção eu ainda não usei. Mas montei um projeto de estudo: um serviço de pedidos avisando estoque e e-mail por mensagem."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Aprendi que depende. Rébit para distribuir tarefas, com roteamento e ack. Kafka quando preciso guardar eventos e reprocessar.",
+      "legenda": "Aprendi que depende. RabbitMQ para distribuir tarefas, com roteamento e ack. Kafka para guardar eventos e reprocessar."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Foi honesto, mostrou que estudou com as mãos e escolheu por um critério, não por torcida."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Gostei da sinceridade. E no seu projeto, como você evitava processar o mesmo pedido duas vezes?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "A regra: sem experiência, diga a verdade e mostre o que estudou. Na escolha, comece com depende e dê o critério."
+    }
+  ]
+}

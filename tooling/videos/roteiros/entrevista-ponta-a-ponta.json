@@ -1,0 +1,23 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "11-ia-ponta-a-ponta-simulado",
+  "titulo": "Entrevista simulada · um projeto de ponta a ponta",
+  "tema": "Ponta a ponta",
+  "pergunta": "Me conta um projeto seu, do começo ao fim.",
+  "falas": [
+    {"quem": "LLM", "momento": "abertura", "texto": "Entrevista simulada! Agora, a pergunta que mede a sua visão de ponta a ponta."},
+    {"quem": "LIA", "momento": "pergunta", "texto": "Beto, me conta um projeto seu, do começo ao fim."},
+    {"quem": "BETO", "momento": "ruim", "texto": "Então, usei Java dezessete, Spring Boot, Angular, Postgres, Docker, JUnit, Mockito, GitHub Actions...", "legenda": "Então, usei Java 17, Spring Boot, Angular, Postgres, Docker, JUnit, Mockito, GitHub Actions..."},
+    {"quem": "BETO", "momento": "ruim", "texto": "E a gente fez várias telas, várias APIs, deu bastante trabalho, mas ficou bom."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Pausa! Isso é uma lista de tecnologias. Qual problema o projeto resolvia? E o que o Beto fez?"},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Sem começo, meio e fim, a Lia não enxerga como ele trabalha."},
+    {"quem": "BETO", "momento": "boa", "texto": "No curso, fiz uma á pê í de pedidos com tela em Angular. Comecei escrevendo as histórias e os critérios de aceite.", "legenda": "No curso, fiz uma API de pedidos com tela em Angular. Comecei escrevendo as histórias e os critérios de aceite."},
+    {"quem": "BETO", "momento": "boa", "texto": "Implementei com testes, a pipeline rodava a cada push, e nos logs achei uma consulta lenta que um índice resolveu."},
+    {"quem": "LLM", "momento": "analise_boa", "texto": "Agora tem história: problema, etapas, decisões e resultado. E ele disse o que ele fez, não a gente."},
+    {"quem": "LIA", "momento": "reacao", "texto": "Legal! E se isso fosse pra produção de verdade, o que você monitoraria?"},
+    {"quem": "LLM", "momento": "regra", "texto": "A regra: conte o projeto como uma viagem. O problema, cada etapa, o seu papel e o resultado."}
+  ],
+  "ruim": ["Lista de tecnologias", "Sem problema nem resultado", "\"A gente\" sem o papel dele"],
+  "boa": ["Problema e critérios de aceite", "Etapas: do design ao deploy", "Resultado visto nos logs"],
+  "fim": {"titulo": "MANDOU BEM!", "frase_html": "Problema, <b>o que eu fiz</b> em cada etapa e o resultado."}
+}

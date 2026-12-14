@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+__pycache__/
+# projetos de vídeo: só as vozes (permitem re-renderizar sem pagar de novo)
+tooling/videos/projetos/*/*
+!tooling/videos/projetos/*/voz/
+snaps/
+tooling/.proibidos

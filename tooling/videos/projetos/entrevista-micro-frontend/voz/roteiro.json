@@ -1,0 +1,75 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, a vaga cita micro front-end como diferencial. Quando você acha que vale a pena usar?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Vale sempre! É a arquitetura moderna. Cada componente vira um micro front-end e tudo fica escalável."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Eu colocaria em qualquer projeto novo, até num sistema pequeno."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele respondeu com empolgação, mas sem nenhum custo. Pra ele, só existe vantagem."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "E confundiu componente com micro front-end. O corte é por domínio e por time, não por botão."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Vale quando vários times precisam entregar partes da mesma aplicação em ritmos diferentes, cada um com o seu deploy."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, cê ésse ésse vazando, mais coisa pra operar.",
+      "legenda": "Com um time só, prefiro um monolito bem dividido. O custo é real: versões compartilhadas, CSS vazando, mais coisa pra operar."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "Nunca usei em produção, mas montei um estudo com Native Federation: um shell e dois remotes. Foi ali que senti esses custos."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Ele disse quando vale, quando não vale, e foi honesto: estudo, não produção, e o que aprendeu."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "Gostei da honestidade. E no seu estudo, como o shell e os remotes conversavam?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: diferencial se responde com trade-off. Quando vale, quando não vale e o que você já testou de verdade."
+    }
+  ]
+}

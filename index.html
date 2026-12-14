@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Preparatório Vagas: material de apoio da Programa AI para devs que precisam se preparar para entrevistas tech em vagas Full Stack Java + Angular.">
+<title>Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/styles.css">
+<link rel="stylesheet" href="shared/components.css">
+<link rel="stylesheet" href="shared/animations.css">
+<link rel="stylesheet" href="shared/interview.css">
+<link rel="stylesheet" href="shared/prep.css">
+<style>
+  .hero .pa-logo{margin-bottom:22px}
+  .hero .pa-logo img{height:58px}
+  .hero-lema{font-family:'Caveat',cursive;font-size:clamp(1.6rem,4vw,2.3rem);color:var(--accent5);margin:-6px 0 18px;font-weight:700}
+
+  /* hub cards */
+  .hub-card{position:relative}
+  .hub-card.k01::before{background:linear-gradient(90deg,var(--accent7),var(--accent4))}
+  .hub-card.k02::before{background:linear-gradient(90deg,var(--java),var(--accent5))}
+  .hub-card.k03::before{background:linear-gradient(90deg,var(--spring),var(--accent7))}
+  .hub-card.k04::before{background:linear-gradient(90deg,var(--accent6),var(--accent))}
+  .hub-card.k05::before{background:linear-gradient(90deg,#336791,var(--mongo))}
+  .hub-card.k06::before{background:linear-gradient(90deg,var(--rabbit),var(--accent5))}
+  .hub-card.k07::before{background:linear-gradient(90deg,var(--angular),var(--ts))}
+  .hub-card.k08::before{background:linear-gradient(90deg,var(--node),var(--accent6))}
+  .hub-card.k09::before{background:linear-gradient(90deg,#f05032,var(--sonar))}
+  .hub-card.k10::before{background:linear-gradient(90deg,var(--docker),#326ce5)}
+  .hub-card.k11::before{background:linear-gradient(90deg,var(--gen),var(--accent2))}
+  .hub-card.acende{outline:3px solid var(--accent5);outline-offset:4px;transform:translateY(-6px)}
+  .hub-prog{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+  .hub-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent7),var(--accent4))}
+  .hub-prog-txt{display:block;font-size:.72rem;color:var(--text-dim);margin-top:5px}
+  .hub-videos{display:block;font-size:.74rem;color:var(--accent5);font-weight:800;margin-top:8px}
+
+  /* decifre a vaga */
+  .vaga-box{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:720px){.vaga-box{grid-template-columns:1fr}}
+  .vaga-col{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px}
+  .vaga-col h4{margin:0 0 10px;font-size:.95rem}
+  .vaga-col.dif h4{color:var(--accent5)}
+  .skill{display:inline-flex;align-items:center;gap:6px;margin:4px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .2s}
+  .skill:hover,.skill.on{border-color:var(--accent5);background:rgba(247,183,49,.14)}
+  .skill small{font-weight:700;color:var(--text-dim)}
+  .vaga-msg{margin-top:12px;min-height:44px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);border-left:4px solid var(--accent5);font-size:.92rem}
+  .vaga-msg a{color:var(--accent5);font-weight:800}
+
+  /* formatos */
+  .formatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:10px}
+  .formato{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px}
+  .formato .f-ic{font-size:1.8rem}
+  .formato h4{margin:8px 0 6px;font-size:1rem}
+  .formato p{margin:0;font-size:.86rem;color:var(--text-dim)}
+
+  /* trilhas */
+  .trilhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .trilha{border-radius:14px;padding:16px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18)}
+  .trilha h4{margin:0 0 8px}
+  .trilha ol{margin:0;padding-left:20px;font-size:.88rem;color:var(--text-dim)}
+  .trilha ol li{margin:4px 0}
+  .trilha strong{color:var(--text)}
+
+  .cta{display:inline-block;padding:14px 32px;background:linear-gradient(135deg,var(--accent7),var(--accent4));color:var(--bg);text-decoration:none;font-weight:900;border-radius:50px;letter-spacing:.5px;font-size:1rem}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<section class="hero">
+  <span class="pa-logo"><img src="assets/logo-full.svg" alt="Programa AI"></span>
+  <div><span class="hero-badge">Material de apoio · entrevistas tech</span></div>
+  <h1>Preparatório Vagas</h1>
+  <p class="hero-lema">Chegue na entrevista sabendo e sabendo falar 🎤</p>
+  <p class="subtitle">
+    Material de apoio da <strong style="color:var(--text)">Programa AI</strong> para os devs que precisam se
+    preparar para as <strong style="color:var(--accent5)">próximas entrevistas tech</strong>. Do zero, com
+    vídeos, animações, jogos e <strong style="color:var(--accent7)">entrevistas simuladas</strong>, para as
+    skills que aparecem em vagas <strong style="color:var(--text)">Full Stack Java + Angular</strong>.
+  </p>
+  <div class="hero-stack">
+    <span class="stack-chip" style="border-color:rgba(248,152,32,.4);color:var(--java)">☕ Java 17</span>
+    <span class="stack-chip" style="border-color:rgba(109,179,63,.4);color:var(--spring)">🍃 Spring Boot</span>
+    <span class="stack-chip" style="border-color:rgba(221,0,49,.5);color:var(--angular-l)">🅰️ Angular 17</span>
+    <span class="stack-chip" style="border-color:rgba(49,120,198,.5);color:var(--ts-l)">🟦 TypeScript</span>
+    <span class="stack-chip" style="border-color:rgba(167,139,250,.4);color:var(--accent6)">🏛️ Hexagonal · SOLID</span>
+    <span class="stack-chip" style="border-color:rgba(71,162,72,.45);color:#7fd07f">🗄️ SQL · MongoDB</span>
+    <span class="stack-chip" style="border-color:rgba(255,102,0,.45);color:#ff9a5c">📨 Kafka · RabbitMQ</span>
+    <span class="stack-chip" style="border-color:rgba(36,150,237,.45);color:#6cb8f5">☁️ Docker · K8s · Azure</span>
+    <span class="stack-chip" style="border-color:rgba(192,132,252,.45);color:var(--gen)">🤖 IA no dia a dia</span>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- ═══ PARA QUEM É ═══ -->
+  <section class="step-section visible">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(6,214,160,.08),rgba(69,183,209,.04));border-color:rgba(6,214,160,.22)">
+      <h3 style="font-size:1.45rem;color:var(--accent7);margin-bottom:10px">Entrevista técnica tem duas provas 🎯</h3>
+      <p style="font-size:1.02rem;max-width:720px;margin:0 auto">
+        A primeira é <strong style="color:var(--text)">entender</strong> o assunto. A segunda, que reprova muita
+        gente boa, é <strong style="color:var(--text)">saber explicar</strong> esse assunto em voz alta, numa
+        videochamada, ligando a teoria ao que você já fez. Este material treina as duas: cada capítulo ensina o
+        tema do zero e depois mostra as perguntas que costumam cair, uma resposta que derruba e uma que convence.
+      </p>
+      <p class="text-dim" style="margin-top:14px;font-size:.9rem">
+        Serve para qualquer vaga com essas skills. Comece pelo <strong style="color:var(--accent7)">Cap 01</strong>:
+        ele é o guia da entrevista em si e vale para todos os outros.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ O QUE TEM EM CADA CAPÍTULO ═══ -->
+  <section class="step-section">
+    <div class="step-header">
+      <div class="step-number sn-yellow">🧭</div>
+      <div><div class="step-title">O que tem em cada capítulo</div><div class="step-sub">Quatro formatos para aprender e um para treinar a fala</div></div>
+    </div>
+    <div class="card">
+      <div class="formatos">
+        <div class="formato"><div class="f-ic">🧩</div><h4>Vídeo 3D, peça por peça</h4><p>As peças do assunto entram uma a uma num tabuleiro e se ligam. É a teoria do capítulo em 1 ou 2 minutos.</p></div>
+        <div class="formato"><div class="f-ic">📹</div><h4>Entrevista simulada</h4><p>Videochamada com a tech lead. O candidato responde mal, o narrador pausa e explica, e ele responde de novo, bem.</p></div>
+        <div class="formato"><div class="f-ic">🎬</div><h4>Animações passo a passo</h4><p>Você aperta "Próximo" e vê o mecanismo acontecer devagar: a requisição viajando, a mensagem na fila, o pod subindo.</p></div>
+        <div class="formato"><div class="f-ic">🔗</div><h4>Jogos</h4><p>Liga Pontos 3D (quem conversa com quem), ligue as colunas, classifique as cartas, desafios relâmpago com cronômetro.</p></div>
+        <div class="formato"><div class="f-ic">🎤</div><h4>Na entrevista, fale assim</h4><p>Respostas-modelo em primeira pessoa, as perguntas que costumam cair e o jeito de responder que soa decoreba.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══ DECIFRE A VAGA ═══ -->
+  <section class="step-section" id="vaga">
+    <div class="step-header">
+      <div class="step-number sn-main">🔎</div>
+      <div><div class="step-title">Decifre a vaga</div><div class="step-sub">Clique numa skill e veja onde ela é ensinada</div></div>
+    </div>
+    <div class="card">
+      <p>Vagas Full Stack Java + Angular costumam trazer duas listas: o que é <strong>exigido</strong> e o que é
+      <strong>diferencial</strong>. Exigido é o que vai ser perguntado com certeza. Diferencial conta pontos, e
+      vale saber explicar mesmo sem ter usado no trabalho, com honestidade.</p>
+      <div class="vaga-box">
+        <div class="vaga-col">
+          <h4>✅ Costuma ser exigido</h4>
+          <button class="skill" data-cap="02">☕ Java 17</button>
+          <button class="skill" data-cap="03">🍃 Spring Boot</button>
+          <button class="skill" data-cap="03">🔌 APIs REST</button>
+          <button class="skill" data-cap="06">🧩 Microsserviços</button>
+          <button class="skill" data-cap="07">🅰️ Angular 17</button>
+          <button class="skill" data-cap="07">🟦 TypeScript</button>
+          <button class="skill" data-cap="08">🟩 Node.js</button>
+          <button class="skill" data-cap="08">🧱 Native Federation</button>
+          <button class="skill" data-cap="04">⬡ Arquitetura Hexagonal</button>
+          <button class="skill" data-cap="04">🏛️ MVC</button>
+          <button class="skill" data-cap="04">🧹 Clean Code e SOLID</button>
+          <button class="skill" data-cap="05">🗄️ DB2, Oracle, SQL Server</button>
+          <button class="skill" data-cap="05">🍃 MongoDB</button>
+          <button class="skill" data-cap="09">🌿 Git</button>
+          <button class="skill" data-cap="09">📊 SonarQube</button>
+          <button class="skill" data-cap="09">🧪 Testes unitários</button>
+          <button class="skill" data-cap="09">🔁 DevOps e CI/CD</button>
+          <button class="skill" data-cap="11">🛤️ Visão de ponta a ponta</button>
+          <button class="skill" data-cap="01">🧭 Autonomia</button>
+        </div>
+        <div class="vaga-col dif">
+          <h4>⭐ Costuma ser diferencial</h4>
+          <button class="skill" data-cap="06">📨 Kafka</button>
+          <button class="skill" data-cap="06">🐇 RabbitMQ</button>
+          <button class="skill" data-cap="10">☸️ Kubernetes</button>
+          <button class="skill" data-cap="10">☁️ Azure</button>
+          <button class="skill" data-cap="10">🔭 Observabilidade</button>
+          <button class="skill" data-cap="08">🧩 Micro Front-end</button>
+          <button class="skill" data-cap="11">🤖 Desenvolvimento com IA/GenAI</button>
+        </div>
+      </div>
+      <div class="vaga-msg" id="vaga-msg">👆 Clique numa skill.</div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══ MAPA ═══ -->
+  <section class="step-section" id="mapa">
+    <div class="step-header">
+      <div class="step-number sn-purple">🗺️</div>
+      <div><div class="step-title">O mapa do preparatório</div><div class="step-sub">11 capítulos · o seu progresso fica salvo neste navegador</div></div>
+    </div>
+
+    <div class="hub-grid reveal-stagger" id="hub-grid">
+      <a class="hub-card k01" href="capitulos/01-guia-entrevista/" data-cap="cap01" id="k01">
+        <span class="num">CAP · 01</span><span class="ic">🎤</span>
+        <span class="title">O jogo da entrevista</span>
+        <span class="desc">Ler a vaga, as etapas do processo, a videochamada, a técnica da ponte, o método STAR, o "não sei" honesto e os erros que derrubam.</span>
+        <span class="pills"><span class="pill">processo</span><span class="pill">STAR</span><span class="pill">videochamada</span></span>
+      </a>
+      <a class="hub-card k02" href="capitulos/02-java-moderno/" data-cap="cap02" id="k02">
+        <span class="num">CAP · 02</span><span class="ic">☕</span>
+        <span class="title">Java 17 moderno</span>
+        <span class="desc">JVM, orientação a objetos, records, switch moderno, coleções, Optional, lambdas e streams, exceções.</span>
+        <span class="pills"><span class="pill">records</span><span class="pill">streams</span><span class="pill">HashMap</span></span>
+      </a>
+      <a class="hub-card k03" href="capitulos/03-spring-boot-apis-rest/" data-cap="cap03" id="k03">
+        <span class="num">CAP · 03</span><span class="ic">🍃</span>
+        <span class="title">Spring Boot e APIs REST</span>
+        <span class="desc">HTTP do zero, REST, injeção de dependência, camadas, JPA, DTO, validação e tratamento de erros.</span>
+        <span class="pills"><span class="pill">HTTP</span><span class="pill">DI</span><span class="pill">JPA</span></span>
+      </a>
+      <a class="hub-card k04" href="capitulos/04-arquitetura-clean-code-solid/" data-cap="cap04" id="k04">
+        <span class="num">CAP · 04</span><span class="ic">🏛️</span>
+        <span class="title">Arquitetura, Clean Code e SOLID</span>
+        <span class="desc">MVC, camadas, Arquitetura Hexagonal com portas e adaptadores, código limpo e SOLID com antes e depois.</span>
+        <span class="pills"><span class="pill">hexagonal</span><span class="pill">SOLID</span><span class="pill">clean code</span></span>
+      </a>
+      <a class="hub-card k05" href="capitulos/05-bancos-sql-nosql/" data-cap="cap05" id="k05">
+        <span class="num">CAP · 05</span><span class="ic">🗄️</span>
+        <span class="title">Bancos de dados: SQL e NoSQL</span>
+        <span class="desc">Tabelas, JOIN, índices, transações e ACID, DB2 × Oracle × SQL Server, MongoDB e quando usar cada um.</span>
+        <span class="pills"><span class="pill">SQL</span><span class="pill">ACID</span><span class="pill">MongoDB</span></span>
+      </a>
+      <a class="hub-card k06" href="capitulos/06-microsservicos-mensageria/" data-cap="cap06" id="k06">
+        <span class="num">CAP · 06</span><span class="ic">📨</span>
+        <span class="title">Microsserviços e mensageria</span>
+        <span class="desc">Monólito × microsserviços, síncrono × assíncrono, resiliência, RabbitMQ e Kafka sem mistério.</span>
+        <span class="pills"><span class="pill">Kafka</span><span class="pill">RabbitMQ</span><span class="pill">circuit breaker</span></span>
+      </a>
+      <a class="hub-card k07" href="capitulos/07-typescript-angular/" data-cap="cap07" id="k07">
+        <span class="num">CAP · 07</span><span class="ic">🅰️</span>
+        <span class="title">TypeScript e Angular 17</span>
+        <span class="desc">Tipos, componentes standalone, novo control flow, signals, serviços, HttpClient, RxJS e rotas.</span>
+        <span class="pills"><span class="pill">signals</span><span class="pill">@if / @for</span><span class="pill">RxJS</span></span>
+      </a>
+      <a class="hub-card k08" href="capitulos/08-node-micro-frontend/" data-cap="cap08" id="k08">
+        <span class="num">CAP · 08</span><span class="ic">🧩</span>
+        <span class="title">Node.js e Micro Front-end</span>
+        <span class="desc">O que o Node faz no seu projeto, npm, micro front-ends, Module Federation e Native Federation.</span>
+        <span class="pills"><span class="pill">npm</span><span class="pill">shell e remotes</span><span class="pill">Native Federation</span></span>
+      </a>
+      <a class="hub-card k09" href="capitulos/09-git-testes-qualidade-cicd/" data-cap="cap09" id="k09">
+        <span class="num">CAP · 09</span><span class="ic">✅</span>
+        <span class="title">Git, testes, qualidade e CI/CD</span>
+        <span class="desc">Branches e pull requests, JUnit e Mockito, SonarQube e quality gate, DevOps e o pipeline do commit ao deploy.</span>
+        <span class="pills"><span class="pill">Mockito</span><span class="pill">Sonar</span><span class="pill">pipeline</span></span>
+      </a>
+      <a class="hub-card k10" href="capitulos/10-nuvem-docker-kubernetes-observabilidade/" data-cap="cap10" id="k10">
+        <span class="num">CAP · 10</span><span class="ic">☁️</span>
+        <span class="title">Docker, Kubernetes, Azure e observabilidade</span>
+        <span class="desc">Imagem e container, pods e deployments, o mapa do Azure, logs, métricas e traces em produção.</span>
+        <span class="pills"><span class="pill">Docker</span><span class="pill">K8s</span><span class="pill">observabilidade</span></span>
+      </a>
+      <a class="hub-card k11" href="capitulos/11-ia-ponta-a-ponta-simulado/" data-cap="cap11" id="k11">
+        <span class="num">CAP · 11</span><span class="ic">🤖</span>
+        <span class="title">IA, ponta a ponta e simulado final</span>
+        <span class="desc">Desenvolver com IA com responsabilidade, do refinamento ao deploy, autonomia e um simulado com perguntas de todos os capítulos.</span>
+        <span class="pills"><span class="pill">GenAI</span><span class="pill">ponta a ponta</span><span class="pill">simulado</span></span>
+      </a>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══ A REGRA DE OURO ═══ -->
+  <section class="step-section">
+    <div class="step-header">
+      <div class="step-number sn-mint">🌉</div>
+      <div><div class="step-title">A regra de ouro: a técnica da ponte</div><div class="step-sub">O jeito de responder que atravessa o material inteiro</div></div>
+    </div>
+    <div class="card">
+      <p>Quase toda pergunta técnica se responde bem em três movimentos. Aperte "Próximo" e veja a resposta se montar.</p>
+      <div class="filme" data-filme data-titulo="🎬 Montando uma resposta que convence">
+        <div class="filme-palco" style="height:300px">
+          <div class="ator caixa" data-x="50" data-y="16">🧑‍💼<b>"Pra que serve um record?"</b><small>a tech lead pergunta</small></div>
+          <div class="ator caixa" data-x="17" data-y="62" data-passos="2-5" data-brilha="2">💡<b>1. O conceito</b><small>em uma frase</small></div>
+          <div class="ator caixa" data-x="50" data-y="62" data-passos="3-5" data-brilha="3">🛠️<b>2. Na prática</b><small>o que EU fiz com isso</small></div>
+          <div class="ator caixa" data-x="83" data-y="62" data-passos="4-5" data-brilha="4">🏁<b>3. O resultado</b><small>o que melhorou</small></div>
+          <div class="ator pacote verde" data-passos="5" data-x="50" data-y="90">resposta com experiência, não decoreba</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A pergunta chega. O impulso é recitar a definição que você leu. Segure.</li>
+          <li><b>Conceito em uma frase:</b> "Record é um tipo do Java para carregar dados que não mudam."</li>
+          <li><b>Na prática:</b> "No meu projeto de estudo da API de produtos, eu usei record nos DTOs de resposta."</li>
+          <li><b>Resultado:</b> "A classe virou uma linha e ninguém altera o dado no meio do caminho."</li>
+          <li>Pronto: em 20 segundos você mostrou que entende e que já aplicou. Se ainda não aplicou, diga como aplicaria e onde estudou. <b>Nunca invente experiência.</b></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══ TRILHAS ═══ -->
+  <section class="step-section">
+    <div class="step-header">
+      <div class="step-number sn-blue">⏳</div>
+      <div><div class="step-title">Quanto tempo você tem?</div><div class="step-sub">Três jeitos de usar o material</div></div>
+    </div>
+    <div class="card">
+      <div class="trilhas">
+        <div class="trilha"><h4>📅 Uma semana ou mais</h4><ol><li>Cap 01 inteiro.</li><li>Um ou dois capítulos por dia, na ordem, com os jogos e o checklist.</li><li>Cada noite, responda <strong>em voz alta</strong> as perguntas que costumam cair.</li><li>Termine com o <strong>simulado</strong> do Cap 11.</li></ol></div>
+        <div class="trilha"><h4>☀️ Um ou dois dias</h4><ol><li>Cap 01.</li><li>Nos capítulos do que a vaga <strong>exige</strong>: o vídeo 3D, o TL;DR e as perguntas que costumam cair.</li><li>Assista às entrevistas simuladas.</li><li>Simulado do Cap 11 com o cronômetro.</li></ol></div>
+        <div class="trilha"><h4>🌙 Só a véspera</h4><ol><li>Cap 01: videochamada, técnica da ponte e STAR.</li><li>Os boxes ⏱️ TL;DR e 🎤 de cada capítulo.</li><li>As entrevistas simuladas.</li><li>Durma. Cansado ninguém explica bem.</li></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step-section visible">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(6,214,160,.1),rgba(69,183,209,.05));border-color:rgba(6,214,160,.25)">
+      <h3 style="font-size:1.4rem;margin-bottom:8px">Bora começar? 🚀</h3>
+      <p class="text-dim" style="max-width:520px;margin:0 auto 20px">O Cap 01 mostra como a entrevista funciona e como responder. Os outros capítulos usam tudo o que ele ensina.</p>
+      <a class="cta" href="capitulos/01-guia-entrevista/">🎤 Cap 01 · O jogo da entrevista →</a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> para devs que vão encarar entrevistas tech<br>
+  Prof. Kelson Almeida
+</footer>
+
+<script src="shared/scripts.js" defer></script>
+<script src="shared/prep.js" defer></script>
+<script type="module" src="shared/motion-fx.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var nomes = { '01': 'Cap 01 · O jogo da entrevista', '02': 'Cap 02 · Java 17 moderno', '03': 'Cap 03 · Spring Boot e APIs REST',
+    '04': 'Cap 04 · Arquitetura, Clean Code e SOLID', '05': 'Cap 05 · Bancos de dados', '06': 'Cap 06 · Microsserviços e mensageria',
+    '07': 'Cap 07 · TypeScript e Angular 17', '08': 'Cap 08 · Node.js e Micro Front-end', '09': 'Cap 09 · Git, testes, qualidade e CI/CD',
+    '10': 'Cap 10 · Docker, Kubernetes, Azure e observabilidade', '11': 'Cap 11 · IA, ponta a ponta e simulado' };
+  var msg = document.getElementById('vaga-msg');
+  document.querySelectorAll('.skill').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.skill').forEach(function (x) { x.classList.remove('on'); });
+      document.querySelectorAll('.hub-card').forEach(function (x) { x.classList.remove('acende'); });
+      b.classList.add('on');
+      var n = b.dataset.cap, card = document.getElementById('k' + n);
+      var dif = b.closest('.dif') ? ' É <strong>diferencial</strong>: o capítulo ensina a falar dele com honestidade, mesmo sem experiência profissional.' : '';
+      msg.innerHTML = '<strong>' + b.textContent.trim() + '</strong> está no <a href="' + card.getAttribute('href') + '">' + nomes[n] + ' →</a>' + dif;
+      card.classList.add('acende');
+    });
+  });
+  // progresso salvo pelos checklists dos capítulos
+  document.querySelectorAll('.hub-card[data-cap]').forEach(function (c) {
+    var cap = c.dataset.cap, feitos = 0, total = 0;
+    try { feitos = (JSON.parse(localStorage.getItem('pv:ck:' + cap)) || []).length; total = JSON.parse(localStorage.getItem('pv:total:' + cap)) || 0; } catch (e) {}
+    var pct = total ? Math.round(100 * feitos / total) : 0;
+    var barra = document.createElement('span'); barra.className = 'hub-prog'; barra.innerHTML = '<i style="width:' + pct + '%"></i>';
+    var txt = document.createElement('span'); txt.className = 'hub-prog-txt';
+    txt.textContent = total ? (pct === 100 ? '🏁 capítulo dominado' : 'checklist: ' + feitos + ' de ' + total) : 'ainda não começou';
+    c.appendChild(barra); c.appendChild(txt);
+  });
+});
+</script>
+</body>
+</html>

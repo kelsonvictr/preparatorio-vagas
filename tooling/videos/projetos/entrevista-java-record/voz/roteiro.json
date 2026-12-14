@@ -1,0 +1,77 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, me conta: pra que serve um record no Java?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Record é uma classe imutável, introduzida como preview no Java catorze e finalizada no dezesseis.",
+      "legenda": "Record é uma classe imutável, introduzida como preview no Java 14 e finalizada no 16."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Ela gera equals, hashCode e toString automaticamente."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Tecnicamente está certo, mas parece leitura de documentação."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Ele não disse pra que usa, nem onde já usou. A Lia não descobre se ele sabe aplicar."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Uso record pra carregar dados, como um DTO. No meu projeto de estudo, uma API de produtos, o ProdutoResponse virou uma linha."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "E como ele é imutável, ninguém altera o dado no meio do caminho por acidente. O código ficou menor e mais seguro."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Ele disse pra que usa, deu um exemplo honesto do projeto de estudo e fechou com o resultado."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Boa! E numa entidade do jota pê á, você usaria record?",
+      "legenda": "Boa! E numa entidade do JPA, você usaria record?"
+    }
+  ],
+  "11": [
+    {
+      "role": "BETO",
+      "text": "Não. O jota pê á precisa de construtor vazio e de campos que mudam. Na entidade eu fico com classe; o record fica no DTO.",
+      "legenda": "Não. O JPA precisa de construtor vazio e de campos que mudam. Na entidade eu fico com classe; o record fica no DTO."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: conceito em uma frase, exemplo do que você fez, e o resultado. Isso é a técnica da ponte."
+    }
+  ]
+}

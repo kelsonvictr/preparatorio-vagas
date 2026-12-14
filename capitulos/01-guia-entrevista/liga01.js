@@ -1,0 +1,50 @@
+/* 🔗 Liga Pontos · Cap 01: as peças do processo seletivo e o que liga cada uma.
+   Parada 1 (ler a vaga e o caminho até a proposta), parada 2 (currículo, GitHub e a conversa técnica),
+   tabuleiro final (o comportamental e a decisão do time). */
+window.LIGA_CAP01 = {
+  widget: 'liga-cap01',
+  pontos: [
+    { id: 'vaga', emoji: '📋', nome: 'A vaga', x: 7, y: 25, desc: 'a lista do que o time precisa: requisitos (o miolo) e diferenciais (o bônus).' },
+    { id: 'voce', emoji: '🧑‍💻', nome: 'Você', x: 20, y: 80, desc: 'quem lê a vaga, estuda, se apresenta e conta o que fez de verdade.' },
+    { id: 'cv', emoji: '📄', nome: 'Currículo + LinkedIn', x: 30, y: 22, desc: 'a vitrine: o que você fez, com o quê, e o link para conferir.' },
+    { id: 'github', emoji: '🐙', nome: 'GitHub', x: 45, y: 58, desc: 'onde o seu código mora e pode ser aberto por quem vai te entrevistar.' },
+    { id: 'recruiter', emoji: '🧑‍💼', nome: 'Tech recruiter', x: 58, y: 15, desc: 'quem faz a triagem e acompanha você do primeiro contato até a proposta.' },
+    { id: 'techlead', emoji: '👩‍💻', nome: 'Tech lead', x: 72, y: 62, desc: 'a pessoa técnica do time: quer ver como você pensa e explica o que fez.' },
+    { id: 'gestor', emoji: '🤝', nome: 'Gestor', x: 90, y: 85, desc: 'quem cuida do time: quer saber como você age com prazo, conflito, erro.' },
+    { id: 'proposta', emoji: '📨', nome: 'Proposta', x: 92, y: 25, desc: 'o fim da linha: salário, regime de contratação, benefícios e data de início.' }
+  ],
+  ligacoes: [
+    { id: 'vaga-voce', de: 'vaga', para: 'voce', rotulo: 'requisito × diferencial',
+      missao: 'O anúncio lista 20 tecnologias e você domina 8. Antes de desistir (ou de se candidatar sem pensar), o que liga você àquela lista?',
+      com: { certa: 'Ler a vaga separando obrigatório de diferencial e montar um plano de estudo', erradas: ['Só se candidatar quando souber 100% da lista', 'Copiar a lista inteira de tecnologias para o currículo'] },
+      porque: 'A lista é um retrato do time ideal, não um checklist eliminatório. Quem lê com calma sabe o que estudar primeiro e o que dizer na conversa.' },
+    { id: 'cv-recruiter', de: 'cv', para: 'recruiter', rotulo: 'triagem',
+      missao: 'Duzentas pessoas se candidataram. Antes de qualquer conversa técnica, alguém faz a primeira peneira. O que acontece nela?',
+      com: { certa: 'A triagem: confere aderência à vaga, comunicação, disponibilidade e expectativa salarial', erradas: ['Um teste de algoritmos difícil para todo mundo', 'O gestor lê os 200 currículos sozinho'] },
+      porque: 'Na triagem quem conversa costuma não ser dev. Fale claro, sem jargão demais, e mostre que você leu a vaga.' },
+    { id: 'recruiter-proposta', de: 'recruiter', para: 'proposta', rotulo: 'negociação',
+      missao: 'Chegou a proposta: salário, regime, benefícios, data de início. Você tem dúvidas e acha o valor baixo. Como seguir?',
+      com: { certa: 'Conversar com o recruiter, com calma, pedir os detalhes por escrito e um prazo para responder', erradas: ['Aceitar na hora sem ler, com medo de perder a vaga', 'Sumir e esperar que eles liguem de novo'] },
+      porque: 'Negociar com educação é normal e esperado. Quem pede prazo e tira dúvida mostra maturidade, não ingratidão.' },
+    { id: 'voce-cv', de: 'voce', para: 'cv', rotulo: 'projeto descrito',
+      missao: 'Você construiu uma API com Spring no curso. Como esse trabalho chega até quem decide, antes de você abrir a boca?',
+      com: { certa: 'No currículo e no LinkedIn: o projeto, as tecnologias e o que ele faz, em uma ou duas linhas', erradas: ['Escrever "experiência sólida em microsserviços" para chamar atenção', 'Deixar só uma lista de tecnologias, sem nenhum projeto'] },
+      porque: 'Projeto de estudo conta, desde que descrito como ele é. Exagero vira pergunta difícil na entrevista; lista solta não prova nada.' },
+    { id: 'cv-github', de: 'cv', para: 'github', rotulo: 'link do repositório',
+      missao: 'O currículo diz "API REST com Spring Boot e testes". Como alguém confere, em dois minutos, que isso existe mesmo?',
+      com: { certa: 'Um link para o repositório no GitHub, com README dizendo o que é e como rodar', erradas: ['Um print do código colado no PDF', 'Pedir que acreditem na sua palavra'] },
+      porque: 'O link transforma uma frase do currículo em prova. O README é a primeira coisa que a pessoa lê: capriche nele.' },
+    { id: 'github-techlead', de: 'github', para: 'techlead', rotulo: 'técnica da ponte',
+      missao: 'A tech lead abriu seu repositório antes da conversa e pergunta: "por que você separou essa regra num service?". O que te salva?',
+      com: { certa: 'Ter revisado o próprio projeto e responder com a ponte: conceito, o que eu fiz, resultado', erradas: ['Dizer que copiou de um tutorial e não lembra o porquê', 'Recitar a definição de camada de serviço da documentação'] },
+      porque: 'Tudo o que está no seu GitHub é assunto da entrevista. Revisar os próprios projetos antes é a preparação mais barata e mais rentável.' },
+    { id: 'voce-gestor', de: 'voce', para: 'gestor', rotulo: 'método STAR',
+      missao: 'O gestor pergunta: "me conta de uma vez em que o prazo apertou". Como responder sem ficar vago?',
+      com: { certa: 'Uma história real no método STAR: situação, tarefa, ação, resultado', erradas: ['"Eu sou resiliente e trabalho bem sob pressão"', 'Contar uma história de um colega como se fosse sua'] },
+      porque: 'Pergunta comportamental pede um fato, não um adjetivo. O STAR dá começo, meio e fim, e mostra o que VOCÊ fez.' },
+    { id: 'techlead-gestor', de: 'techlead', para: 'gestor', rotulo: 'decisão em conjunto',
+      missao: 'Você foi bem na conversa técnica, mas o gestor não estava lá. Como ele fica sabendo para decidir?',
+      com: { certa: 'Quem entrevistou anota e o time compara as impressões antes de decidir', erradas: ['Ele não fica sabendo: cada etapa decide sozinha', 'Você precisa repetir a entrevista técnica para ele'] },
+      porque: 'Cada etapa olha uma coisa e no fim as anotações se juntam. Por isso não existe etapa "que não conta": todas entram na decisão.' }
+  ]
+};

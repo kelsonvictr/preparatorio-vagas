@@ -1,0 +1,104 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Do currículo até a proposta, o processo seletivo tem poucas peças. Vamos montar, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Tudo começa na vaga: a lista do que o time precisa, com requisitos e diferenciais."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E do outro lado está você, que lê essa lista com calma e monta um plano de estudo."
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Você responde com o currículo e o LinkedIn: projetos que você fez de verdade, com link."
+    }
+  ],
+  "05": [
+    {
+      "role": "BETO",
+      "text": "Posso escrever que sou especialista em microsserviços? Ninguém vai conferir mesmo."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Vão conferir, sim. Cada linha do currículo vira pergunta. Só escreva o que você consegue explicar."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "A primeira conversa é com o tech recruiter. É a triagem: aderência à vaga, comunicação e expectativas."
+    }
+  ],
+  "08": [
+    {
+      "role": "LIA",
+      "text": "Depois vem a entrevista técnica, com a tech lead. Comigo! Eu quero ver como você pensa."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Muitas vezes há um teste prático: um live coding, um desafio para casa ou um case para discutir."
+    }
+  ],
+  "10": [
+    {
+      "role": "BETO",
+      "text": "No live coding eu travo! Fico mudo olhando para a tela."
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Então pense em voz alta. Quem avalia quer ver o raciocínio, não só o código pronto."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "Aí vem o gestor, com perguntas comportamentais: conflito, prazo, erro. Responda com histórias reais."
+    }
+  ],
+  "13": [
+    {
+      "role": "LIA",
+      "text": "No fim, o time junta as anotações de cada etapa e decide junto."
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "Se der certo, chega a proposta: salário, regime de contratação, benefícios e data de início."
+    }
+  ],
+  "15": [
+    {
+      "role": "BETO",
+      "text": "E se vier um não?"
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Peça retorno, anote o que caiu e ajuste o plano. Cada processo é um ensaio para o próximo."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "Cada peça avalia uma coisa diferente. Quem sabe o que cada uma quer, chega preparado em todas."
+    }
+  ]
+}

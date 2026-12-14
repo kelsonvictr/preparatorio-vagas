@@ -1,0 +1,417 @@
+{
+  "tipo": "pecas",
+  "capitulo": "08-node-micro-frontend",
+  "titulo": "Micro front-end, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Um site grande e quatro times mexendo nele. Vamos montar um micro front-end, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Primeiro, quem usa: a cliente, abrindo a loja no navegador."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E o que ela recebe primeiro? A loja inteira de uma vez?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Não. Ela recebe o shell: a casca com o menu, o login e as rotas."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O shell não sabe de cor onde moram as outras partes. Ao iniciar, ele lê um manifesto."
+    },
+    {
+      "quem": "LLM",
+      "texto": "No manifesto tem o nome de cada micro front-end e o endereço onde ele está publicado."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Agora as partes, que a gente chama de remotes. O catálogo é de um time."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O carrinho é de outro time. Cada um tem o seu repositório e o seu deploy."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Peraí. Então cada time publica sem esperar o outro?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Isso! Cada remote fica publicado num servidor de arquivos, tipo uma cê dê ene.",
+      "legenda": "Isso! Cada remote fica publicado num servidor de arquivos, tipo uma CDN."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Quando a cliente clica em Carrinho, o shell carrega o código do carrinho só nessa hora."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E se cada parte trouxer o seu próprio Angular? Não fica pesado?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Por isso existe o compartilhado: o Angular é baixado uma vez só, e todos usam a mesma cópia."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se o time do carrinho subir outra versão do Angular?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Aí dá conflito. Versão compartilhada é um combinado entre os times, igual contrato de API."
+    },
+    {
+      "quem": "LLM",
+      "texto": "E quem monta cada parte é o Node. O build roda nele, na máquina do dev e no pipeline."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Shell, manifesto, remotes, compartilhado e build. Esse é o micro front-end, peça por peça."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "usuario",
+      "nome": "Cliente",
+      "sub": "abre a loja",
+      "forma": "pessoa",
+      "cor": "#c084fc",
+      "x": -6,
+      "z": 2.5,
+      "em": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "shell",
+      "nome": "Shell",
+      "sub": "a casca: menu e rotas",
+      "forma": "tela",
+      "cor": "#dd0031",
+      "x": -3,
+      "z": 0,
+      "em": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "manifesto",
+      "nome": "Manifesto",
+      "sub": "onde mora cada remote",
+      "forma": "placa",
+      "cor": "#f7b731",
+      "x": -3,
+      "z": -3.2,
+      "em": [
+        5,
+        16
+      ]
+    },
+    {
+      "id": "catalogo",
+      "nome": "Remote Catálogo",
+      "sub": "time do catálogo",
+      "forma": "caixa",
+      "cor": "#3178c6",
+      "x": 1.5,
+      "z": -2,
+      "em": [
+        7,
+        10
+      ]
+    },
+    {
+      "id": "carrinho",
+      "nome": "Remote Carrinho",
+      "sub": "time do carrinho",
+      "forma": "caixa",
+      "cor": "#06d6a0",
+      "x": 1.5,
+      "z": 2,
+      "em": [
+        8,
+        1
+      ]
+    },
+    {
+      "id": "cdn",
+      "nome": "CDN",
+      "sub": "arquivos publicados",
+      "forma": "nuvem",
+      "cor": "#0078d4",
+      "x": 5.5,
+      "z": 0,
+      "em": [
+        10,
+        6
+      ]
+    },
+    {
+      "id": "angular",
+      "nome": "Angular",
+      "sub": "compartilhado, 1 cópia",
+      "forma": "placa",
+      "cor": "#dd0031",
+      "x": -2,
+      "z": 3.6,
+      "em": [
+        13,
+        4
+      ]
+    },
+    {
+      "id": "node",
+      "nome": "Node.js",
+      "sub": "roda o build",
+      "forma": "engrenagem",
+      "cor": "#5fa04e",
+      "x": 5.5,
+      "z": -3.4,
+      "em": [
+        16,
+        7
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "usuario",
+      "para": "shell",
+      "rotulo": "abre o site",
+      "em": [
+        4,
+        2
+      ]
+    },
+    {
+      "de": "shell",
+      "para": "manifesto",
+      "rotulo": "initFederation",
+      "em": [
+        5,
+        14
+      ]
+    },
+    {
+      "de": "catalogo",
+      "para": "cdn",
+      "rotulo": "deploy próprio",
+      "em": [
+        10,
+        4
+      ]
+    },
+    {
+      "de": "carrinho",
+      "para": "cdn",
+      "rotulo": "deploy próprio",
+      "em": [
+        10,
+        8
+      ]
+    },
+    {
+      "de": "shell",
+      "para": "carrinho",
+      "rotulo": "loadRemoteModule",
+      "em": [
+        11,
+        8
+      ]
+    },
+    {
+      "de": "shell",
+      "para": "catalogo",
+      "rotulo": "loadRemoteModule",
+      "em": [
+        11,
+        15
+      ]
+    },
+    {
+      "de": "angular",
+      "para": "shell",
+      "rotulo": "mesma cópia",
+      "em": [
+        13,
+        16
+      ]
+    },
+    {
+      "de": "angular",
+      "para": "carrinho",
+      "rotulo": "mesma cópia",
+      "em": [
+        13,
+        17
+      ]
+    },
+    {
+      "de": "node",
+      "para": "cdn",
+      "rotulo": "npm run build",
+      "em": [
+        16,
+        9
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "usuario",
+      "para": "shell",
+      "texto": "GET /",
+      "em": [
+        4,
+        6
+      ]
+    },
+    {
+      "de": "manifesto",
+      "para": "shell",
+      "texto": "endereços",
+      "em": [
+        6,
+        11
+      ]
+    },
+    {
+      "de": "cdn",
+      "para": "carrinho",
+      "texto": "remoteEntry.json",
+      "em": [
+        11,
+        10
+      ]
+    },
+    {
+      "de": "carrinho",
+      "para": "shell",
+      "texto": "./Component",
+      "em": [
+        11,
+        13
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "shell",
+      "em": [
+        5,
+        3
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "carrinho",
+      "em": [
+        9,
+        4
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "angular",
+      "em": [
+        13,
+        8
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "carrinho",
+      "em": [
+        15,
+        2
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "node",
+      "em": [
+        16,
+        10
+      ],
+      "tipo": "brilho"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        4,
+        14
+      ],
+      "texto": "Esse é o shell",
+      "sub": "a casca que carrega as outras partes"
+    },
+    {
+      "em": [
+        6,
+        15
+      ],
+      "texto": "Esse é o manifesto",
+      "sub": "o mapa: nome do remote e endereço"
+    },
+    {
+      "em": [
+        8,
+        15
+      ],
+      "texto": "Esses são os remotes",
+      "sub": "cada time com o seu deploy"
+    },
+    {
+      "em": [
+        15,
+        14
+      ],
+      "texto": "Isso é o compartilhado",
+      "sub": "uma cópia do Angular, versão combinada"
+    },
+    {
+      "em": [
+        17,
+        6
+      ],
+      "texto": "Micro front-end montado!",
+      "sub": "shell + manifesto + remotes + build"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        6,
+        4
+      ],
+      "arquivo": "federation.manifest.json",
+      "codigo": "{\n  \"catalogo\": \"/catalogo/remoteEntry.json\",\n  \"carrinho\": \"/carrinho/remoteEntry.json\"\n}"
+    },
+    {
+      "em": [
+        11,
+        3
+      ],
+      "arquivo": "app.routes.ts (shell)",
+      "codigo": "// só carrega quando a rota abre\nloadRemoteModule(\n  'carrinho',\n  './Component'\n)"
+    },
+    {
+      "em": [
+        13,
+        2
+      ],
+      "arquivo": "federation.config.js",
+      "codigo": "shared: {\n  ...shareAll({\n    singleton: true,\n    strictVersion: true\n  })\n}"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "O micro front-end, peça por peça"
+  }
+}

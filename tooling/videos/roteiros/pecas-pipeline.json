@@ -1,0 +1,410 @@
+{
+  "tipo": "pecas",
+  "capitulo": "09-git-testes-qualidade-cicd",
+  "titulo": "Do commit ao deploy, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Do commit ao deploy: vamos montar a esteira de entrega de software, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Primeiro, quem escreve o código: o Beto, o dev, numa branch só dele."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Terminei a tarefa! Faço um commit, que é uma foto do código, e mando com git push para o GitHub."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E quem confere esse código antes de ele entrar na main?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O Pull Request. Outra pessoa do time lê, comenta e aprova. Isso é o code review."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Abriu o PR, a esteira automática acorda sozinha. Essa esteira se chama pipeline."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Primeira parada: compilar e rodar os testes automatizados, com JUnit e Mockito."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Opa, um teste quebrou! Ainda bem que foi aqui, e não na mão do cliente."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O Beto corrige, faz push de novo, e agora os testes passam."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Passou nos testes. Então já pode ir para produção?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Ainda não. Agora o Sonar lê o código procurando bugs, falhas de segurança e código duplicado."
+    },
+    {
+      "quem": "LLM",
+      "texto": "E aplica o quality gate, a catraca: cobertura baixa ou bug grave? A esteira para ali."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo verde? A esteira empacota a aplicação num artefato com versão, um arquivo jar ou uma imagem.",
+      "legenda": "Tudo verde? A esteira empacota a aplicação num artefato com versão, um .jar ou uma imagem."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Por fim, o deploy: o mesmo pacote vai para homologação e depois para produção."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E se der problema em produção?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Como cada versão é um pacote guardado, dá para voltar para a anterior rapidinho."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Essa esteira inteira é o cê í, cê dê: integrar sempre, testar sempre e entregar com segurança.",
+      "legenda": "Essa esteira inteira é o CI/CD: integrar sempre, testar sempre e entregar com segurança."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "dev",
+      "nome": "Dev",
+      "sub": "escreve na branch",
+      "forma": "pessoa",
+      "cor": "#f89820",
+      "x": -6,
+      "z": 2,
+      "em": [
+        2,
+        6
+      ]
+    },
+    {
+      "id": "git",
+      "nome": "Git / GitHub",
+      "sub": "guarda o histórico",
+      "forma": "placa",
+      "cor": "#f05032",
+      "x": -3,
+      "z": 2,
+      "em": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "pr",
+      "nome": "Pull Request",
+      "sub": "code review",
+      "forma": "placa",
+      "cor": "#8250df",
+      "x": 0,
+      "z": 2,
+      "em": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "pipe",
+      "nome": "Pipeline de CI",
+      "sub": "a esteira automática",
+      "forma": "engrenagem",
+      "cor": "#2088ff",
+      "x": 3,
+      "z": 0,
+      "em": [
+        6,
+        12
+      ]
+    },
+    {
+      "id": "testes",
+      "nome": "Testes",
+      "sub": "JUnit 5 + Mockito",
+      "forma": "caixa",
+      "cor": "#25a162",
+      "x": 6,
+      "z": 2,
+      "em": [
+        7,
+        6
+      ]
+    },
+    {
+      "id": "sonar",
+      "nome": "SonarQube",
+      "sub": "análise estática",
+      "forma": "placa",
+      "cor": "#4e9bcd",
+      "x": 6,
+      "z": -2,
+      "em": [
+        11,
+        4
+      ]
+    },
+    {
+      "id": "artefato",
+      "nome": "Artefato",
+      "sub": ".jar ou imagem v1.4.0",
+      "forma": "caixa",
+      "cor": "#2496ed",
+      "x": 2,
+      "z": -3,
+      "em": [
+        13,
+        8
+      ]
+    },
+    {
+      "id": "prod",
+      "nome": "Produção",
+      "sub": "onde o usuário usa",
+      "forma": "servidor",
+      "cor": "#0078d4",
+      "x": -2.5,
+      "z": -3,
+      "em": [
+        14,
+        13
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "dev",
+      "para": "git",
+      "rotulo": "commit + push",
+      "em": [
+        3,
+        16
+      ]
+    },
+    {
+      "de": "git",
+      "para": "pr",
+      "rotulo": "branch",
+      "em": [
+        5,
+        10
+      ]
+    },
+    {
+      "de": "pr",
+      "para": "pipe",
+      "rotulo": "gatilho",
+      "em": [
+        6,
+        6
+      ]
+    },
+    {
+      "de": "pipe",
+      "para": "testes",
+      "rotulo": "mvn verify",
+      "em": [
+        7,
+        4
+      ]
+    },
+    {
+      "de": "pipe",
+      "para": "sonar",
+      "rotulo": "análise",
+      "em": [
+        11,
+        5
+      ]
+    },
+    {
+      "de": "pipe",
+      "para": "artefato",
+      "rotulo": "empacotar",
+      "em": [
+        13,
+        4
+      ]
+    },
+    {
+      "de": "artefato",
+      "para": "prod",
+      "rotulo": "deploy",
+      "em": [
+        14,
+        3
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "dev",
+      "para": "git",
+      "texto": "git push",
+      "em": [
+        3,
+        16
+      ]
+    },
+    {
+      "de": "pr",
+      "para": "pipe",
+      "texto": "PR #12",
+      "em": [
+        6,
+        4
+      ]
+    },
+    {
+      "de": "pipe",
+      "para": "testes",
+      "texto": "mvn verify",
+      "em": [
+        9,
+        4
+      ]
+    },
+    {
+      "de": "pipe",
+      "para": "sonar",
+      "texto": "análise",
+      "em": [
+        11,
+        8
+      ]
+    },
+    {
+      "de": "artefato",
+      "para": "prod",
+      "texto": "v1.4.0",
+      "em": [
+        14,
+        9
+      ]
+    },
+    {
+      "de": "artefato",
+      "para": "prod",
+      "texto": "rollback v1.3.2",
+      "em": [
+        16,
+        12
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "pr",
+      "em": [
+        5,
+        15
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "testes",
+      "em": [
+        8,
+        3
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "testes",
+      "em": [
+        9,
+        11
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "sonar",
+      "em": [
+        12,
+        14
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "sonar",
+      "em": [
+        13,
+        1
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "prod",
+      "em": [
+        15,
+        3
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "prod",
+      "em": [
+        16,
+        13
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        5,
+        15
+      ],
+      "texto": "Esse é o Pull Request",
+      "sub": "ninguém entra na main sem revisão"
+    },
+    {
+      "em": [
+        9,
+        11
+      ],
+      "texto": "Esse é o pipeline de CI",
+      "sub": "verifica cada push, sozinho"
+    },
+    {
+      "em": [
+        12,
+        15
+      ],
+      "texto": "Esse é o quality gate",
+      "sub": "a catraca da qualidade"
+    },
+    {
+      "em": [
+        17,
+        16
+      ],
+      "texto": "Isso é CI/CD",
+      "sub": "integrar, testar e entregar sempre"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        6,
+        12
+      ],
+      "arquivo": ".github/workflows/ci.yml",
+      "codigo": "on: [push, pull_request]\njobs:\n  build:\n    steps:\n      - run: mvn verify\n      - run: mvn sonar:sonar"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "Do commit ao deploy, peça por peça"
+  }
+}

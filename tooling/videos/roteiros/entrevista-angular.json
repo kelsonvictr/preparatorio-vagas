@@ -1,0 +1,85 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "07-typescript-angular",
+  "titulo": "Entrevista simulada · signals no Angular 17",
+  "tema": "Angular 17",
+  "pergunta": "O que são signals e por que eles vieram?",
+  "falas": [
+    {
+      "quem": "LLM",
+      "momento": "abertura",
+      "texto": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato a uma vaga com Angular."
+    },
+    {
+      "quem": "LIA",
+      "momento": "pergunta",
+      "texto": "Beto, vi que você estudou Angular dezessete. O que são signals e por que eles vieram?",
+      "legenda": "Beto, vi que você estudou Angular 17. O que são signals e por que eles vieram?"
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Signals vieram pra substituir o RxJS. Agora não precisa mais de Observable em nada."
+    },
+    {
+      "quem": "BETO",
+      "momento": "ruim",
+      "texto": "Até o HttpClient já devolve signal. Então é só usar signal pra tudo e esquecer o resto."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "Pausa! Ele falou com muita segurança, mas errou o conceito. Signals não aposentam o RxJS."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_ruim",
+      "texto": "No Angular dezessete, o HttpClient continua devolvendo Observable. E ele nem disse o que é um signal.",
+      "legenda": "No Angular 17, o HttpClient continua devolvendo Observable. E ele nem disse o que é um signal."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Signal é um valor reativo: quando ele muda, o Angular sabe quem depende dele e atualiza só aquilo."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "No meu projeto de estudo, o carrinho virou um signal e o total, um computed. O total se recalcula sozinho."
+    },
+    {
+      "quem": "BETO",
+      "momento": "boa",
+      "texto": "Já a busca na API continua com Observable, porque é um fluxo assíncrono. Pra mostrar na tela, eu uso toSignal."
+    },
+    {
+      "quem": "LLM",
+      "momento": "analise_boa",
+      "texto": "Agora sim! Definição em uma frase, um exemplo honesto do projeto dele e o limite: signal não aposenta o RxJS."
+    },
+    {
+      "quem": "LIA",
+      "momento": "reacao",
+      "texto": "Gostei. E o effect, quando você usaria?"
+    },
+    {
+      "quem": "LLM",
+      "momento": "regra",
+      "texto": "A regra: em tecnologia nova, diga o que é, onde você usou e onde ela não serve. Segurança sem conceito derruba."
+    }
+  ],
+  "ruim": [
+    "Errou o conceito com segurança",
+    "Disse que o RxJS morreu",
+    "Não definiu o que é signal"
+  ],
+  "boa": [
+    "Definiu em uma frase",
+    "Carrinho: signal + computed",
+    "Sabe o limite: RxJS no HTTP"
+  ],
+  "fim": {
+    "titulo": "MANDOU BEM!",
+    "frase_html": "O que é + <b>onde eu usei</b> + onde não serve."
+  }
+}

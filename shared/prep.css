@@ -1,0 +1,212 @@
+/* =========================================================
+   Preparatório Vagas: componentes próprios deste material
+   shared/prep.css  (carregar DEPOIS de interview.css)
+   ========================================================= */
+
+:root{
+  --angular:#dd0031; --angular-l:#ff4f6d;
+  --ts:#3178c6; --ts-l:#5b9be6;
+  --node:#5fa04e;
+  --mongo:#47a248;
+  --sonar:#4e9bcd;
+  --rabbit:#ff6600;
+  --java:#f89820; --spring:#6db33f;
+  --docker:#2496ed;
+  --gen:#c084fc;
+  --pa-blue:#1c66b5; --pa-gold:#b09650;
+}
+
+/* Ligaduras desligadas em TUDO que usa fonte mono (regra do workspace) */
+pre, code, kbd, .mono, .filme, .liga2, .classifica, .flip, .relampago .rl-relogio{
+  font-variant-ligatures:none;
+  font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+}
+
+/* ═══ Logo Programa AI ═══ */
+.pa-logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:16px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pa-logo img{height:46px;width:auto;display:block}
+.pa-logo.mini{padding:5px 10px;border-radius:10px}
+.pa-logo.mini img{height:24px}
+.sidebar-logo{margin:4px 0 12px}
+
+/* ═══ Rótulo "o que a vaga pede" no topo do capítulo ═══ */
+.vaga-pede{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.vaga-pede span{font-size:.78rem;font-weight:800;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--text)}
+.vaga-pede span.dif{border-style:dashed;color:var(--accent5)}
+
+/* ═══ 🎬 FILME: animação controlada passo a passo ═══ */
+.filme{background:linear-gradient(160deg,#141a2e,#0f1322);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin:24px 0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.filme-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.filme-tit{font-weight:900;font-size:1rem;color:var(--accent5)}
+.filme-cont{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-dim);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:999px}
+.filme-palco{position:relative;width:100%;height:300px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 120%,rgba(108,99,255,.18),transparent 60%),
+             repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),
+             repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),#0b0f1c}
+.filme .ator{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  font-size:2rem;line-height:1;color:var(--text);
+  transition:left 1.6s cubic-bezier(.45,0,.25,1),top 1.6s cubic-bezier(.45,0,.25,1),opacity .6s ease,transform .6s ease,filter .6s ease;
+  opacity:1;z-index:2;max-width:42%}
+.filme .ator b,.filme .ator small{display:block;font-family:'Nunito',sans-serif;line-height:1.15}
+.filme .ator b{font-size:.78rem;font-weight:900;color:var(--text)}
+.filme .ator small{font-size:.7rem;font-weight:700;color:var(--text-dim)}
+.filme .ator.caixa{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:96px}
+.filme .ator.pacote{font-size:.8rem;font-weight:900;font-family:'JetBrains Mono',monospace;background:var(--accent5);color:#14121f;padding:6px 10px;border-radius:10px;box-shadow:0 0 0 3px rgba(247,183,49,.25),0 8px 20px rgba(0,0,0,.4);z-index:5;white-space:nowrap}
+.filme .ator.pacote.verde{background:var(--accent7)}
+.filme .ator.pacote.vermelho{background:var(--accent2);color:#fff}
+.filme .ator.pacote.azul{background:var(--accent4)}
+.filme .ator.pacote.roxo{background:var(--accent6)}
+.filme .ator.rotulo{font-size:.8rem;font-weight:800;color:var(--text-dim);font-family:'Nunito',sans-serif}
+.filme .ator.fora{opacity:0;transform:translate(-50%,-50%) scale(.6);pointer-events:none}
+.filme .ator.brilha{filter:drop-shadow(0 0 14px rgba(247,183,49,.9));transform:translate(-50%,-50%) scale(1.12)}
+.filme .ator.caixa.brilha{border-color:var(--accent5);background:rgba(247,183,49,.12)}
+.filme .ator.apaga{opacity:.28;filter:grayscale(1)}
+.filme .ator.treme{animation:filmeTreme .5s ease 2}
+@keyframes filmeTreme{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
+.filme.sem-transicao .ator{transition:none!important}
+.filme-legenda{min-height:64px;margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.3);border-left:4px solid var(--accent5);font-size:.98rem;line-height:1.5}
+.filme-legenda b,.filme-legenda strong{color:var(--accent5)}
+.filme-legendas{display:none}
+.filme-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.filme-ctrl button{font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer}
+.filme-ctrl button:hover:not(:disabled){border-color:var(--accent5)}
+.filme-ctrl button:disabled{opacity:.35;cursor:default}
+.filme-ctrl button.prox{background:var(--accent5);color:#14121f;border-color:var(--accent5)}
+.filme-pontos{display:flex;gap:6px;margin-left:auto}
+.filme-pontos i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer}
+.filme-pontos i.on{background:var(--accent5)}
+.filme-pontos i.feito{background:rgba(247,183,49,.45)}
+@media(max-width:640px){
+  .filme-palco{height:340px}
+  .filme .ator{font-size:1.6rem;max-width:46%}
+  .filme .ator b{font-size:.68rem}.filme .ator small{font-size:.62rem}
+  .filme .ator.caixa{min-width:70px;padding:8px}
+  .filme-pontos{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion: reduce){.filme .ator{transition:opacity .2s}}
+
+/* ═══ 🔌 LIGA COLUNAS: ligue cada item da esquerda ao da direita ═══ */
+.liga2{background:var(--surface2,#1a1d2e);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;margin:24px 0}
+.liga2-tit{font-weight:900;font-size:1.02rem;margin-bottom:4px}
+.liga2-sub{font-size:.85rem;color:var(--text-dim);margin-bottom:14px}
+.liga2-cols{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:min(14vw,120px)}
+.liga2-cols svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.liga2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;z-index:2;position:relative}
+.liga2 li button{width:100%;text-align:left;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;line-height:1.35;color:var(--text);background:#121526;border:2px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative;transition:border-color .2s,background .2s,transform .2s}
+.liga2 li button code{font-size:.82rem}
+.liga2-esq li button{padding-right:26px}
+.liga2-dir li button{padding-left:26px}
+.liga2-esq li button::after,.liga2-dir li button::before{content:'';position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#2a2f4a;border:3px solid #6b7192;transform:translateY(-50%)}
+.liga2-esq li button::after{right:-9px}
+.liga2-dir li button::before{left:-9px}
+.liga2 li button:hover:not(:disabled){border-color:var(--accent4)}
+.liga2 li button.sel{border-color:var(--accent5);background:rgba(247,183,49,.1);transform:scale(1.02)}
+.liga2 li button.sel::after,.liga2 li button.sel::before{background:var(--accent5);border-color:var(--accent5)}
+.liga2 li button.ok{border-color:var(--accent7);background:rgba(6,214,160,.08);cursor:default}
+.liga2 li button.ok::after,.liga2 li button.ok::before{background:var(--accent7);border-color:var(--accent7)}
+.liga2 li button.erro{border-color:var(--accent2);animation:filmeTreme .4s}
+.liga2 line{stroke-width:3.5;stroke-linecap:round}
+.liga2 line.ok{stroke:var(--accent7)}
+.liga2 line.erro{stroke:var(--accent2);stroke-dasharray:6 6}
+.liga2-rodape{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.liga2-msg{font-size:.9rem;color:var(--text-dim);flex:1;min-width:200px}
+.liga2-msg.bom{color:var(--accent7);font-weight:800}
+.liga2-msg.mau{color:var(--accent2);font-weight:700}
+.liga2-placar{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text-dim)}
+.liga2-reset{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--text-dim);padding:6px 12px;border-radius:8px;cursor:pointer}
+@media(max-width:640px){.liga2-cols{gap:34px}.liga2 li button{font-size:.78rem;padding:8px}.liga2-esq li button{padding-right:16px}.liga2-dir li button{padding-left:16px}}
+
+/* ═══ 🗂️ CLASSIFICA: mande cada carta para o balde certo ═══ */
+.classifica{background:var(--surface2,#1a1d2e);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;margin:24px 0}
+.cl-tit{font-weight:900;font-size:1.02rem;margin-bottom:4px}
+.cl-sub{font-size:.85rem;color:var(--text-dim);margin-bottom:14px}
+.cl-cartas{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin-bottom:14px}
+.cl-carta{font-family:'Nunito',sans-serif;font-weight:800;font-size:.86rem;color:var(--text);background:#121526;border:2px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 12px;cursor:pointer;transition:all .2s;text-align:left}
+.cl-carta:hover{border-color:var(--accent4)}
+.cl-carta.sel{border-color:var(--accent5);background:rgba(247,183,49,.12);transform:translateY(-3px)}
+.cl-carta.erro{border-color:var(--accent2);animation:filmeTreme .4s}
+.cl-baldes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cl-balde{border:2px dashed rgba(255,255,255,.2);border-radius:14px;padding:12px;min-height:110px;cursor:pointer;transition:all .2s;background:rgba(0,0,0,.15)}
+.cl-balde:hover,.cl-balde.alvo{border-color:var(--accent5);background:rgba(247,183,49,.06)}
+.cl-balde-nome{font-weight:900;font-size:.95rem;margin-bottom:8px;display:block}
+.cl-balde .cl-carta{display:block;width:100%;margin-top:6px;cursor:default;font-size:.8rem;border-color:var(--accent7);background:rgba(6,214,160,.08)}
+.cl-msg{margin-top:12px;font-size:.9rem;color:var(--text-dim);min-height:22px}
+.cl-msg.bom{color:var(--accent7)}.cl-msg.mau{color:var(--accent2)}
+.cl-msg b{color:var(--text)}
+
+/* ═══ 🃏 FLASHCARDS (vira ao clicar) ═══ */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0}
+.flip{perspective:900px;min-height:170px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.flip-in{position:relative;width:100%;height:100%;min-height:170px;transition:transform .6s;transform-style:preserve-3d}
+.flip.virado .flip-in{transform:rotateY(180deg)}
+.flip-f,.flip-v{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.flip-f{background:linear-gradient(135deg,rgba(108,99,255,.22),rgba(69,183,209,.12));border:1px solid rgba(108,99,255,.4);font-weight:800;font-size:.95rem}
+.flip-f::after{content:'toque para virar ↻';font-size:.7rem;font-weight:700;color:var(--text-dim);margin-top:6px}
+.flip-v{background:linear-gradient(135deg,rgba(6,214,160,.16),rgba(6,214,160,.05));border:1px solid rgba(6,214,160,.4);transform:rotateY(180deg);font-size:.86rem;line-height:1.45}
+@media (prefers-reduced-motion: reduce){.flip-in{transition:none}}
+
+/* ═══ ⚡ DESAFIO RELÂMPAGO com cronômetro ═══ */
+.relampago{border:2px solid var(--accent5);border-radius:16px;padding:16px 18px;margin:24px 0;background:linear-gradient(135deg,rgba(247,183,49,.1),rgba(255,107,107,.05))}
+.rl-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rl-tit{font-weight:900;color:var(--accent5);font-size:1rem}
+.rl-relogio{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.3rem;color:var(--text);background:rgba(0,0,0,.35);padding:4px 12px;border-radius:10px;min-width:84px;text-align:center}
+.rl-relogio.acabou{color:var(--accent2);animation:filmeTreme .5s 2}
+.rl-btn{font-family:'Nunito',sans-serif;font-weight:900;font-size:.85rem;border:0;background:var(--accent5);color:#14121f;padding:8px 14px;border-radius:10px;cursor:pointer}
+.relampago .toggler{margin-top:12px}
+
+/* ═══ ✅ Checklist com progresso salvo ═══ */
+.checklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:.92rem}
+.checklist input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent7);flex:none}
+.checklist label:has(input:checked){border-color:rgba(6,214,160,.45);background:rgba(6,214,160,.07)}
+.ck-barra{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+.ck-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent7),var(--accent4));transition:width .4s}
+.ck-txt{font-size:.82rem;color:var(--text-dim);margin-top:6px}
+
+/* ═══ 🎮 Vídeo 8-bit (Tico, Beto e Lia) ═══ */
+.video-8bit{max-width:720px;margin:26px auto;padding:12px;border:4px solid #3f6b63;border-radius:6px;background:#1a1c2c;box-shadow:8px 8px 0 #0b0f10}
+.video-8bit video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1a1c2c}
+.video-8bit figcaption{margin-top:12px;font-size:.92rem;color:#c3c8da}
+.video-8bit figcaption b{color:#ffcd75}
+.video-8bit details{margin:12px 0 0;color:#c3c8da}
+.video-8bit summary{cursor:pointer;font-weight:800;font-size:.88rem}
+.transcricao{margin:8px 0 0;padding-left:22px;font-size:.9rem}
+.transcricao li{margin:4px 0}
+
+/* ═══ 🔗 Liga Pontos 3D: caixa "por que o jogo existe" ═══ */
+.lp-area{margin-top:14px}
+
+/* ═══ Tabela comparativa simples ═══ */
+.tabela{width:100%;border-collapse:collapse;margin:16px 0;font-size:.88rem}
+.tabela th,.tabela td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+.tabela th{color:var(--accent5);font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.03)}
+.tabela-wrap{overflow-x:auto}
+
+/* ═══ Rodapé com marca ═══ */
+.footer .pa-logo{margin-bottom:10px}
+
+/* ═══ Ajustes comuns pedidos pelos capítulos ═══ */
+ol.steps{margin:10px 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+ol.steps li{padding-left:4px}
+.lang-badge.java{background:rgba(248,152,32,.18);color:var(--java)}
+.lang-badge.ts{background:rgba(49,120,198,.22);color:var(--ts-l)}
+.lang-badge.yaml,.lang-badge.yml{background:rgba(203,23,30,.18);color:#ff8a8a}
+.lang-badge.sql{background:rgba(51,103,145,.25);color:#7fb0e0}
+.lang-badge.html{background:rgba(227,79,38,.2);color:#ff7a52}
+.lang-badge.bash,.lang-badge.sh{background:rgba(6,214,160,.15);color:var(--accent7)}
+.terminal-body{overflow-x:auto}
+.terminal-body .out.err{color:#ff7b7b}
+.terminal-body .out.ok{color:var(--accent7)}
+
+/* TL;DR: o item é texto corrido (o flex da base quebrava cada <strong> numa coluna) */
+.tldr-box li{display:block;position:relative;padding-left:26px;line-height:1.55}
+.tldr-box li::before{position:absolute;left:0;top:0}
+.lang-badge.http{background:rgba(69,183,209,.18);color:var(--accent4)}
+.lang-badge.xml{background:rgba(247,183,49,.15);color:var(--accent5)}
+
+/* ajustes pedidos nos relatórios dos capítulos */
+.terminal, .terminal *, kbd{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0}
+@media (max-width:520px){
+  .filme .ator.pacote{white-space:normal;max-width:46%;text-align:center;font-size:.72rem}
+}

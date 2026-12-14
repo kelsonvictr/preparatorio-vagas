@@ -1,0 +1,106 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Arquitetura hexagonal parece nome difícil. Mas é só uma ideia: proteger a regra de negócio. Vamos montar, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "No centro fica o domínio: as regras do sistema, em Java puro. Por exemplo: pedido vazio não pode ser fechado."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Só isso? Sem Spring, sem banco, sem nada?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Sem nada. O domínio não sabe se existe tela, banco ou fila. Ele só conhece as próprias regras."
+    }
+  ],
+  "05": [
+    {
+      "role": "LIA",
+      "text": "Mas alguém precisa pedir pra ele fechar o pedido, né?"
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Pra isso ele abre uma porta de entrada: uma interface que diz o que o sistema sabe fazer. Fechar pedido."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "Quem pluga nessa porta é um adaptador. O adaptador REST é o Controller, que recebe o pedido da tela Angular."
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Agora o outro lado. O domínio precisa salvar o pedido, mas não quer saber como. Então ele abre uma porta de saída."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Na porta de saída pluga o adaptador jota pê á, que traduz o pedido pra tabela do banco.",
+      "legenda": "Na porta de saída pluga o adaptador JPA, que traduz o pedido pra tabela do banco."
+    }
+  ],
+  "10": [
+    {
+      "role": "BETO",
+      "text": "Espera. Então o domínio não importa nada do jota pê á?",
+      "legenda": "Espera. Então o domínio não importa nada do JPA?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Nada! Quem conhece o domínio é o adaptador. A dependência aponta pra dentro, nunca pra fora."
+    }
+  ],
+  "12": [
+    {
+      "role": "LIA",
+      "text": "E qual é a vantagem disso no dia a dia?"
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "O teste! No teste, eu troco o banco por um repositório em memória. Mesma porta, outro plugue."
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "O teste roda em milissegundos, sem subir banco, e prova a regra do pedido vazio."
+    }
+  ],
+  "15": [
+    {
+      "role": "BETO",
+      "text": "E se o banco cair no teste? Ah, não tem banco no teste!"
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Exato. Resumo: domínio no centro, portas são interfaces, adaptadores são os plugues que mudam."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "Na entrevista, fala assim: separei a regra do detalhe técnico, e por isso consegui testar sem banco."
+    }
+  ]
+}

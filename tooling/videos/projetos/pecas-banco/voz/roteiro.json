@@ -1,0 +1,116 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Vamos seguir um pedido da API até o banco de dados, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Primeiro, a API Spring. O Service decide que esse pedido precisa ser salvo."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E quem conversa com o banco? O próprio Service?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Não. Quem conversa é o Repository. Por baixo, o Hibernate transforma o objeto em ésse quê éle.",
+      "legenda": "Não. Quem conversa é o Repository. Por baixo, o Hibernate transforma o objeto em SQL."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Do outro lado, o banco relacional: Oracle, ésse quê éle Server, DB dois ou Póstgres.",
+      "legenda": "Do outro lado, o banco relacional: Oracle, SQL Server, DB2 ou PostgreSQL."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Lá dentro, os dados moram em tabelas. Cada linha é um pedido, e a chave primária é o RG de cada linha."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Então salvar é só mandar um insert e pronto?",
+      "legenda": "Então salvar é só mandar um INSERT e pronto?"
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "Quase. Gravar o pedido e baixar o estoque precisam andar juntos. Isso se chama transação."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Ou tudo dá certo e vem o commit, ou algo falha e vem o rollback. Nada fica pela metade."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "E se a tabela tiver milhões de pedidos? A busca não fica lenta?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Fica, se o banco ler linha por linha. Por isso existe o índice, como o índice no fim de um livro."
+    }
+  ],
+  "12": [
+    {
+      "role": "BETO",
+      "text": "Então vou criar índice em todas as colunas!"
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "Calma, Beto. Cada índice deixa a escrita mais lenta e ocupa espaço. Crie onde a busca precisa."
+    }
+  ],
+  "14": [
+    {
+      "role": "LIA",
+      "text": "E o Mongo dê bê? Onde ele entra nessa história?",
+      "legenda": "E o MongoDB? Onde ele entra nessa história?"
+    }
+  ],
+  "15": [
+    {
+      "role": "LLM",
+      "text": "O Mongo guarda documentos, parecidos com jêison. O pedido e os itens ficam juntos, num documento só.",
+      "legenda": "O Mongo guarda documentos, parecidos com JSON. O pedido e os itens ficam juntos, num documento só."
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Não tem esquema fixo e espalha bem por várias máquinas. Mas ligar coleções diferentes dá mais trabalho que um join.",
+      "legenda": "Não tem esquema fixo e espalha bem por várias máquinas. Mas ligar coleções diferentes dá mais trabalho que um JOIN."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "Relacional quando os dados se ligam muito e a consistência manda. Documento quando o formato varia e você lê tudo junto."
+    }
+  ],
+  "18": [
+    {
+      "role": "LLM",
+      "text": "Esse é o caminho do dado. Na entrevista, conte essa história peça por peça."
+    }
+  ]
+}

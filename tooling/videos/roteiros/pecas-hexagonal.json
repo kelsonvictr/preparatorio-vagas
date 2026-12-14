@@ -1,0 +1,381 @@
+{
+  "tipo": "pecas",
+  "capitulo": "04-arquitetura-clean-code-solid",
+  "titulo": "Arquitetura Hexagonal, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Arquitetura hexagonal parece nome difícil. Mas é só uma ideia: proteger a regra de negócio. Vamos montar, peça por peça."
+    },
+    {
+      "quem": "LLM",
+      "texto": "No centro fica o domínio: as regras do sistema, em Java puro. Por exemplo: pedido vazio não pode ser fechado."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Só isso? Sem Spring, sem banco, sem nada?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Sem nada. O domínio não sabe se existe tela, banco ou fila. Ele só conhece as próprias regras."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Mas alguém precisa pedir pra ele fechar o pedido, né?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Pra isso ele abre uma porta de entrada: uma interface que diz o que o sistema sabe fazer. Fechar pedido."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Quem pluga nessa porta é um adaptador. O adaptador REST é o Controller, que recebe o pedido da tela Angular."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Agora o outro lado. O domínio precisa salvar o pedido, mas não quer saber como. Então ele abre uma porta de saída."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Na porta de saída pluga o adaptador jota pê á, que traduz o pedido pra tabela do banco.",
+      "legenda": "Na porta de saída pluga o adaptador JPA, que traduz o pedido pra tabela do banco."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Espera. Então o domínio não importa nada do jota pê á?",
+      "legenda": "Espera. Então o domínio não importa nada do JPA?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Nada! Quem conhece o domínio é o adaptador. A dependência aponta pra dentro, nunca pra fora."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E qual é a vantagem disso no dia a dia?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O teste! No teste, eu troco o banco por um repositório em memória. Mesma porta, outro plugue."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O teste roda em milissegundos, sem subir banco, e prova a regra do pedido vazio."
+    },
+    {
+      "quem": "BETO",
+      "texto": "E se o banco cair no teste? Ah, não tem banco no teste!"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Exato. Resumo: domínio no centro, portas são interfaces, adaptadores são os plugues que mudam."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Na entrevista, fala assim: separei a regra do detalhe técnico, e por isso consegui testar sem banco."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "dominio",
+      "nome": "Domínio",
+      "sub": "as regras do pedido",
+      "forma": "caixa",
+      "cor": "#f89820",
+      "x": 0,
+      "z": 0,
+      "em": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "entrada",
+      "nome": "Porta de entrada",
+      "sub": "FecharPedidoUseCase",
+      "forma": "placa",
+      "cor": "#c084fc",
+      "x": -2.8,
+      "z": -1,
+      "em": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "rest",
+      "nome": "Adaptador REST",
+      "sub": "o Controller",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": -5.6,
+      "z": -1,
+      "em": [
+        7,
+        6
+      ]
+    },
+    {
+      "id": "tela",
+      "nome": "Angular",
+      "sub": "a tela",
+      "forma": "tela",
+      "cor": "#dd0031",
+      "x": -6.3,
+      "z": 2.6,
+      "em": [
+        7,
+        19
+      ]
+    },
+    {
+      "id": "saida",
+      "nome": "Porta de saída",
+      "sub": "PedidoRepository",
+      "forma": "placa",
+      "cor": "#c084fc",
+      "x": 2.8,
+      "z": -1,
+      "em": [
+        8,
+        19
+      ]
+    },
+    {
+      "id": "jpa",
+      "nome": "Adaptador JPA",
+      "sub": "traduz pra tabela",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 5.6,
+      "z": -1,
+      "em": [
+        9,
+        6
+      ]
+    },
+    {
+      "id": "banco",
+      "nome": "PostgreSQL",
+      "sub": "guarda os pedidos",
+      "forma": "cilindro",
+      "cor": "#336791",
+      "x": 6.3,
+      "z": 2.6,
+      "em": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "fake",
+      "nome": "Repo em memória",
+      "sub": "o plugue do teste",
+      "forma": "caixa",
+      "cor": "#47a248",
+      "x": 2.8,
+      "z": 2.8,
+      "em": [
+        13,
+        10
+      ]
+    },
+    {
+      "id": "teste",
+      "nome": "Teste unitário",
+      "sub": "roda sem banco",
+      "forma": "engrenagem",
+      "cor": "#4e9bcd",
+      "x": -2.8,
+      "z": 2.8,
+      "em": [
+        14,
+        1
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "tela",
+      "para": "rest",
+      "rotulo": "HTTP + JSON",
+      "em": [
+        7,
+        18
+      ]
+    },
+    {
+      "de": "rest",
+      "para": "entrada",
+      "rotulo": "chama a interface",
+      "em": [
+        7,
+        12
+      ]
+    },
+    {
+      "de": "entrada",
+      "para": "dominio",
+      "rotulo": "caso de uso",
+      "em": [
+        6,
+        18
+      ]
+    },
+    {
+      "de": "dominio",
+      "para": "saida",
+      "rotulo": "precisa salvar",
+      "em": [
+        8,
+        21
+      ]
+    },
+    {
+      "de": "jpa",
+      "para": "saida",
+      "rotulo": "implements",
+      "em": [
+        9,
+        11
+      ]
+    },
+    {
+      "de": "jpa",
+      "para": "banco",
+      "rotulo": "SQL",
+      "em": [
+        9,
+        15
+      ]
+    },
+    {
+      "de": "fake",
+      "para": "saida",
+      "rotulo": "implements",
+      "em": [
+        13,
+        14
+      ]
+    },
+    {
+      "de": "teste",
+      "para": "dominio",
+      "rotulo": "chama direto",
+      "em": [
+        14,
+        9
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "tela",
+      "para": "rest",
+      "texto": "POST /fechar",
+      "em": [
+        7,
+        14
+      ]
+    },
+    {
+      "de": "dominio",
+      "para": "saida",
+      "texto": "salvar(pedido)",
+      "em": [
+        9,
+        4
+      ]
+    },
+    {
+      "de": "teste",
+      "para": "dominio",
+      "texto": "pedido vazio",
+      "em": [
+        14,
+        2
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "dominio",
+      "em": [
+        4,
+        0
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "dominio",
+      "em": [
+        11,
+        9
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "banco",
+      "em": [
+        15,
+        3
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "teste",
+      "em": [
+        15,
+        8
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        4,
+        13
+      ],
+      "texto": "Esse é o domínio",
+      "sub": "regra pura, sem framework"
+    },
+    {
+      "em": [
+        11,
+        13
+      ],
+      "texto": "Dependência aponta pra dentro",
+      "sub": "o adaptador conhece o domínio"
+    },
+    {
+      "em": [
+        16,
+        1
+      ],
+      "texto": "Portas e adaptadores",
+      "sub": "porta = interface, adaptador = plugue"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        2,
+        12
+      ],
+      "arquivo": "Pedido.java",
+      "codigo": "public void fechar() {\n  if (itens.isEmpty())\n    throw new PedidoVazioException();\n  status = Status.FECHADO;\n}"
+    },
+    {
+      "em": [
+        8,
+        15
+      ],
+      "arquivo": "PedidoRepository.java",
+      "codigo": "public interface PedidoRepository {\n  Optional<Pedido> buscar(Long id);\n  void salvar(Pedido pedido);\n}"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "O hexágono, peça por peça"
+  }
+}

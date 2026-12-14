@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MVC, camadas, Arquitetura Hexagonal, Clean Code e SOLID do zero, com código Java antes e depois e o jeito de falar disso numa entrevista técnica.">
+<title>Cap 04 · Arquitetura, Clean Code e SOLID | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas antes de tudo (regra do workspace) */
+  pre, code, .pastas{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0}
+
+  /* Passos numerados (mecanismo) */
+  ol.steps{margin:12px 0 12px 22px;display:grid;gap:8px}
+  ol.steps li{padding-left:4px;line-height:1.55}
+
+  /* Antes × depois lado a lado */
+  .ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .ad-grid > div{min-width:0}
+  .ad-rot{display:inline-block;font-size:.74rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+  .ad-rot.antes{background:rgba(255,107,107,.14);color:var(--accent2)}
+  .ad-rot.depois{background:rgba(6,214,160,.14);color:var(--accent7)}
+  .ad-grid .code-block{margin:0}
+  @media(max-width:820px){.ad-grid{grid-template-columns:1fr}}
+
+  /* Letra do SOLID em destaque */
+  .letra{display:flex;gap:14px;align-items:center;margin:26px 0 10px}
+  .letra-big{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;background:linear-gradient(135deg,var(--accent),var(--accent6));color:#fff}
+  .letra-nome{font-weight:900;font-size:1.05rem}
+  .letra-nome small{display:block;font-weight:700;font-size:.82rem;color:var(--text-dim)}
+
+  /* Árvore de pastas */
+  .pastas{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.65;background:#0d0f1c;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;white-space:pre;overflow-x:auto;color:#cdd6f4;margin:14px 0}
+  .pastas .d{color:var(--accent5);font-weight:700}
+  .pastas .c{color:var(--text-dim)}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🏛️ Cap 04 · Arquitetura e SOLID</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('mudanca-barata')"><span class="dot" style="background:var(--accent2)"></span> Arquitetura = mudança barata</a>
+    <a class="sidebar-link" onclick="goTo('mvc')"><span class="dot" style="background:var(--accent4)"></span> MVC</a>
+    <a class="sidebar-link" onclick="goTo('camadas')"><span class="dot" style="background:var(--accent3)"></span> Arquitetura em camadas</a>
+    <a class="sidebar-link" onclick="goTo('hexagonal')"><span class="dot" style="background:var(--accent6)"></span> Arquitetura Hexagonal</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('comparacao')"><span class="dot" style="background:var(--accent7)"></span> Camadas × Hexagonal × Clean</a>
+    <a class="sidebar-link" onclick="goTo('clean-code')"><span class="dot" style="background:var(--accent5)"></span> Clean Code</a>
+    <a class="sidebar-link" onclick="goTo('solid-sol')"><span class="dot" style="background:var(--accent2)"></span> SOLID: S, O e L</a>
+    <a class="sidebar-link" onclick="goTo('solid-id')"><span class="dot" style="background:var(--accent4)"></span> SOLID: I e D</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent)"></span> 🔗 Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent6)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent3)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent7)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent)"></span> 🔗 Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent5)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🏛️ 🧹 🔌</div>
+  <span class="hero-badge">Cap 04 · Preparatório Vagas</span>
+  <h1>Arquitetura, Clean Code e SOLID</h1>
+  <p class="subtitle">Entenda por que se organiza código em MVC, camadas e hexágono, como escrever código que outra pessoa entende, e como falar de SOLID com um exemplo que é seu.</p>
+  <div class="vaga-pede"><span>Arquitetura Hexagonal</span><span>MVC</span><span>Clean Code</span><span>SOLID</span><span>Java 17</span><span>Spring Boot</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Arquitetura</strong> é a forma de organizar o código para que <strong>mudar seja barato</strong>. Não é desenho bonito: é saber onde mexer sem quebrar o resto.</li>
+      <li><strong>MVC</strong> separa quem recebe o pedido (Controller), quem tem os dados e as regras (Model) e quem mostra o resultado (View).</li>
+      <li><strong>Camadas</strong> (Controller → Service → Repository) é o padrão mais comum em Spring. Simples, mas a regra de negócio tende a ficar colada no banco.</li>
+      <li><strong>Hexagonal</strong> (Portas e Adaptadores) põe o <strong>domínio no centro</strong>, sem framework. Ele fala com o mundo por <strong>interfaces</strong> (portas); REST, JPA e Kafka são <strong>adaptadores</strong> plugados. Ganho principal: testar a regra sem banco.</li>
+      <li><strong>Clean Code</strong>: nomes que contam a intenção, funções pequenas, comentário que explica o porquê, sem duplicar (DRY), simples (KISS), sem construir o que ninguém pediu (YAGNI).</li>
+      <li><strong>SOLID</strong> são 5 princípios de design orientado a objetos. Na entrevista, não recite as 5 letras: mostre 1 ou 2 que você aplicou, com antes, depois e resultado.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════ 1. POR QUE CAI ═══════════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-yellow">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o entrevistador quer saber se o seu código aguenta mudança</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Quase toda vaga Full Stack Java pede "Arquitetura Hexagonal, MVC, Clean Code e SOLID" na mesma linha. Isso não é coincidência: são as palavras que o time usa para falar de <strong>código que dá para manter</strong>. Um sistema de verdade vive anos, passa por muitas mãos e muda toda semana. O entrevistador quer descobrir três coisas:</p>
+      <ol class="steps">
+        <li><strong>Você sabe onde cada coisa mora?</strong> Se ele perguntar "onde você colocaria a regra de desconto?", você precisa responder sem hesitar.</li>
+        <li><strong>Você entende o porquê, ou só decorou?</strong> Recitar "Single Responsibility Principle" não prova nada. Explicar que separou uma classe porque ela mudava por três motivos diferentes prova muito.</li>
+        <li><strong>Você tem bom senso?</strong> Saber que hexagonal num CRUD de 3 telas é exagero vale tanto quanto saber fazer hexagonal.</li>
+      </ol>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Este capítulo usa um único exemplo do começo ao fim: um <strong>sistema de pedidos</strong> de uma loja, com a regra "pedido vazio não pode ser fechado". Assim você vê a mesma regra morando em MVC, em camadas e no hexágono, e percebe a diferença de verdade.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 2. MUDANÇA BARATA ═══════════════════ -->
+  <section class="step-section" id="mudanca-barata">
+    <div class="step-header">
+      <div class="step-number sn-red">2</div>
+      <div>
+        <div class="step-title">Por que arquitetura importa</div>
+        <div class="step-sub">o objetivo é um só: mudança barata</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a fiação da casa</div>
+        <p>Imagine duas casas. Na primeira, o eletricista passou os fios por dentro de canos, com um quadro de disjuntores separado por cômodo. Na segunda, ele emendou os fios direto na parede, sem cano, tudo ligado num ponto só. No dia da mudança, as duas casas funcionam igual: a luz acende. A diferença aparece <strong>meses depois</strong>, quando você quer trocar uma tomada. Na primeira casa, é desligar um disjuntor e trocar. Na segunda, é quebrar a parede e torcer para não derrubar a energia da casa inteira.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Arquitetura de software</strong> são as decisões sobre <strong>como o código é dividido</strong> em partes e <strong>como essas partes conversam</strong>. Um código bem arquitetado e um mal arquitetado podem fazer exatamente a mesma coisa hoje. A diferença é o <strong>custo de mudar amanhã</strong>: quanto tempo leva, quanto risco tem de quebrar outra coisa, e se dá para testar a mudança.</p>
+        <p>Por isso, toda a teoria deste capítulo (MVC, camadas, hexagonal, Clean Code, SOLID) responde à mesma pergunta: <em>"quando isso mudar, quantos arquivos eu vou ter que abrir?"</em></p>
+      </div>
+      <p>Três sinais de que a arquitetura está cobrando caro:</p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🧨</span><span class="kw-name">Efeito dominó</span><span class="kw-desc">mexi no cálculo do frete e quebrou o login</span></div>
+        <div class="keyword-chip"><span class="emoji">🐢</span><span class="kw-name">Teste lento ou impossível</span><span class="kw-desc">para testar uma regra de 3 linhas, precisa subir banco, servidor e fila</span></div>
+        <div class="keyword-chip"><span class="emoji">🔍</span><span class="kw-name">Ninguém acha nada</span><span class="kw-desc">a regra de desconto está espalhada em 6 classes diferentes</span></div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Arquitetura também custa.</strong> Cada camada, interface e pasta a mais é algo que alguém precisa ler e manter. O objetivo não é "o máximo de arquitetura", é <strong>a quantidade certa para o tamanho e o tempo de vida do sistema</strong>. Você vai ver isso de novo na seção de comparação.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Para mim, arquitetura serve para deixar a mudança barata. No meu projeto de estudo de pedidos, a primeira versão tinha a regra de negócio dentro do controller. Quando quis testar a regra do pedido vazio, precisei subir a aplicação inteira. Depois de separar a regra numa classe própria, o teste passou a rodar em milissegundos.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito em uma frase, um caso concreto que você viveu (mesmo que seja estudo) e o resultado medido. Não promete nada que você não fez. Se o seu caso for outro, troque pelo seu: o formato é o que importa.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 3. MVC ═══════════════════ -->
+  <section class="step-section" id="mvc">
+    <div class="step-header">
+      <div class="step-number sn-blue">3</div>
+      <div>
+        <div class="step-title">MVC: Model, View, Controller</div>
+        <div class="step-sub">o garçom, a cozinha e o prato</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o restaurante</div>
+        <p>Você não entra na cozinha para fazer o seu prato. Você fala com o <strong>garçom</strong>, ele leva o pedido à <strong>cozinha</strong>, a cozinha prepara usando os ingredientes e as receitas dela, e o prato chega <strong>montado</strong> na sua mesa. O garçom não cozinha. A cozinha não atende mesa. E a apresentação do prato é um trabalho à parte.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>MVC</strong> (Model-View-Controller, criado no fim dos anos 1970 na linguagem Smalltalk) é um padrão que separa uma aplicação em três papéis:</p>
+        <ul>
+          <li><strong>Controller</strong> (o garçom): recebe o pedido do usuário, entende o que foi pedido e chama quem sabe resolver. Não tem regra de negócio.</li>
+          <li><strong>Model</strong> (a cozinha): os dados e as regras. "Pedido vazio não fecha" mora aqui.</li>
+          <li><strong>View</strong> (o prato montado): a forma de mostrar o resultado. Numa página web, é o HTML. Numa API REST, a "view" é o <strong>JSON</strong> que volta na resposta.</li>
+        </ul>
+        <p>Onde a analogia não é literal: no restaurante, o garçom leva o prato. No MVC, o Controller entrega os dados para a View e é ela quem "monta o prato".</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Uma requisição passando pelo MVC">
+        <div class="filme-palco" style="height:300px">
+          <div class="ator caixa" data-x="12" data-y="50">🧑‍💻<b>Usuário</b><small>na tela</small></div>
+          <div class="ator caixa" data-x="44" data-y="50" data-brilha="2,4,5">🤵<b>Controller</b><small>o garçom</small></div>
+          <div class="ator caixa" data-x="80" data-y="24" data-brilha="3">🍳<b>Model</b><small>dados e regras</small></div>
+          <div class="ator caixa" data-x="80" data-y="78" data-passos="5-6" data-brilha="5">🍽️<b>View</b><small>JSON ou HTML</small></div>
+          <div class="ator pacote" data-passos="1-2" data-x="12" data-y="22" data-pos="2:44,22">GET /pedidos/42</div>
+          <div class="ator pacote azul" data-passos="3" data-x="44" data-y="24" data-pos="3:66,10">buscar(42)</div>
+          <div class="ator pacote verde" data-passos="4" data-x="80" data-y="8" data-pos="4:44,24">Pedido 42</div>
+          <div class="ator pacote verde" data-passos="5-6" data-x="56" data-y="82" data-pos="6:12,80">200 · JSON</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O usuário clica em <b>Ver pedido 42</b>. A tela manda uma requisição <b>GET /pedidos/42</b>.</li>
+          <li>Quem recebe é o <b>Controller</b>. Ele só entende o pedido: "querem o pedido 42". Não calcula nada.</li>
+          <li>O Controller pede ao <b>Model</b>: "me dá o pedido 42". É o Model que conhece os dados e as regras.</li>
+          <li>O Model devolve o <b>pedido</b> com os itens e o total já calculado pelas regras dele.</li>
+          <li>O Controller entrega os dados para a <b>View</b>, que monta a resposta. Numa API REST, a View é o <b>JSON</b>.</li>
+          <li>A resposta <b>200 · JSON</b> volta para a tela. Cada papel fez só a sua parte.</li>
+        </ol>
+      </div>
+
+      <p><strong>MVC no back-end (Spring).</strong> O Spring tem um módulo chamado justamente Spring MVC. Com <code>@Controller</code>, o método devolve o nome de uma página HTML (a View, feita com Thymeleaf, por exemplo). Com <code>@RestController</code>, que é o que você usa em API, o método devolve um objeto e o Spring transforma em JSON: a View vira o próprio JSON. O Cap 03 mostra o Controller em detalhe.</p>
+      <p><strong>MVC no front-end (Angular).</strong> O Angular não é MVC "puro": ele é organizado em <strong>componentes</strong>. Mas a ideia de separar papéis está lá: o <strong>template</strong> HTML é o que aparece (view), a <strong>classe do componente</strong> reage aos cliques (parecido com o controller) e os <strong>serviços</strong> buscam e guardam os dados (parecido com o model). O Cap 07 mostra isso na prática.</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível: Controller gordo.</strong> O iniciante coloca a regra de negócio no Controller ("se o pedido estiver vazio, devolve 400"; "calcula o desconto aqui mesmo"). Funciona, mas a regra fica presa ao HTTP: para reaproveitar no consumidor de uma fila ou testar sem subir servidor, você precisa copiar o código. Regra mora no Model (ou, como você vai ver, no Service ou no domínio).</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Numa API REST com <code>@RestController</code>, o que faz o papel de "View" do MVC?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A classe com <code>@Service</code></button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O JSON devolvido na resposta</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A tabela do banco de dados</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Não existe View em API</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Em API, quem consome é outro programa (o Angular, um app). A representação que ele recebe, o JSON, é a View."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">MVC separa quem recebe o pedido, quem tem as regras e quem apresenta o resultado. Na API que fiz no curso, o controller só recebia a requisição e chamava o service; a regra ficava fora dele. Como a API devolve JSON, o JSON fazia o papel da view.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra que você sabe que, numa API, a View não é uma página, e que regra não mora no controller.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 4. CAMADAS ═══════════════════ -->
+  <section class="step-section" id="camadas">
+    <div class="step-header">
+      <div class="step-number sn-green">4</div>
+      <div>
+        <div class="step-title">Arquitetura em camadas</div>
+        <div class="step-sub">o prédio onde cada andar só fala com o de baixo</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o prédio de andares</div>
+        <p>Pense num prédio com recepção no térreo, escritório no meio e arquivo no subsolo. O visitante fala com a recepção. A recepção liga para o escritório. O escritório desce ao arquivo quando precisa de um documento. Ninguém pula andar: o visitante não entra no arquivo, e o arquivo não decide nada, só guarda.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>A <strong>arquitetura em camadas</strong> divide o código em níveis empilhados, e cada um só chama o de baixo. Em Spring, quase sempre são três:</p>
+        <ul>
+          <li><strong>Controller</strong> (apresentação): recebe HTTP, valida a entrada e chama o Service.</li>
+          <li><strong>Service</strong> (negócio): as regras. "Pedido vazio não fecha" mora aqui.</li>
+          <li><strong>Repository</strong> (persistência): lê e grava no banco, geralmente com Spring Data JPA (JPA = Jakarta Persistence API, a especificação Java para mapear objetos em tabelas).</li>
+        </ul>
+        <p>É o padrão que você mais vai encontrar em projetos Spring, e ele é bom: simples, todo mundo entende, e para um CRUD (Create, Read, Update, Delete: cadastrar, ler, alterar e apagar) resolve muito bem.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java (camadas)</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Service</span>
+<span class="kw">public class</span> <span class="tp">PedidoService</span> <span class="punc">{</span>
+    <span class="cm">// depende direto do repositório do Spring Data (detalhe do banco)</span>
+    <span class="kw">private final</span> <span class="tp">PedidoJpaRepository</span> repo<span class="punc">;</span>
+
+    <span class="kw">public</span> <span class="tp">PedidoService</span><span class="punc">(</span><span class="tp">PedidoJpaRepository</span> repo<span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span>.repo <span class="op">=</span> repo<span class="punc">;</span> <span class="punc">}</span>
+
+    <span class="kw">public void</span> <span class="fn">fechar</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">)</span> <span class="punc">{</span>
+        <span class="tp">PedidoEntity</span> p <span class="op">=</span> repo.<span class="fn">findById</span><span class="punc">(</span>id<span class="punc">)</span>.<span class="fn">orElseThrow</span><span class="punc">();</span>   <span class="cm">// @Entity do JPA</span>
+        <span class="kw">if</span> <span class="punc">(</span>p.<span class="fn">getItens</span><span class="punc">()</span>.<span class="fn">isEmpty</span><span class="punc">())</span> <span class="kw">throw new</span> <span class="tp">IllegalStateException</span><span class="punc">(</span><span class="st">"Pedido vazio"</span><span class="punc">);</span>
+        p.<span class="fn">setStatus</span><span class="punc">(</span><span class="st">"FECHADO"</span><span class="punc">);</span>
+        repo.<span class="fn">save</span><span class="punc">(</span>p<span class="punc">);</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>Repare: a <strong>regra</strong> (pedido vazio não fecha) está misturada com <strong>detalhes do banco</strong> (<code>PedidoEntity</code>, que tem <code>@Entity</code>, e <code>PedidoJpaRepository</code>). Isso parece inofensivo. O filme mostra quando deixa de ser.</p>
+
+      <div class="filme" data-filme data-titulo="🎬 As camadas e a seta que aponta para o banco">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator caixa" data-x="50" data-y="13" data-brilha="2">🚪<b>Controller</b><small>recebe HTTP</small></div>
+          <div class="ator caixa" data-x="50" data-y="38" data-brilha="3" data-treme="5" data-troca="5:🧠&lt;b&gt;Service&lt;/b&gt;&lt;small&gt;importa PedidoEntity&lt;/small&gt;">🧠<b>Service</b><small>regras</small></div>
+          <div class="ator caixa" data-x="50" data-y="63" data-brilha="4">📚<b>Repository</b><small>JPA</small></div>
+          <div class="ator caixa" data-x="50" data-y="88" data-brilha="4" data-troca="5:🗄️&lt;b&gt;MongoDB?&lt;/b&gt;">🗄️<b>PostgreSQL</b></div>
+          <div class="ator pacote" data-passos="2-4" data-x="14" data-y="13" data-pos="2:80,13;3:80,38;4:80,74">POST /fechar</div>
+          <div class="ator pacote vermelho" data-passos="5-6" data-x="18" data-y="50">🧪 teste sem banco?</div>
+          <div class="ator rotulo" data-passos="6" data-x="82" data-y="50">regra colada<br>no banco</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Três andares e o banco no subsolo. <b>Cada camada só chama a de baixo</b>.</li>
+          <li>Chega <b>POST /pedidos/7/fechar</b>. O Controller recebe e chama o Service.</li>
+          <li>O <b>Service</b> aplica a regra: se o pedido estiver vazio, não fecha.</li>
+          <li>O <b>Repository</b> grava o pedido fechado no <b>PostgreSQL</b>. Tudo funcionou.</li>
+          <li>Meses depois: o time quer trocar o banco, ou só <b>testar a regra sem banco</b>. O Service treme: ele importa <b>PedidoEntity</b> e o repositório do JPA.</li>
+          <li>A regra de negócio ficou <b>colada no detalhe técnico</b>. A dependência aponta para baixo, até o banco. É exatamente isso que a hexagonal vai inverter.</li>
+        </ol>
+      </div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Camadas não é errado.</strong> Para muitos sistemas, o "problema" do filme nunca chega: ninguém troca o banco, e um teste de integração com banco em contêiner resolve. O ponto não é "camadas ruim, hexagonal bom". É saber <strong>qual problema</strong> cada uma resolve. Uma melhoria barata, que já ajuda: fazer o Service depender de uma <strong>interface</strong> sua em vez do repositório do Spring Data. Você vai ver que esse é o primeiro passo rumo ao hexágono.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Nos meus projetos de estudo eu usei camadas: controller, service e repository. Funciona muito bem para CRUD. O limite que eu percebi é que o service acaba importando a entidade do JPA, então a regra fica presa ao banco. Quando isso começa a atrapalhar os testes, a hexagonal é o próximo passo.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você não despreza camadas (que é o que a maioria dos times usa) e mostra que entende o limite dela com um motivo concreto.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 5. HEXAGONAL ═══════════════════ -->
+  <section class="step-section" id="hexagonal">
+    <div class="step-header">
+      <div class="step-number sn-purple">5</div>
+      <div>
+        <div class="step-title">Arquitetura Hexagonal (Portas e Adaptadores)</div>
+        <div class="step-sub">o aparelho, as tomadas e os plugues</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a tomada universal</div>
+        <p>Pense num notebook. Ele funciona do mesmo jeito em qualquer país. O que muda é só o <strong>plugue</strong>: no Brasil você usa um, nos Estados Unidos outro, na Europa outro. O notebook tem uma <strong>entrada padrão</strong> (a tomada dele) e não sabe nem quer saber como é a rede elétrica de cada país. Quem resolve isso é o <strong>adaptador</strong> que você encaixa.</p>
+        <p>Na arquitetura hexagonal: o <strong>domínio</strong> (as regras do negócio) é o aparelho. As <strong>portas</strong> são as tomadas que ele expõe. Os <strong>adaptadores</strong> são os plugues: um para HTTP, outro para o banco, outro para o Kafka. Trocar o plugue não muda o aparelho.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>A <strong>Arquitetura Hexagonal</strong>, também chamada de <strong>Ports and Adapters</strong> (Portas e Adaptadores), foi proposta por Alistair Cockburn em 2005. A ideia central é uma só: <strong>a regra de negócio não depende de tecnologia nenhuma</strong>. Tecnologia (Spring, JPA, Kafka, HTTP) é que depende da regra.</p>
+        <ul>
+          <li><strong>Domínio</strong>: as classes de negócio (<code>Pedido</code>, <code>Item</code>) e os casos de uso ("fechar pedido"). Java puro, sem anotação de framework.</li>
+          <li><strong>Porta de entrada</strong>: uma <strong>interface</strong> que diz o que o sistema sabe fazer. Ex.: <code>FecharPedidoUseCase</code>.</li>
+          <li><strong>Porta de saída</strong>: uma <strong>interface</strong> que diz o que o domínio <em>precisa</em> do mundo lá fora, sem dizer como. Ex.: <code>PedidoRepository</code> ("preciso salvar e buscar pedido").</li>
+          <li><strong>Adaptadores de entrada</strong> (quem chama o domínio): o Controller REST, um consumidor de Kafka, um job agendado.</li>
+          <li><strong>Adaptadores de saída</strong> (quem o domínio usa, pela porta): o adaptador JPA que fala com o banco, o cliente HTTP de outra API, o produtor de Kafka.</li>
+        </ul>
+        <p><strong>E por que hexágono?</strong> O formato não tem significado técnico. Cockburn desenhou um hexágono só para ter vários lados onde encaixar adaptadores, e fugir do desenho de "pilha" das camadas. Pode ter 2 portas ou 20.</p>
+        <p>Onde a analogia não é literal: o notebook tem uma tomada só. O domínio pode ter <strong>várias</strong> portas, uma por necessidade (salvar pedido, cobrar pagamento, avisar cliente).</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 O domínio no centro e os plugues encaixando">
+        <div class="filme-palco" style="height:350px">
+          <div class="ator rotulo" data-passos="7" data-x="50" data-y="7">⬇️ as dependências apontam para DENTRO ⬇️</div>
+          <div class="ator caixa" data-x="50" data-y="50" data-brilha="1,5,7">💎<b>Domínio</b><small>regras do pedido</small></div>
+          <div class="ator caixa" data-passos="2-7" data-x="24" data-y="26" data-brilha="2">🔌<b>Porta de entrada</b><small>FecharPedidoUseCase</small></div>
+          <div class="ator caixa" data-passos="2-7" data-x="76" data-y="26" data-brilha="2,5">🔌<b>Porta de saída</b><small>PedidoRepository</small></div>
+          <div class="ator caixa" data-passos="3-7" data-x="14" data-y="78" data-brilha="3">🌐<b>Adaptador REST</b><small>Controller</small></div>
+          <div class="ator caixa" data-passos="4" data-x="86" data-y="78" data-brilha="4">🧩<b>Adaptador JPA</b><small>fala com o banco</small></div>
+          <div class="ator caixa" data-passos="5-7" data-x="86" data-y="78" data-brilha="5">📝<b>Fake em memória</b><small>usado no teste</small></div>
+          <div class="ator caixa" data-passos="6-7" data-x="44" data-y="86" data-brilha="6">📨<b>Consumidor Kafka</b><small>outro adaptador</small></div>
+          <div class="ator pacote azul" data-passos="3" data-x="14" data-y="62" data-pos="3:36,40">fecharPedido(7)</div>
+          <div class="ator pacote" data-passos="4" data-x="56" data-y="62" data-pos="4:80,60">salvar(pedido)</div>
+          <div class="ator pacote verde" data-passos="5" data-x="56" data-y="62" data-pos="5:80,60">salvar(pedido)</div>
+          <div class="ator pacote roxo" data-passos="6" data-x="44" data-y="72" data-pos="6:30,42">evento recebido</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>No centro, só o <b>domínio</b>: a classe <b>Pedido</b> com a regra "pedido vazio não fecha". Java puro, sem Spring, sem banco.</li>
+          <li>O domínio abre duas <b>portas</b> (interfaces): a de entrada diz o que ele sabe fazer, a de saída diz o que ele precisa ("salvar pedido").</li>
+          <li>O <b>adaptador REST</b> (o Controller) pluga na porta de entrada e chama <b>fecharPedido(7)</b>. O domínio não sabe que veio de HTTP.</li>
+          <li>Na porta de saída pluga o <b>adaptador JPA</b>. Ele recebe <b>salvar(pedido)</b> e traduz o objeto para a tabela do banco.</li>
+          <li>No teste, trocamos o plugue: sai o JPA, entra um <b>fake em memória</b> (um HashMap). Mesma porta, outro plugue. O domínio nem percebe.</li>
+          <li>Precisa receber pedidos também por mensageria? É só mais um adaptador de entrada: um <b>consumidor Kafka</b> chamando a mesma porta.</li>
+          <li>A regra de ouro: <b>adaptadores conhecem o domínio; o domínio não conhece nenhum adaptador</b>. As setas de dependência apontam para dentro.</li>
+        </ol>
+      </div>
+
+      <p><strong>O mesmo pedido, agora em código, peça por peça.</strong> Repare nos comentários: cada bloco diz em que lugar do hexágono ele mora.</p>
+
+      <p><strong>Passo 1 · O domínio.</strong> A regra mora dentro do próprio objeto <code>Pedido</code>. Nenhum <code>import</code> de Spring ou JPA.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">dominio/Pedido.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// DOMÍNIO: Java puro. Sem @Entity, sem @Service, sem import do Spring.</span>
+<span class="kw">public class</span> <span class="tp">Pedido</span> <span class="punc">{</span>
+    <span class="kw">private final</span> <span class="tp">Long</span> id<span class="punc">;</span>
+    <span class="kw">private final</span> <span class="tp">List</span>&lt;<span class="tp">Item</span>&gt; itens<span class="punc">;</span>
+    <span class="kw">private</span> <span class="tp">Status</span> status <span class="op">=</span> <span class="tp">Status</span>.ABERTO<span class="punc">;</span>
+
+    <span class="kw">public</span> <span class="tp">Pedido</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">,</span> <span class="tp">List</span>&lt;<span class="tp">Item</span>&gt; itens<span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span>.id <span class="op">=</span> id<span class="punc">;</span> <span class="kw">this</span>.itens <span class="op">=</span> itens<span class="punc">;</span> <span class="punc">}</span>
+
+    <span class="kw">public void</span> <span class="fn">fechar</span><span class="punc">()</span> <span class="punc">{</span>                           <span class="cm">// a REGRA de negócio</span>
+        <span class="kw">if</span> <span class="punc">(</span>itens.<span class="fn">isEmpty</span><span class="punc">())</span> <span class="kw">throw new</span> <span class="tp">PedidoVazioException</span><span class="punc">(</span>id<span class="punc">);</span>
+        <span class="kw">this</span>.status <span class="op">=</span> <span class="tp">Status</span>.FECHADO<span class="punc">;</span>
+    <span class="punc">}</span>
+    <span class="kw">public</span> <span class="tp">Long</span> <span class="fn">getId</span><span class="punc">()</span> <span class="punc">{</span> <span class="kw">return</span> id<span class="punc">;</span> <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <p><strong>Passo 2 · As portas.</strong> Duas interfaces. A de saída diz <em>o que</em> o domínio precisa, nunca <em>como</em> (não fala em SQL, tabela ou JPA).</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">portas (entrada e saída)</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// PORTA DE ENTRADA: o que o sistema sabe fazer</span>
+<span class="kw">public interface</span> <span class="tp">FecharPedidoUseCase</span> <span class="punc">{</span>
+    <span class="kw">void</span> <span class="fn">executar</span><span class="punc">(</span><span class="tp">Long</span> pedidoId<span class="punc">);</span>
+<span class="punc">}</span>
+
+<span class="cm">// PORTA DE SAÍDA: o que o domínio precisa do mundo lá fora</span>
+<span class="kw">public interface</span> <span class="tp">PedidoRepository</span> <span class="punc">{</span>
+    <span class="tp">Optional</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">buscar</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">);</span>
+    <span class="kw">void</span> <span class="fn">salvar</span><span class="punc">(</span><span class="tp">Pedido</span> pedido<span class="punc">);</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <p><strong>Passo 3 · O caso de uso.</strong> Implementa a porta de entrada e usa a porta de saída. Ele recebe a <strong>interface</strong> no construtor, não a classe do banco.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">aplicacao/FecharPedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">FecharPedidoService</span> <span class="kw">implements</span> <span class="tp">FecharPedidoUseCase</span> <span class="punc">{</span>
+    <span class="kw">private final</span> <span class="tp">PedidoRepository</span> pedidos<span class="punc">;</span>      <span class="cm">// a PORTA, não o JPA</span>
+
+    <span class="kw">public</span> <span class="tp">FecharPedidoService</span><span class="punc">(</span><span class="tp">PedidoRepository</span> pedidos<span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span>.pedidos <span class="op">=</span> pedidos<span class="punc">;</span> <span class="punc">}</span>
+
+    <span class="dec">@Override</span>
+    <span class="kw">public void</span> <span class="fn">executar</span><span class="punc">(</span><span class="tp">Long</span> pedidoId<span class="punc">)</span> <span class="punc">{</span>
+        <span class="tp">Pedido</span> pedido <span class="op">=</span> pedidos.<span class="fn">buscar</span><span class="punc">(</span>pedidoId<span class="punc">)</span>.<span class="fn">orElseThrow</span><span class="punc">();</span>
+        pedido.<span class="fn">fechar</span><span class="punc">();</span>                              <span class="cm">// a regra está no domínio</span>
+        pedidos.<span class="fn">salvar</span><span class="punc">(</span>pedido<span class="punc">);</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <p><strong>Passo 4 · Os adaptadores.</strong> Aqui sim pode ter Spring e JPA à vontade. Repare no <code>implements PedidoRepository</code>: é o plugue encaixando na tomada.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">adaptador/saida/jpa/PedidoJpaAdapter.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Component</span>                                          <span class="cm">// ADAPTADOR DE SAÍDA</span>
+<span class="kw">public class</span> <span class="tp">PedidoJpaAdapter</span> <span class="kw">implements</span> <span class="tp">PedidoRepository</span> <span class="punc">{</span>
+    <span class="kw">private final</span> <span class="tp">PedidoSpringDataRepo</span> jpa<span class="punc">;</span>     <span class="cm">// extends JpaRepository&lt;PedidoEntity, Long&gt;</span>
+
+    <span class="kw">public</span> <span class="tp">PedidoJpaAdapter</span><span class="punc">(</span><span class="tp">PedidoSpringDataRepo</span> jpa<span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span>.jpa <span class="op">=</span> jpa<span class="punc">;</span> <span class="punc">}</span>
+
+    <span class="kw">public</span> <span class="tp">Optional</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">buscar</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">)</span> <span class="punc">{</span>
+        <span class="kw">return</span> jpa.<span class="fn">findById</span><span class="punc">(</span>id<span class="punc">)</span>.<span class="fn">map</span><span class="punc">(</span><span class="tp">PedidoMapper</span><span class="op">::</span><span class="fn">paraDominio</span><span class="punc">);</span>   <span class="cm">// tabela vira domínio</span>
+    <span class="punc">}</span>
+    <span class="kw">public void</span> <span class="fn">salvar</span><span class="punc">(</span><span class="tp">Pedido</span> pedido<span class="punc">)</span> <span class="punc">{</span>
+        jpa.<span class="fn">save</span><span class="punc">(</span><span class="tp">PedidoMapper</span>.<span class="fn">paraEntidade</span><span class="punc">(</span>pedido<span class="punc">));</span>         <span class="cm">// domínio vira tabela</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">adaptador/entrada/rest/PedidoController.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@RestController</span>                                     <span class="cm">// ADAPTADOR DE ENTRADA</span>
+<span class="dec">@RequestMapping</span><span class="punc">(</span><span class="st">"/pedidos"</span><span class="punc">)</span>
+<span class="kw">public class</span> <span class="tp">PedidoController</span> <span class="punc">{</span>
+    <span class="kw">private final</span> <span class="tp">FecharPedidoUseCase</span> fecharPedido<span class="punc">;</span>  <span class="cm">// conhece só a porta</span>
+
+    <span class="kw">public</span> <span class="tp">PedidoController</span><span class="punc">(</span><span class="tp">FecharPedidoUseCase</span> fecharPedido<span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span>.fecharPedido <span class="op">=</span> fecharPedido<span class="punc">;</span> <span class="punc">}</span>
+
+    <span class="dec">@PostMapping</span><span class="punc">(</span><span class="st">"/{id}/fechar"</span><span class="punc">)</span>
+    <span class="kw">public</span> <span class="tp">ResponseEntity</span>&lt;<span class="tp">Void</span>&gt; <span class="fn">fechar</span><span class="punc">(</span><span class="dec">@PathVariable</span> <span class="tp">Long</span> id<span class="punc">)</span> <span class="punc">{</span>
+        fecharPedido.<span class="fn">executar</span><span class="punc">(</span>id<span class="punc">);</span>
+        <span class="kw">return</span> <span class="tp">ResponseEntity</span>.<span class="fn">noContent</span><span class="punc">()</span>.<span class="fn">build</span><span class="punc">();</span>          <span class="cm">// 204</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+
+      <p><strong>Passo 5 · Ligar tudo no Spring.</strong> Como <code>FecharPedidoService</code> não tem anotação (é Java puro), alguém precisa dizer ao Spring como montá-lo. Uma classe de configuração faz isso. O Spring encontra o <code>PedidoJpaAdapter</code> (que é um <code>@Component</code>) e o entrega como <code>PedidoRepository</code>.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">config/BeansConfig.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="dec">@Configuration</span>
+<span class="kw">class</span> <span class="tp">BeansConfig</span> <span class="punc">{</span>
+    <span class="dec">@Bean</span>
+    <span class="tp">FecharPedidoUseCase</span> <span class="fn">fecharPedido</span><span class="punc">(</span><span class="tp">PedidoRepository</span> pedidos<span class="punc">)</span> <span class="punc">{</span>   <span class="cm">// o Spring injeta o adaptador JPA</span>
+        <span class="kw">return new</span> <span class="tp">FecharPedidoService</span><span class="punc">(</span>pedidos<span class="punc">);</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Muitos times, por pragmatismo, simplesmente colocam <code>@Service</code> no caso de uso e aceitam essa única anotação do Spring ali. Não é "errado": é uma troca consciente. Na entrevista, saber que existe essa escolha já mostra maturidade.</div></div>
+
+      <p><strong>Como fica a pasta do projeto:</strong></p>
+<div class="pastas"><span class="d">pedidos/</span>
+├── <span class="d">dominio/</span>              <span class="c">Pedido, Item, Status, PedidoVazioException</span>
+├── <span class="d">aplicacao/</span>
+│   ├── <span class="d">porta/entrada/</span>    <span class="c">FecharPedidoUseCase</span>
+│   ├── <span class="d">porta/saida/</span>      <span class="c">PedidoRepository</span>
+│   └── FecharPedidoService
+├── <span class="d">adaptador/</span>
+│   ├── <span class="d">entrada/rest/</span>     <span class="c">PedidoController, PedidoRequest</span>
+│   └── <span class="d">saida/jpa/</span>        <span class="c">PedidoJpaAdapter, PedidoEntity, PedidoMapper</span>
+└── <span class="d">config/</span>               <span class="c">BeansConfig</span></div>
+
+      <p><strong>Passo 6 · O prêmio: testar a regra sem banco.</strong> No teste, você pluga um repositório de mentira (um <em>fake</em>) que guarda os pedidos num <code>HashMap</code>. O teste roda em milissegundos, sem Spring, sem banco, sem Docker.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">FecharPedidoServiceTest.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">class</span> <span class="tp">PedidoRepositoryEmMemoria</span> <span class="kw">implements</span> <span class="tp">PedidoRepository</span> <span class="punc">{</span>     <span class="cm">// o plugue do teste</span>
+    <span class="kw">private final</span> <span class="tp">Map</span>&lt;<span class="tp">Long</span><span class="punc">,</span> <span class="tp">Pedido</span>&gt; dados <span class="op">=</span> <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;<span class="punc">();</span>
+    <span class="kw">public</span> <span class="tp">Optional</span>&lt;<span class="tp">Pedido</span>&gt; <span class="fn">buscar</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">)</span> <span class="punc">{</span> <span class="kw">return</span> <span class="tp">Optional</span>.<span class="fn">ofNullable</span><span class="punc">(</span>dados.<span class="fn">get</span><span class="punc">(</span>id<span class="punc">));</span> <span class="punc">}</span>
+    <span class="kw">public void</span> <span class="fn">salvar</span><span class="punc">(</span><span class="tp">Pedido</span> p<span class="punc">)</span> <span class="punc">{</span> dados.<span class="fn">put</span><span class="punc">(</span>p.<span class="fn">getId</span><span class="punc">(),</span> p<span class="punc">);</span> <span class="punc">}</span>
+<span class="punc">}</span>
+
+<span class="dec">@Test</span>
+<span class="kw">void</span> <span class="fn">naoFechaPedidoVazio</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">var</span> pedidos <span class="op">=</span> <span class="kw">new</span> <span class="tp">PedidoRepositoryEmMemoria</span><span class="punc">();</span>
+    pedidos.<span class="fn">salvar</span><span class="punc">(</span><span class="kw">new</span> <span class="tp">Pedido</span><span class="punc">(</span><span class="num">7L</span><span class="punc">,</span> <span class="tp">List</span>.<span class="fn">of</span><span class="punc">()));</span>                  <span class="cm">// pedido sem itens</span>
+    <span class="kw">var</span> fecharPedido <span class="op">=</span> <span class="kw">new</span> <span class="tp">FecharPedidoService</span><span class="punc">(</span>pedidos<span class="punc">);</span>       <span class="cm">// sem Spring, sem banco</span>
+
+    <span class="fn">assertThrows</span><span class="punc">(</span><span class="tp">PedidoVazioException</span>.<span class="kw">class</span><span class="punc">,</span> <span class="punc">()</span> <span class="op">-&gt;</span> fecharPedido.<span class="fn">executar</span><span class="punc">(</span><span class="num">7L</span><span class="punc">));</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Primeira seta do capítulo: <code>() -&gt;</code>.</strong> A última linha usa uma <em>lambda</em> (uma função curta passada como argumento: "quando eu mandar, execute isto"). Ela se escreve com <strong>hífen <code>-</code> seguido de sinal de maior <code>&gt;</code></strong>. Sua IDE (IntelliJ, VS Code) pode <strong>desenhar</strong> esses dois caracteres como uma seta única <code>→</code> por causa das ligaduras da fonte. Não tente digitar a seta <code>→</code>: o Java não compila. Digite <code>-</code> e depois <code>&gt;</code>.</div></div>
+
+      <figure class="video-8bit" data-video-pronto="pecas-hexagonal" aria-labelledby="v-pecas-hexagonal"><video controls preload="none" playsinline poster="video/pecas-hexagonal-capa.jpg" width="1920" height="1080"><source src="video/pecas-hexagonal.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-hexagonal"><b>🧩 Peça por peça · Arquitetura Hexagonal, peça por peça</b> (2 min 03 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Arquitetura hexagonal parece nome difícil. Mas é só uma ideia: proteger a regra de negócio. Vamos montar, peça por peça.</li><li><strong>Tico:</strong> No centro fica o domínio: as regras do sistema, em Java puro. Por exemplo: pedido vazio não pode ser fechado.</li><li><strong>Beto:</strong> Só isso? Sem Spring, sem banco, sem nada?</li><li><strong>Tico:</strong> Sem nada. O domínio não sabe se existe tela, banco ou fila. Ele só conhece as próprias regras.</li><li><strong>Lia:</strong> Mas alguém precisa pedir pra ele fechar o pedido, né?</li><li><strong>Tico:</strong> Pra isso ele abre uma porta de entrada: uma interface que diz o que o sistema sabe fazer. Fechar pedido.</li><li><strong>Tico:</strong> Quem pluga nessa porta é um adaptador. O adaptador REST é o Controller, que recebe o pedido da tela Angular.</li><li><strong>Tico:</strong> Agora o outro lado. O domínio precisa salvar o pedido, mas não quer saber como. Então ele abre uma porta de saída.</li><li><strong>Tico:</strong> Na porta de saída pluga o adaptador JPA, que traduz o pedido pra tabela do banco.</li><li><strong>Beto:</strong> Espera. Então o domínio não importa nada do JPA?</li><li><strong>Tico:</strong> Nada! Quem conhece o domínio é o adaptador. A dependência aponta pra dentro, nunca pra fora.</li><li><strong>Lia:</strong> E qual é a vantagem disso no dia a dia?</li><li><strong>Tico:</strong> O teste! No teste, eu troco o banco por um repositório em memória. Mesma porta, outro plugue.</li><li><strong>Tico:</strong> O teste roda em milissegundos, sem subir banco, e prova a regra do pedido vazio.</li><li><strong>Beto:</strong> E se o banco cair no teste? Ah, não tem banco no teste!</li><li><strong>Tico:</strong> Exato. Resumo: domínio no centro, portas são interfaces, adaptadores são os plugues que mudam.</li><li><strong>Tico:</strong> Na entrevista, fala assim: separei a regra do detalhe técnico, e por isso consegui testar sem banco.</li></ol></details></figure>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Onde isso mora no hexágono?" data-sub="Clique numa carta e depois no balde: domínio, porta ou adaptador.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="dom"><span class="cl-balde-nome">💎 Domínio</span></div>
+          <div class="cl-balde" data-b="porta"><span class="cl-balde-nome">🔌 Porta (interface)</span></div>
+          <div class="cl-balde" data-b="adap"><span class="cl-balde-nome">🧩 Adaptador</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="dom" data-porque="é regra de negócio pura, vale com ou sem banco." data-dica="Isso é uma regra do negócio. Ela muda se trocar o banco?">Regra "pedido vazio não fecha"</button>
+          <button class="cl-carta" data-b="dom" data-porque="classe de negócio sem anotação de framework." data-dica="Sem anotação nenhuma, só Java. Quem é Java puro?">Classe Pedido, sem anotações</button>
+          <button class="cl-carta" data-b="porta" data-porque="interface que diz o que o domínio precisa, sem dizer como." data-dica="É uma interface. Interface é tomada ou plugue?">interface PedidoRepository</button>
+          <button class="cl-carta" data-b="porta" data-porque="interface do caso de uso: o que o sistema sabe fazer." data-dica="É uma interface que descreve o que o sistema oferece.">interface FecharPedidoUseCase</button>
+          <button class="cl-carta" data-b="adap" data-porque="traduz HTTP para uma chamada na porta de entrada." data-dica="Tem anotação do Spring e fala HTTP. Isso é tecnologia.">PedidoController com @RestController</button>
+          <button class="cl-carta" data-b="adap" data-porque="é detalhe do banco: fica no adaptador JPA, longe do domínio." data-dica="@Entity é anotação do JPA, ou seja, do banco.">PedidoEntity com @Entity</button>
+          <button class="cl-carta" data-b="adap" data-porque="outra entrada para a mesma regra, só que vinda de mensageria." data-dica="Kafka é tecnologia. Onde fica tecnologia?">Consumidor com @KafkaListener</button>
+          <button class="cl-carta" data-b="dom" data-porque="exceção de negócio: faz parte da linguagem do domínio." data-dica="Ela nasce da regra do pedido, não do banco nem do HTTP.">PedidoVazioException</button>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Na hexagonal, quem conhece quem?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O domínio importa o adaptador JPA para salvar</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O adaptador JPA implementa uma interface definida pelo domínio</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Domínio e adaptador se conhecem um ao outro</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ninguém conhece ninguém; tudo é por evento</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="A porta (interface) é do domínio. O adaptador implementa a porta. Assim a dependência aponta para dentro: o domínio nunca importa nada de fora."></div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Hexagonal é uma arquitetura com seis camadas, uma para cada lado do hexágono."</div></div>
+      <p class="text-dim" style="font-size:.9rem">Erro de conceito dito com confiança. O hexágono não tem seis camadas: o formato é só um desenho. O que importa é domínio no centro, portas como interfaces e dependência apontando para dentro.</p>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">A hexagonal coloca a regra de negócio no centro, sem depender de framework, e o domínio fala com o mundo por interfaces, que são as portas. REST, JPA e Kafka viram adaptadores que implementam ou chamam essas portas. Eu reproduzi isso num projeto de estudo de pedidos: a regra de pedido vazio ficou na classe Pedido e o caso de uso dependia de uma interface de repositório. O maior ganho que eu senti foi testar a regra com um repositório em memória, sem subir banco.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> definição correta em uma frase, as três peças nomeadas (domínio, porta, adaptador), um exemplo honesto ("reproduzi num projeto de estudo") e o ganho concreto.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 6. LIGA PONTOS · PARADA 1 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-main">6</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · parada 1</div>
+        <div class="step-sub">da tela até o domínio</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (quem chama quem, por qual interface, em que direção) mostra visão de engenharia, e não só de quem decorou nomes. Aqui você monta o hexágono do sistema de pedidos com as próprias mãos.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP04" data-cap="cap04" data-so="tela-rest,rest-dominio,dominio-porta"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 7. COMPARAÇÃO ═══════════════════ -->
+  <section class="step-section" id="comparacao">
+    <div class="step-header">
+      <div class="step-number sn-mint">7</div>
+      <div>
+        <div class="step-title">Camadas × Hexagonal × Clean Architecture</div>
+        <div class="step-sub">comparação honesta e o perigo do overengineering</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: bicicleta, carro e caminhão</div>
+        <p>Para ir à padaria, a bicicleta é perfeita. Para viajar com a família, o carro. Para fazer uma mudança, o caminhão. Ninguém diz que o caminhão é "melhor" que a bicicleta: ele é melhor <strong>para carregar muito peso</strong>, e muito pior para estacionar na padaria. Arquitetura é igual.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 E a Clean Architecture?</div>
+        <p>A <strong>Clean Architecture</strong> foi popularizada por Robert C. Martin (o "Uncle Bob", o mesmo do livro <em>Clean Code</em>) num texto de 2012 e num livro de 2017. Ela desenha o sistema em <strong>círculos</strong>: no centro as <strong>entidades</strong> (regras do negócio), em volta os <strong>casos de uso</strong>, depois os <strong>adaptadores de interface</strong> (controllers, gateways) e, por fora, os <strong>frameworks e drivers</strong> (Spring, banco, web). A regra principal se chama <strong>regra da dependência</strong>: o código só pode depender de círculos mais internos.</p>
+        <p>Repare: é a <strong>mesma ideia</strong> da hexagonal (dependência apontando para dentro), com mais nomes para as camadas internas. Hexagonal, Clean e Onion (cebola, de Jeffrey Palermo) são primas. Na entrevista, dizer isso mostra que você entendeu o princípio em vez de decorar desenhos.</p>
+      </div>
+
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>Camadas</th><th>Hexagonal</th><th>Clean Architecture</th></tr>
+        <tr><td><strong>Ideia central</strong></td><td>pilha: cada camada chama a de baixo</td><td>domínio no centro, portas e adaptadores em volta</td><td>círculos concêntricos com regra da dependência</td></tr>
+        <tr><td><strong>Para onde aponta a dependência</strong></td><td>para baixo, até o banco</td><td>para dentro, até o domínio</td><td>para dentro, até as entidades</td></tr>
+        <tr><td><strong>Testar a regra sem banco</strong></td><td>difícil se o Service usa a entidade JPA</td><td>fácil: fake na porta de saída</td><td>fácil: mesma lógica</td></tr>
+        <tr><td><strong>Quantidade de código</strong></td><td>pouca</td><td>média (interfaces e mapeadores)</td><td>maior (mais camadas nomeadas)</td></tr>
+        <tr><td><strong>Brilha quando</strong></td><td>CRUD, sistema pequeno, protótipo</td><td>regra rica, várias entradas (REST, fila, job), vida longa</td><td>sistemas grandes, times que querem fronteiras bem rígidas</td></tr>
+      </table></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível: overengineering</strong> (engenharia demais, complexidade que o problema não pede). Sinais clássicos:
+        <ul>
+          <li>Hexagonal completa num CRUD de 3 tabelas sem regra nenhuma: 4 classes e 2 mapeadores para salvar um nome e um e-mail.</li>
+          <li>Interface para tudo "por padrão": <code>PedidoService</code> + <code>PedidoServiceImpl</code>, com uma implementação só e nenhum motivo para existir outra.</li>
+          <li>O mesmo dado copiado em 4 objetos (<code>PedidoRequest</code>, <code>Pedido</code>, <code>PedidoEntity</code>, <code>PedidoResponse</code>) quando os campos são idênticos e não há regra no meio.</li>
+          <li>Pastas e camadas "para o futuro", que ninguém pediu. Esse é o YAGNI, que você vê na próxima seção.</li>
+        </ul>
+        Arquitetura se paga com <strong>mudança</strong>. Se o sistema quase não muda e não tem regra, a arquitetura cara não tem como se pagar.</div></div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Você usaria arquitetura hexagonal em todo projeto?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">É uma pergunta-armadilha: quem responde "sim, sempre" mostra que segue moda. Mostre critério.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">Não. Hexagonal tem custo: mais interfaces e mais mapeamento. Num CRUD simples, camadas resolvem e são mais rápidas de ler. Eu usaria hexagonal quando a regra de negócio é rica, quando o sistema recebe pedidos por mais de um caminho, como REST e fila, ou quando é importante testar a regra isolada. E dá para começar simples e evoluir: fazer o service depender de uma interface já é meio caminho.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> trade-off explícito (custo × benefício), critérios concretos e uma saída prática (evoluir aos poucos).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> explique para o entrevistador a diferença entre arquitetura em camadas e hexagonal, e diga quando você escolheria cada uma. Use o exemplo do pedido.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Em camadas, o código é uma pilha: controller chama service, service chama repository, e a dependência vai até o banco. É simples e é o que eu mais usei nos projetos do curso. O limite é que o service costuma importar a entidade do JPA, então a regra do pedido fica presa ao banco. Na hexagonal, a regra fica no domínio, que é Java puro, e ele declara interfaces (as portas) para o que precisa. O JPA vira um adaptador que implementa essa interface. Assim a dependência aponta para dentro, e eu consigo testar 'pedido vazio não fecha' com um repositório em memória. Para um CRUD eu fico com camadas; para regra rica ou várias formas de entrada, hexagonal."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 8. CLEAN CODE ═══════════════════ -->
+  <section class="step-section" id="clean-code">
+    <div class="step-header">
+      <div class="step-number sn-yellow">8</div>
+      <div>
+        <div class="step-title">Clean Code</div>
+        <div class="step-sub">código é lido muito mais vezes do que é escrito</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a receita de bolo</div>
+        <p>Uma receita boa diz "bata 3 ovos até dobrar de volume". Uma receita ruim diz "faça o de sempre com os amarelos". As duas funcionam para quem escreveu. Só a primeira funciona para quem vai cozinhar amanhã, inclusive você mesmo daqui a seis meses.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Clean Code</strong> (código limpo) é o nome do livro de Robert C. Martin (2008) e virou o apelido de um conjunto de práticas para escrever código que <strong>outra pessoa entende sem você do lado</strong>. A justificativa é econômica: um trecho de código é escrito uma vez e lido dezenas de vezes (em code review, em correção de bug, em mudança). Ler rápido é o que economiza tempo.</p>
+      </div>
+
+      <p><strong>1. Nomes que contam a intenção.</strong> O nome deve responder "o que é isso e para que serve" sem precisar de comentário.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">nomes</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">int</span> d<span class="punc">;</span>             <span class="cm">// dias desde a última compra</span>
+<span class="tp">List</span>&lt;<span class="tp">Cliente</span>&gt; lst<span class="punc">;</span>
+<span class="kw">boolean</span> <span class="fn">check</span><span class="punc">(</span><span class="tp">Cliente</span> c<span class="punc">)</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">nomes</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">int</span> diasDesdeUltimaCompra<span class="punc">;</span>
+<span class="tp">List</span>&lt;<span class="tp">Cliente</span>&gt; clientesInativos<span class="punc">;</span>
+<span class="kw">boolean</span> <span class="fn">podeReceberCupom</span><span class="punc">(</span><span class="tp">Cliente</span> cliente<span class="punc">)</span></pre></div>
+        </div>
+      </div>
+
+      <p><strong>2. Funções pequenas, que fazem uma coisa.</strong> Se para descrever o método você precisa dizer "e", ele provavelmente faz coisas demais. Números soltos no código (os <em>números mágicos</em>) viram constantes com nome.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">calc.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">double</span> <span class="fn">calc</span><span class="punc">(</span><span class="tp">Pedido</span> p<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">double</span> t <span class="op">=</span> <span class="num">0</span><span class="punc">;</span>
+  <span class="kw">for</span> <span class="punc">(</span><span class="tp">Item</span> i <span class="punc">:</span> p.<span class="fn">getItens</span><span class="punc">())</span>
+    t <span class="op">+=</span> i.<span class="fn">getPreco</span><span class="punc">()</span> <span class="op">*</span> i.<span class="fn">getQtd</span><span class="punc">();</span>
+  <span class="kw">if</span> <span class="punc">(</span>p.<span class="fn">getCliente</span><span class="punc">()</span>.<span class="fn">isVip</span><span class="punc">())</span> t <span class="op">=</span> t <span class="op">*</span> <span class="num">0.9</span><span class="punc">;</span>
+  <span class="kw">if</span> <span class="punc">(</span>t <span class="op">&lt;</span> <span class="num">200</span><span class="punc">)</span> t <span class="op">+=</span> <span class="num">15</span><span class="punc">;</span>
+  <span class="kw">return</span> t<span class="punc">;</span>
+<span class="punc">}</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">CalculadoraDeTotal.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">double</span> <span class="fn">totalAPagar</span><span class="punc">(</span><span class="tp">Pedido</span> pedido<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">double</span> comDesconto <span class="op">=</span> <span class="fn">aplicarDescontoVip</span><span class="punc">(</span>
+      pedido.<span class="fn">getCliente</span><span class="punc">(),</span> <span class="fn">subtotal</span><span class="punc">(</span>pedido<span class="punc">));</span>
+  <span class="kw">return</span> comDesconto <span class="op">+</span> <span class="fn">frete</span><span class="punc">(</span>comDesconto<span class="punc">);</span>
+<span class="punc">}</span>
+
+<span class="kw">double</span> <span class="fn">frete</span><span class="punc">(</span><span class="kw">double</span> valor<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">return</span> valor <span class="op">&lt;</span> FRETE_GRATIS_A_PARTIR_DE <span class="op">?</span> TAXA_FRETE <span class="op">:</span> <span class="num">0</span><span class="punc">;</span>
+<span class="punc">}</span></pre></div>
+        </div>
+      </div>
+      <p class="text-dim" style="font-size:.9rem">O "depois" tem mais linhas no total (os métodos <code>subtotal</code> e <code>aplicarDescontoVip</code> ficaram de fora para caber), e tudo bem: cada método se lê como uma frase. No IntelliJ, selecione um trecho e use <strong>Refactor → Extract Method</strong> (atalho <kbd>Ctrl+Alt+M</kbd> no Windows/Linux, <kbd>Cmd+Option+M</kbd> no Mac) para extrair sem digitar à mão.</p>
+
+      <p><strong>3. Comentário explica o PORQUÊ, não o quê.</strong> Se o comentário só repete o código, apague e melhore o nome. Comentário bom conta algo que o código não consegue contar: uma regra externa, uma decisão, um cuidado.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">comentário inútil</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// soma 1 no contador</span>
+contador<span class="op">++</span><span class="punc">;</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">comentário útil</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// O gateway de pagamento recusa centavos quebrados:</span>
+<span class="cm">// arredondar SEMPRE para baixo, nunca para o mais próximo.</span>
+valor <span class="op">=</span> valor.<span class="fn">setScale</span><span class="punc">(</span><span class="num">2</span><span class="punc">,</span> <span class="tp">RoundingMode</span>.DOWN<span class="punc">);</span></pre></div>
+        </div>
+      </div>
+
+      <p><strong>4. Três siglas que caem muito:</strong></p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">♻️</span><span class="kw-name">DRY</span><span class="kw-desc"><em>Don't Repeat Yourself</em> (não se repita): cada regra mora em um lugar só. Se o cálculo do desconto está copiado em 3 classes, uma mudança vira 3 mudanças e uma delas vai ser esquecida.</span></div>
+        <div class="keyword-chip"><span class="emoji">🪶</span><span class="kw-name">KISS</span><span class="kw-desc"><em>Keep It Simple, Stupid</em> (mantenha simples): a solução mais simples que resolve. Um <code>if</code> claro ganha de um padrão de projeto elegante que ninguém entende.</span></div>
+        <div class="keyword-chip"><span class="emoji">🔮</span><span class="kw-name">YAGNI</span><span class="kw-desc"><em>You Aren't Gonna Need It</em> (você não vai precisar disso): não construa hoje o que talvez alguém peça um dia. É o antídoto do overengineering.</span></div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>DRY mal aplicado também é problema.</strong> Duas coisas que <em>parecem</em> iguais hoje, mas mudam por motivos diferentes (ex.: a validação de CPF do cadastro e a do relatório fiscal), não devem ser fundidas à força. DRY é sobre <strong>conhecimento</strong> duplicado, não sobre linhas parecidas.</div></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ DRY, KISS ou YAGNI?" data-sub="Cada situação fere (ou aplica) um desses princípios. Clique na carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="dry"><span class="cl-balde-nome">♻️ DRY</span></div>
+          <div class="cl-balde" data-b="kiss"><span class="cl-balde-nome">🪶 KISS</span></div>
+          <div class="cl-balde" data-b="yagni"><span class="cl-balde-nome">🔮 YAGNI</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="dry" data-porque="a mesma regra em três lugares: uma mudança vira três." data-dica="O problema aqui é a mesma regra escrita mais de uma vez.">Desconto VIP calculado igual em 3 classes</button>
+          <button class="cl-carta" data-b="yagni" data-porque="ninguém pediu outro banco: é código para um futuro imaginário." data-dica="Alguém pediu isso? É sobre construir antes da hora.">Suporte a 4 bancos de dados "para o futuro"</button>
+          <button class="cl-carta" data-b="kiss" data-porque="um if resolvia; a solução ficou mais complicada que o problema." data-dica="O problema era pequeno e a solução virou um monstro.">Padrão Strategy + Factory para um único tipo de frete</button>
+          <button class="cl-carta" data-b="dry" data-porque="mensagem de erro igual copiada: mudar o texto exige caçar todas." data-dica="Repetição de conhecimento: o mesmo texto em vários lugares.">Mesma mensagem de erro digitada em 12 lugares</button>
+          <button class="cl-carta" data-b="yagni" data-porque="tela de configuração sem nenhum usuário pedindo." data-dica="Sem demanda real. Qual princípio fala de não construir antes?">Tela para configurar 30 opções que ninguém pediu</button>
+          <button class="cl-carta" data-b="kiss" data-porque="stream de 6 operações encadeadas quando um for simples era mais claro." data-dica="Funciona, mas complicado de ler sem necessidade.">Stream de 6 operações para somar uma lista</button>
+          <button class="cl-carta" data-b="dry" data-porque="a constante centraliza o valor: muda em um lugar só." data-dica="Aqui o princípio foi APLICADO: um valor que mora num lugar só.">Taxa de frete numa constante usada em todo lugar</button>
+        </div>
+      </div>
+
+      <p><strong>5. Code smells e refatoração.</strong> <em>Code smell</em> ("cheiro de código") é um sinal de que algo pode estar mal desenhado. Não é bug: o código funciona, mas vai doer na próxima mudança. <strong>Refatoração</strong> é mudar a estrutura do código <strong>sem mudar o comportamento</strong>, em passos pequenos, com testes rodando antes e depois (termo popularizado pelo livro <em>Refactoring</em>, de Martin Fowler). O SonarQube, que você vê no Cap 09, aponta muitos desses cheiros automaticamente.</p>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada cheiro à refatoração que resolve" data-sub="Clique no cheiro à esquerda e depois no remédio à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="método longo vira vários métodos curtos com nome.">Método de 80 linhas</li>
+          <li data-par="b" data-porque="o nome passa a explicar o valor.">Número 0.9 solto no meio do cálculo</li>
+          <li data-par="c" data-porque="a regra passa a morar num lugar só.">Mesmo cálculo copiado em 3 classes</li>
+          <li data-par="d" data-porque="cada tipo vira uma classe; tipo novo não mexe no que existe (o O do SOLID).">if/else por tipo que cresce a cada mês</li>
+          <li data-par="e" data-porque="o nome passa a contar a intenção.">Variável chamada <code>d</code></li>
+          <li data-par="f" data-porque="parâmetros que andam juntos viram um objeto (um record, por exemplo).">Método com 7 parâmetros</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">Extrair método</li>
+          <li data-par="b">Trocar por constante com nome</li>
+          <li data-par="c">Extrair para um lugar só e reutilizar</li>
+          <li data-par="d">Trocar condicional por polimorfismo</li>
+          <li data-par="e">Renomear</li>
+          <li data-par="f">Agrupar parâmetros num objeto</li>
+        </ul>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível: "refatorar" sem teste.</strong> Sem teste, você não tem como saber se mudou o comportamento. E refatoração misturada com funcionalidade nova no mesmo commit vira um pesadelo no code review. Primeiro garante o teste, depois refatora em commits pequenos, depois adiciona a novidade.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Para mim, código limpo é código que outra pessoa entende sem eu explicar. No projeto do curso, eu tinha um método que calculava total, desconto e frete junto, com números soltos. Primeiro escrevi um teste que fixava o resultado, depois extraí três métodos com nomes claros e troquei os números por constantes. O teste continuou passando e ficou fácil mudar a regra do frete depois.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra o processo certo (teste antes de refatorar), um antes/depois concreto e o resultado. Bem melhor do que listar regras do livro.</div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Clean Code é quando o código não tem comentário nenhum e todo método tem no máximo 5 linhas."</div></div>
+      <p class="text-dim" style="font-size:.9rem">Transformar heurísticas em regras absolutas soa decorado. Comentário que explica o porquê é bem-vindo, e um método de 12 linhas claro é melhor que 4 métodos de 3 linhas que obrigam a pular pelo arquivo.</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 9. SOLID: S, O, L ═══════════════════ -->
+  <section class="step-section" id="solid-sol">
+    <div class="step-header">
+      <div class="step-number sn-red">9</div>
+      <div>
+        <div class="step-title">SOLID, parte 1: S, O e L</div>
+        <div class="step-sub">uma letra por vez, sempre com antes e depois</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="concept">
+        <div class="concept-title">📘 O que é SOLID</div>
+        <p><strong>SOLID</strong> é um acrônimo para cinco princípios de design orientado a objetos reunidos por Robert C. Martin no início dos anos 2000 (a sigla foi criada por Michael Feathers). Todos servem ao mesmo objetivo deste capítulo: <strong>classes fáceis de mudar e de testar</strong>. Você vai ver uma letra por vez. Não tente decorar a sigla agora: entenda cada problema que ela resolve.</p>
+      </div>
+
+      <!-- S -->
+      <div class="letra"><div class="letra-big">S</div><div class="letra-nome">Single Responsibility · Responsabilidade Única<small>uma classe deve ter um, e só um, motivo para mudar</small></div></div>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o funcionário que faz tudo</div>
+        <p>Numa lanchonete, uma só pessoa é caixa, cozinheira e entregadora. Se muda o sistema de pagamento, ela precisa reaprender. Se muda o cardápio, também. Se muda a rota de entrega, também. Qualquer mudança mexe com ela, e quando ela falta, para tudo.</p>
+      </div>
+      <p>O "motivo para mudar" é a chave: pergunte <strong>quem pediria uma mudança nesta classe</strong>. Se a resposta é "o financeiro, o time de marketing e o DBA", ela tem três responsabilidades.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes · 3 motivos para mudar</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">PedidoService</span> <span class="punc">{</span>
+  <span class="kw">public void</span> <span class="fn">finalizar</span><span class="punc">(</span><span class="tp">Pedido</span> p<span class="punc">)</span> <span class="punc">{</span>
+    <span class="cm">// 1) regra de preço (muda se o comercial pedir)</span>
+    <span class="kw">double</span> total <span class="op">=</span> <span class="cm">/* 20 linhas de cálculo */</span><span class="punc">;</span>
+    <span class="cm">// 2) SQL na mão (muda se o banco mudar)</span>
+    jdbc.<span class="fn">update</span><span class="punc">(</span><span class="st">"INSERT INTO pedido ..."</span><span class="punc">);</span>
+    <span class="cm">// 3) e-mail (muda se o texto ou o provedor mudar)</span>
+    smtp.<span class="fn">enviar</span><span class="punc">(</span>p.<span class="fn">email</span><span class="punc">(),</span> <span class="st">"Pedido recebido!"</span><span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois · cada classe, um motivo</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">PedidoService</span> <span class="punc">{</span>
+  <span class="kw">private final</span> <span class="tp">CalculadoraDeTotal</span> calculadora<span class="punc">;</span>
+  <span class="kw">private final</span> <span class="tp">PedidoRepository</span> pedidos<span class="punc">;</span>
+  <span class="kw">private final</span> <span class="tp">Notificador</span> notificador<span class="punc">;</span>
+  <span class="cm">// (construtor recebendo os três)</span>
+
+  <span class="kw">public void</span> <span class="fn">finalizar</span><span class="punc">(</span><span class="tp">Pedido</span> p<span class="punc">)</span> <span class="punc">{</span>
+    p.<span class="fn">definirTotal</span><span class="punc">(</span>calculadora.<span class="fn">total</span><span class="punc">(</span>p<span class="punc">));</span>
+    pedidos.<span class="fn">salvar</span><span class="punc">(</span>p<span class="punc">);</span>
+    notificador.<span class="fn">pedidoRecebido</span><span class="punc">(</span>p<span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre></div>
+        </div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>"Uma responsabilidade" não é "um método".</strong> O erro previsível é picar tudo em classes de 1 método. O critério é <strong>motivo de mudança</strong>, não tamanho. O <code>PedidoService</code> do "depois" ainda coordena três coisas, e tudo bem: o motivo dele mudar é um só (o fluxo de finalizar pedido).</div></div>
+
+      <!-- O -->
+      <div class="letra"><div class="letra-big">O</div><div class="letra-nome">Open/Closed · Aberto/Fechado<small>aberto para extensão, fechado para modificação</small></div></div>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o videogame de cartucho</div>
+        <p>Para jogar um jogo novo, você encaixa outro cartucho. Ninguém abre o console e solda um chip novo. O console está <strong>fechado</strong> (não precisa ser modificado) e <strong>aberto</strong> (aceita jogos novos pela entrada padrão).</p>
+      </div>
+      <p>Em código: adicionar um comportamento novo deveria ser <strong>criar código novo</strong>, não editar o que já funciona e está testado. O jeito comum em Java é usar uma <strong>interface</strong> com uma implementação por variação.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes · todo frete novo edita o método</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">CalculadoraFrete.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">double</span> <span class="fn">calcular</span><span class="punc">(</span><span class="tp">String</span> tipo<span class="punc">,</span> <span class="kw">double</span> peso<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">if</span> <span class="punc">(</span>tipo.<span class="fn">equals</span><span class="punc">(</span><span class="st">"SEDEX"</span><span class="punc">))</span> <span class="kw">return</span> <span class="num">20</span> <span class="op">+</span> peso <span class="op">*</span> <span class="num">2</span><span class="punc">;</span>
+  <span class="kw">if</span> <span class="punc">(</span>tipo.<span class="fn">equals</span><span class="punc">(</span><span class="st">"PAC"</span><span class="punc">))</span>   <span class="kw">return</span> <span class="num">10</span> <span class="op">+</span> peso<span class="punc">;</span>
+  <span class="kw">if</span> <span class="punc">(</span>tipo.<span class="fn">equals</span><span class="punc">(</span><span class="st">"RETIRADA"</span><span class="punc">))</span> <span class="kw">return</span> <span class="num">0</span><span class="punc">;</span>
+  <span class="cm">// motoboy? mais um if aqui, mexendo no</span>
+  <span class="cm">// método que já está em produção</span>
+  <span class="kw">throw new</span> <span class="tp">IllegalArgumentException</span><span class="punc">(</span>tipo<span class="punc">);</span>
+<span class="punc">}</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois · frete novo = classe nova</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Frete.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public interface</span> <span class="tp">Frete</span> <span class="punc">{</span> <span class="kw">double</span> <span class="fn">calcular</span><span class="punc">(</span><span class="kw">double</span> peso<span class="punc">);</span> <span class="punc">}</span>
+
+<span class="kw">class</span> <span class="tp">Sedex</span> <span class="kw">implements</span> <span class="tp">Frete</span> <span class="punc">{</span>
+  <span class="kw">public double</span> <span class="fn">calcular</span><span class="punc">(</span><span class="kw">double</span> peso<span class="punc">)</span> <span class="punc">{</span> <span class="kw">return</span> <span class="num">20</span> <span class="op">+</span> peso <span class="op">*</span> <span class="num">2</span><span class="punc">;</span> <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="kw">class</span> <span class="tp">Retirada</span> <span class="kw">implements</span> <span class="tp">Frete</span> <span class="punc">{</span>
+  <span class="kw">public double</span> <span class="fn">calcular</span><span class="punc">(</span><span class="kw">double</span> peso<span class="punc">)</span> <span class="punc">{</span> <span class="kw">return</span> <span class="num">0</span><span class="punc">;</span> <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="cm">// motoboy? "class Motoboy implements Frete".</span>
+<span class="cm">// Nenhuma classe antiga foi aberta.</span></pre></div>
+        </div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Não transforme todo <code>if</code> em interface.</strong> Se só existem dois tipos e nada indica um terceiro, o <code>if</code> é mais simples (KISS, YAGNI). Aplique o O quando a variação <strong>já se mostrou</strong>: o terceiro tipo chegou, ou o mesmo <code>if</code> por tipo aparece espalhado em vários lugares.</div></div>
+
+      <!-- L -->
+      <div class="letra"><div class="letra-big">L</div><div class="letra-nome">Liskov Substitution · Substituição de Liskov<small>quem usa a classe-mãe não pode levar susto com a filha</small></div></div>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a lâmpada no bocal</div>
+        <p>Uma lâmpada de LED substitui uma incandescente no mesmo bocal: você troca e a sala acende, sem surpresa. Se uma "lâmpada nova" encaixasse no bocal mas desse curto-circuito ao ligar, ela <strong>não seria</strong> uma substituta, mesmo tendo o mesmo formato.</p>
+      </div>
+      <p>O princípio leva o nome de Barbara Liskov (que o apresentou em 1987). Ele diz: se o código funciona com uma classe <code>Conta</code>, ele precisa continuar funcionando com <strong>qualquer</strong> subclasse de <code>Conta</code>, sem <code>if</code> para checar qual é. Herdar só para "aproveitar código" e depois desligar um comportamento quebra essa promessa.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes · a filha "desliga" o método</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Conta.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">class</span> <span class="tp">Conta</span> <span class="punc">{</span>
+  <span class="kw">void</span> <span class="fn">sacar</span><span class="punc">(</span><span class="kw">double</span> valor<span class="punc">)</span> <span class="punc">{</span> saldo <span class="op">-=</span> valor<span class="punc">;</span> <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="kw">class</span> <span class="tp">ContaPrazoFixo</span> <span class="kw">extends</span> <span class="tp">Conta</span> <span class="punc">{</span>
+  <span class="dec">@Override</span>
+  <span class="kw">void</span> <span class="fn">sacar</span><span class="punc">(</span><span class="kw">double</span> valor<span class="punc">)</span> <span class="punc">{</span>
+    <span class="kw">throw new</span> <span class="tp">UnsupportedOperationException</span><span class="punc">();</span>  <span class="cm">// susto!</span>
+  <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="cm">// quem faz "for (Conta c : contas) c.sacar(10)" quebra</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois · só herda quem cumpre o contrato</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Conta.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">abstract class</span> <span class="tp">Conta</span> <span class="punc">{</span> <span class="kw">double</span> <span class="fn">saldo</span><span class="punc">()</span> <span class="punc">{</span> <span class="cm">/* ... */</span> <span class="punc">}</span> <span class="punc">}</span>
+
+<span class="kw">interface</span> <span class="tp">PermiteSaque</span> <span class="punc">{</span> <span class="kw">void</span> <span class="fn">sacar</span><span class="punc">(</span><span class="kw">double</span> valor<span class="punc">);</span> <span class="punc">}</span>
+
+<span class="kw">class</span> <span class="tp">ContaCorrente</span> <span class="kw">extends</span> <span class="tp">Conta</span> <span class="kw">implements</span> <span class="tp">PermiteSaque</span> <span class="punc">{</span>
+  <span class="kw">public void</span> <span class="fn">sacar</span><span class="punc">(</span><span class="kw">double</span> valor<span class="punc">)</span> <span class="punc">{</span> <span class="cm">/* ... */</span> <span class="punc">}</span>
+<span class="punc">}</span>
+<span class="kw">class</span> <span class="tp">ContaPrazoFixo</span> <span class="kw">extends</span> <span class="tp">Conta</span> <span class="punc">{</span> <span class="punc">}</span>  <span class="cm">// não promete saque</span>
+<span class="cm">// quem saca recebe um PermiteSaque: nunca leva susto</span></pre></div>
+        </div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Sinal de alerta de Liskov:</strong> uma subclasse que sobrescreve um método só para lançar <code>UnsupportedOperationException</code>, ou um código cheio de <code>if (x instanceof Tipo)</code> para tratar uma filha diferente. Muitas vezes a saída é <strong>composição</strong> (ter um objeto) em vez de herança (ser um objeto), assunto do Cap 02.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Uma classe <code>RelatorioService</code> gera o PDF, busca os dados no banco e envia por e-mail. Qual letra ela fere primeiro?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">S: tem três motivos diferentes para mudar</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">L: não usa herança</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O: não tem nenhuma interface</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nenhuma: classe grande é normal em service</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Formato do PDF, origem dos dados e envio de e-mail mudam por motivos (e pedidos de pessoas) diferentes. Separar dá a cada parte um motivo só."></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 10. SOLID: I, D ═══════════════════ -->
+  <section class="step-section" id="solid-id">
+    <div class="step-header">
+      <div class="step-number sn-blue">10</div>
+      <div>
+        <div class="step-title">SOLID, parte 2: I e D</div>
+        <div class="step-sub">interfaces enxutas e a inversão que faz o hexágono funcionar</div>
+      </div>
+    </div>
+    <div class="card">
+      <!-- I -->
+      <div class="letra"><div class="letra-big">I</div><div class="letra-nome">Interface Segregation · Segregação de Interfaces<small>ninguém deve depender de método que não usa</small></div></div>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o controle remoto de 80 botões</div>
+        <p>Sua avó só quer ligar a TV, mudar de canal e aumentar o volume. Dar a ela o controle universal com 80 botões não ajuda: ela aperta o botão errado e a TV vai parar no menu de fábrica. Melhor um controle simples, só com o que ela usa.</p>
+      </div>
+      <p>Interface "gorda" obriga quem implementa a escrever métodos que não fazem sentido (e geralmente lançar exceção, o que volta a ferir o L). A solução é dividir em interfaces menores, por <strong>papel</strong>.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes · uma interface para tudo</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Impressora.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">interface</span> <span class="tp">Impressora</span> <span class="punc">{</span>
+  <span class="kw">void</span> <span class="fn">imprimir</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">);</span>
+  <span class="kw">void</span> <span class="fn">escanear</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">);</span>
+  <span class="kw">void</span> <span class="fn">enviarFax</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">);</span>
+<span class="punc">}</span>
+<span class="kw">class</span> <span class="tp">ImpressoraSimples</span> <span class="kw">implements</span> <span class="tp">Impressora</span> <span class="punc">{</span>
+  <span class="kw">public void</span> <span class="fn">imprimir</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">)</span> <span class="punc">{</span> <span class="cm">/* ok */</span> <span class="punc">}</span>
+  <span class="kw">public void</span> <span class="fn">escanear</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">)</span> <span class="punc">{</span> <span class="kw">throw new</span> <span class="tp">UnsupportedOperationException</span><span class="punc">();</span> <span class="punc">}</span>
+  <span class="kw">public void</span> <span class="fn">enviarFax</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">)</span> <span class="punc">{</span> <span class="kw">throw new</span> <span class="tp">UnsupportedOperationException</span><span class="punc">();</span> <span class="punc">}</span>
+<span class="punc">}</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois · uma interface por papel</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">papéis</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">interface</span> <span class="tp">Imprime</span>  <span class="punc">{</span> <span class="kw">void</span> <span class="fn">imprimir</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">);</span> <span class="punc">}</span>
+<span class="kw">interface</span> <span class="tp">Escaneia</span> <span class="punc">{</span> <span class="kw">void</span> <span class="fn">escanear</span><span class="punc">(</span><span class="tp">Documento</span> d<span class="punc">);</span> <span class="punc">}</span>
+
+<span class="kw">class</span> <span class="tp">ImpressoraSimples</span> <span class="kw">implements</span> <span class="tp">Imprime</span> <span class="punc">{</span> <span class="cm">/* ... */</span> <span class="punc">}</span>
+<span class="kw">class</span> <span class="tp">Multifuncional</span> <span class="kw">implements</span> <span class="tp">Imprime</span><span class="punc">,</span> <span class="tp">Escaneia</span> <span class="punc">{</span> <span class="cm">/* ... */</span> <span class="punc">}</span>
+
+<span class="cm">// quem só imprime pede um Imprime e pronto</span></pre></div>
+        </div>
+      </div>
+      <p>No hexágono, isso aparece naturalmente: em vez de uma porta <code>PedidoRepository</code> com 25 métodos, cada caso de uso pode depender de uma porta pequena com só o que usa (<code>BuscarPedido</code>, <code>SalvarPedido</code>).</p>
+
+      <!-- D -->
+      <div class="letra"><div class="letra-big">D</div><div class="letra-nome">Dependency Inversion · Inversão de Dependência<small>dependa de abstrações, não de detalhes</small></div></div>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: de novo, a tomada</div>
+        <p>Você não solda o fio do abajur direto na fiação da parede. O abajur depende de um <strong>padrão</strong> (o formato da tomada), e a parede também. Assim, dá para trocar o abajur ou mudar de casa sem eletricista. Os dois lados dependem do padrão, não um do outro.</p>
+      </div>
+      <p>O princípio tem duas partes: (1) o código de <strong>alto nível</strong> (a regra do negócio) não deve depender do código de <strong>baixo nível</strong> (banco, e-mail, HTTP); os dois devem depender de uma <strong>abstração</strong> (uma interface). (2) A abstração pertence a quem a <strong>usa</strong>, não a quem implementa. Por isso se chama "inversão": a seta que ia da regra para o banco passa a ir do banco para a interface da regra.</p>
+      <div class="ad-grid">
+        <div><span class="ad-rot antes">Antes · a regra cria o detalhe</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">PedidoService</span> <span class="punc">{</span>
+  <span class="cm">// amarrado ao MySQL: para testar, precisa do MySQL</span>
+  <span class="kw">private final</span> <span class="tp">MySqlPedidoDao</span> dao <span class="op">=</span> <span class="kw">new</span> <span class="tp">MySqlPedidoDao</span><span class="punc">();</span>
+
+  <span class="kw">public void</span> <span class="fn">fechar</span><span class="punc">(</span><span class="tp">Long</span> id<span class="punc">)</span> <span class="punc">{</span>
+    <span class="tp">Pedido</span> p <span class="op">=</span> dao.<span class="fn">buscar</span><span class="punc">(</span>id<span class="punc">);</span>
+    p.<span class="fn">fechar</span><span class="punc">();</span>
+    dao.<span class="fn">salvar</span><span class="punc">(</span>p<span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre></div>
+        </div>
+        <div><span class="ad-rot depois">Depois · a regra pede a abstração</span>
+          <div class="code-block"><div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">PedidoService</span> <span class="punc">{</span>
+  <span class="kw">private final</span> <span class="tp">PedidoRepository</span> pedidos<span class="punc">;</span>   <span class="cm">// interface</span>
+
+  <span class="cm">// quem monta decide: JPA em produção, fake no teste</span>
+  <span class="kw">public</span> <span class="tp">PedidoService</span><span class="punc">(</span><span class="tp">PedidoRepository</span> pedidos<span class="punc">)</span> <span class="punc">{</span>
+    <span class="kw">this</span>.pedidos <span class="op">=</span> pedidos<span class="punc">;</span>
+  <span class="punc">}</span>
+  <span class="cm">// fechar(...) igual, usando pedidos</span>
+<span class="punc">}</span></pre></div>
+        </div>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Inversão de dependência × injeção de dependência</div>
+        <p>Parecem a mesma coisa e caem juntas em entrevista. <strong>Inversão de dependência</strong> (o D) é o <strong>princípio de design</strong>: depender de interface, não de classe concreta. <strong>Injeção de dependência</strong> é a <strong>técnica</strong> de entregar a dependência pronta de fora (pelo construtor, por exemplo) em vez de dar <code>new</code> lá dentro. O Spring faz a injeção para você (o Cap 03 mostra o <code>@Service</code> e a injeção por construtor). Dá para injetar uma classe concreta sem inverter nada; o ganho completo vem das duas juntas.</p>
+        <p>E repare: a <strong>porta de saída</strong> da hexagonal é exatamente o D aplicado. A interface <code>PedidoRepository</code> é do domínio, e o adaptador JPA depende dela.</p>
+      </div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada letra ao que ela pede" data-sub="Clique na letra à esquerda e depois na frase à direita.">
+        <ul class="liga2-esq">
+          <li data-par="s" data-porque="um motivo para mudar por classe.">S · Single Responsibility</li>
+          <li data-par="o" data-porque="comportamento novo entra como código novo.">O · Open/Closed</li>
+          <li data-par="l" data-porque="a filha cumpre tudo o que a mãe promete.">L · Liskov Substitution</li>
+          <li data-par="i" data-porque="interfaces pequenas, por papel.">I · Interface Segregation</li>
+          <li data-par="d" data-porque="a regra depende de interface; o detalhe implementa.">D · Dependency Inversion</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="s">Separar cálculo, gravação e e-mail que estavam numa classe só</li>
+          <li data-par="o">Frete novo vira uma classe nova, sem editar as antigas</li>
+          <li data-par="l">Subclasse que lança exceção num método herdado é sinal de alerta</li>
+          <li data-par="i">Impressora simples não deve ser obrigada a ter enviarFax</li>
+          <li data-par="d">O service recebe a interface PedidoRepository no construtor</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Seu service faz <code>new SmtpEmailSender()</code> lá dentro e você não consegue testá-lo sem um servidor de e-mail. Qual mudança aplica o D?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Trocar <code>new</code> por um método estático <code>SmtpEmailSender.enviar()</code></button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Criar a interface <code>Notificador</code> e receber ela no construtor</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Comentar o envio de e-mail no teste</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Passar o service para <code>@Component</code></button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Com a interface no construtor, produção recebe o SMTP e o teste recebe um fake. A regra deixa de depender do detalhe."></div>
+      </div>
+
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"SOLID é: Single Responsibility, Open Closed, Liskov Substitution, Interface Segregation e Dependency Inversion." (e para por aí)</div></div>
+      <p class="text-dim" style="font-size:.9rem">Recitar a sigla prova memória, não entendimento. O entrevistador vai perguntar "e onde você aplicou?" logo em seguida. Melhor começar pelo exemplo.</p>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">SOLID são cinco princípios para deixar classes fáceis de mudar e de testar. Os que eu mais apliquei foram o S e o D. No projeto de estudo de pedidos, o service calculava total, gravava e mandava e-mail; separei em três classes, cada uma com um motivo para mudar. E o service passou a receber uma interface de repositório no construtor, em vez de criar o acesso ao banco. Com isso consegui testar a regra com um repositório em memória.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você não recita as cinco letras; escolhe as que viveu, mostra antes, depois e o resultado. Se perguntarem as outras, você explica com calma, porque entendeu o princípio por trás.</div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> responda "Me explica SOLID com um exemplo seu". Escolha só 1 ou 2 letras que você já aplicou (ou que aplicaria num projeto seu, dito com honestidade) e conte o antes, o depois e o ganho.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"SOLID são cinco princípios de design orientado a objetos com um objetivo comum: código fácil de mudar. Vou falar do O, que foi o que eu mais senti na prática. No meu projeto de estudo, o cálculo de frete era um método com um <code>if</code> para cada tipo: Sedex, PAC, retirada. Toda vez que eu adicionava um tipo, mexia no método que já funcionava e quebrava um teste. Criei uma interface <code>Frete</code> com uma classe por tipo. Quando entrou o motoboy, foi só uma classe nova, sem tocar nas outras. Se ainda não tiver aplicado nenhuma letra, diga isso e explique como aplicaria num projeto concreto seu: honestidade com raciocínio vale mais que um exemplo inventado."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 11. LIGA PONTOS · PARADA 2 ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-main">11</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · parada 2</div>
+        <div class="step-sub">os plugues da porta de saída</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora que você viu o D, ligue os adaptadores à porta de saída. Repare que dois plugues diferentes encaixam na mesma tomada.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP04" data-cap="cap04" data-so="jpa-porta,fake-porta"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 12. ENTREVISTA SIMULADA ═══════════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-purple">12</div>
+      <div>
+        <div class="step-title">📹 Entrevista simulada: "Me explica SOLID com um exemplo seu"</div>
+        <div class="step-sub">a pergunta que separa quem decorou de quem aplicou</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead, o Beto é o candidato e o Tico pausa a chamada para explicar. Assista à tentativa ruim e à boa. Se estiver sem som, a análise está logo abaixo.</p>
+
+      <figure class="video-8bit" data-video-pronto="entrevista-solid" aria-labelledby="v-entrevista-solid"><video controls preload="none" playsinline poster="video/entrevista-solid-capa.jpg" width="1920" height="1080"><source src="video/entrevista-solid.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-solid"><b>📹 Entrevista simulada · Entrevista simulada · SOLID com exemplo seu</b> (1 min 46 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia é a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, me explica SOLID com um exemplo do seu código.</li><li><strong>Beto (candidato):</strong> Claro! No meu último projeto eram uns 20 microsserviços, e eu apliquei as cinco letras do SOLID em todas as classes.</li><li><strong>Beto (candidato):</strong> Por exemplo, o L... o L é de Liskov, que é sobre... lista? Ah, é quando a classe é leve.</li><li><strong>Tico (narrador):</strong> Pausa! O Beto aumentou a experiência pra impressionar. Vinte microsserviços, todas as classes.</li><li><strong>Tico (narrador):</strong> Na primeira letra que precisou detalhar, se enrolou. Exemplo inventado desmorona na primeira pergunta.</li><li><strong>Beto (candidato):</strong> SOLID são cinco princípios pra deixar o código fácil de mudar. Vou falar dos dois que eu apliquei de verdade.</li><li><strong>Beto (candidato):</strong> No meu projeto de estudo, o service de pedidos calculava frete, salvava e mandava e-mail. Separei em três. Esse é o S.</li><li><strong>Beto (candidato):</strong> E ele passou a depender de uma interface de repositório, não do banco. Esse é o D. Assim testei a regra sem subir banco.</li><li><strong>Tico (narrador):</strong> Agora sim! Ele foi honesto, escolheu as letras que viveu, mostrou o antes e o depois e fechou com o ganho.</li><li><strong>Lia (tech lead):</strong> Gostei. E se amanhã entrar um tipo novo de frete, como o aberto-fechado ajudaria aí?</li><li><strong>Beto (candidato):</strong> Eu criaria uma interface Frete, com uma classe por tipo. Frete novo vira classe nova, sem mexer no cálculo que já funciona.</li><li><strong>Tico (narrador):</strong> A regra: não recite as cinco letras. Escolha as que você aplicou, mostre o antes, o depois e o resultado.</li></ol></details></figure>
+
+      <div class="ad-grid">
+        <div>
+          <span class="ad-rot antes">Tentativa 1 · o que deu errado</span>
+          <div class="robot-box" style="margin-top:0">
+            <div class="robot-title">🤖 O Beto disse</div>
+            <div class="robot-quote">"No meu último projeto eram uns vinte microsserviços, e eu apliquei as cinco letras do SOLID em todas as classes. Por exemplo, o L... é de Liskov, que é sobre... lista? É quando a classe é leve."</div>
+          </div>
+          <ul>
+            <li><strong>Aumentou a experiência</strong> para impressionar ("vinte microsserviços", "todas as classes"). Isso soa falso para quem trabalha com isso todo dia.</li>
+            <li><strong>Se enrolou no primeiro detalhe.</strong> Exemplo inventado não tem antes e depois, então desmorona na primeira pergunta de aprofundamento.</li>
+            <li><strong>Tentou cobrir as cinco letras</strong> em vez de mostrar uma bem. Quantidade não compensa falta de profundidade.</li>
+          </ul>
+        </div>
+        <div>
+          <span class="ad-rot depois">Tentativa 2 · o que deu certo</span>
+          <div class="talk-box" style="margin-top:0">
+            <div class="talk-title">🎤 O Beto disse</div>
+            <div class="talk-quote">SOLID são cinco princípios para deixar o código fácil de mudar. Vou falar dos dois que eu apliquei de verdade. No meu projeto de estudo, o service de pedidos calculava frete, salvava e mandava e-mail. Separei em três: esse é o S. E ele passou a depender de uma interface de repositório, não do banco: esse é o D. Assim testei a regra sem subir banco.</div>
+          </div>
+          <ul>
+            <li><strong>Honesto:</strong> projeto de estudo, dito como projeto de estudo. Ninguém precisa de "20 microsserviços" para mostrar que entendeu.</li>
+            <li><strong>Antes e depois</strong> concretos para cada letra, no formato da técnica da ponte: conceito, o que eu fiz, resultado.</li>
+            <li><strong>Fechou com o ganho</strong> (testar sem banco), que é o porquê de SOLID existir.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Gostei. E se amanhã entrar um tipo novo de frete, como o aberto-fechado ajudaria aí?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">A pergunta de aprofundamento sempre vem. Como o exemplo era real, o Beto consegue continuar a conversa no mesmo cenário.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">Eu criaria uma interface Frete, com uma classe por tipo. Frete novo vira classe nova, sem mexer no cálculo que já funciona e já está testado. Mas eu só faria isso quando o terceiro tipo aparecesse; com dois tipos, um if ainda é mais simples.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> aplica o princípio no próprio exemplo e ainda mostra bom senso (não cria interface antes da hora).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>E se você nunca aplicou SOLID de propósito?</strong> Diga isso, e mostre raciocínio: "Ainda não apliquei de forma consciente num projeto grande, mas olhando o meu projeto do curso, o service de pedidos faz três coisas; separando, eu aplicaria o S, e o ganho seria..." Honestidade com raciocínio passa. Experiência inventada, como você viu, não passa.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 13. PERGUNTAS QUE COSTUMAM CAIR ═══════════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-green">13</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir o olhinho</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="text-dim" style="font-size:.9rem">🟢 básica · 🟡 intermediária · 🔴 avançada/diferencial. As respostas usam a técnica da ponte: conceito em uma frase → "na prática, quando eu..." → resultado. Troque o exemplo pelo seu.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 "O que é MVC? Onde fica a regra de negócio?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"MVC separa a aplicação em Model, que tem os dados e as regras, View, que apresenta o resultado, e Controller, que recebe o pedido e coordena. Na API que fiz no curso, o controller só recebia a requisição e chamava o service; a regra ficava no service. Como era uma API REST, a view era o próprio JSON. Isso deixou o controller curto e a regra testável."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 "Quais são as camadas de uma aplicação Spring e o que cada uma faz?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Normalmente três: o controller recebe o HTTP e valida a entrada, o service aplica as regras de negócio e o repository acessa o banco, geralmente com Spring Data JPA. Cada camada só chama a de baixo. No meu projeto de estudo de pedidos foi assim; a vantagem é que qualquer pessoa do time sabe onde procurar cada coisa."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 "O que é Clean Code para você?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É código que outra pessoa entende sem eu estar do lado: nomes que contam a intenção, funções pequenas que fazem uma coisa, comentário só para explicar o porquê. Num exercício do curso, renomeei variáveis de uma letra e extraí métodos de um cálculo de frete, com um teste garantindo o resultado. O código ficou mais longo, mas a revisão do professor levou metade do tempo."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 "O que significam DRY, KISS e YAGNI?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"DRY é não repetir conhecimento: cada regra mora num lugar só. KISS é preferir a solução mais simples que resolve. YAGNI é não construir o que ninguém pediu ainda. Na prática, quando eu vejo o mesmo cálculo em dois lugares, extraio; mas cuido para não juntar duas coisas que só parecem iguais e mudam por motivos diferentes."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 "O que é arquitetura hexagonal? O que são portas e adaptadores?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"É uma arquitetura em que a regra de negócio fica no centro, sem depender de framework. O domínio fala com o mundo por interfaces, que são as portas: a de entrada diz o que o sistema faz, a de saída diz o que ele precisa. Adaptadores são as implementações de tecnologia: o controller REST, o adaptador JPA, o consumidor Kafka. Eu reproduzi isso num projeto de estudo e o maior ganho foi testar a regra com um repositório em memória."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 "Qual a diferença entre inversão de dependência e injeção de dependência?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Inversão de dependência é o princípio, o D do SOLID: a regra depende de uma abstração, não do detalhe. Injeção de dependência é a técnica de receber a dependência pronta de fora, por exemplo pelo construtor, em vez de dar <code>new</code> dentro da classe. No Spring, eu declaro a interface no construtor do service e o Spring injeta a implementação. Juntas, elas me deixam trocar a implementação no teste."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 "Me explica SOLID com um exemplo seu."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"SOLID são cinco princípios para deixar o código fácil de mudar. Vou focar nos dois que apliquei. No projeto de pedidos, o service calculava total, gravava e mandava e-mail; separei em três classes, cada uma com um motivo para mudar, que é o S. E o service passou a receber uma interface de repositório, que é o D. Resultado: consegui testar a regra sem banco." (Veja a entrevista simulada acima.)</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 "O que é code smell? Como você refatora com segurança?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Code smell é um sinal de que o design pode estar ruim, mesmo com o código funcionando: método longo, duplicação, número mágico, classe que faz tudo. Para refatorar com segurança, primeiro garanto um teste que fixa o comportamento, depois mudo em passos pequenos, usando as refatorações automáticas da IDE, e rodo o teste a cada passo. E não misturo refatoração com funcionalidade nova no mesmo commit."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 "Como você testa uma regra de negócio sem subir o banco?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Faço a regra depender de uma interface de repositório. No teste, passo uma implementação em memória, um fake com um HashMap, ou um mock do Mockito. Assim o teste roda em milissegundos e só falha se a regra estiver errada. O banco de verdade eu testo à parte, num teste de integração." (O Cap 09 aprofunda testes.)</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 "Qual a diferença entre hexagonal e Clean Architecture?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"No princípio, quase nenhuma: as duas dizem que as dependências apontam para dentro, para a regra de negócio. A hexagonal fala em portas e adaptadores; a Clean desenha círculos e dá nomes para mais camadas: entidades, casos de uso, adaptadores de interface e frameworks. Eu vejo como a mesma família, junto com a Onion. O que importa no código é o domínio não importar nada de framework."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 "Quando a hexagonal é overengineering?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Quando o sistema é um CRUD sem regra de negócio, tem vida curta ou só uma forma de entrada. Aí as interfaces e mapeadores a mais custam leitura e não trazem ganho. Eu começaria com camadas e evoluiria quando a regra crescer ou aparecer uma segunda entrada, como uma fila. Fazer o service depender de uma interface já é um passo barato nessa direção."</p></div>
+      </div>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 "Me dá um exemplo de violação de Liskov."</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Uma <code>ContaPrazoFixo</code> que herda de <code>Conta</code> e sobrescreve <code>sacar</code> só para lançar <code>UnsupportedOperationException</code>. Quem percorre uma lista de contas e chama <code>sacar</code> leva um susto em tempo de execução. A correção é não prometer o que a filha não cumpre: tirar o saque da classe-mãe e criar uma interface <code>PermiteSaque</code> só para as contas que sacam. Eu uso esse sinal, 'subclasse lançando exceção em método herdado', como alerta no code review."</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 14. REVISÃO RELÂMPAGO ═══════════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-mint">14</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">vire as cartas e confira se a resposta saiu da sua boca antes</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Para que serve arquitetura, em uma frase?</div><div class="flip-v">Para deixar a mudança barata: saber onde mexer sem quebrar o resto, e conseguir testar.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Numa API REST, quem é a View do MVC?</div><div class="flip-v">O JSON devolvido na resposta.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Qual o limite da arquitetura em camadas?</div><div class="flip-v">A dependência vai até o banco: o Service costuma importar a entidade JPA, e a regra fica presa ao detalhe técnico.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Porta ou adaptador: a interface PedidoRepository?</div><div class="flip-v">Porta (de saída). Ela é do domínio. O adaptador JPA é que a implementa.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Para onde apontam as dependências na hexagonal?</div><div class="flip-v">Para dentro: adaptadores conhecem o domínio; o domínio não conhece nenhum adaptador.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que é YAGNI?</div><div class="flip-v">"You Aren't Gonna Need It": não construir hoje o que ninguém pediu. Antídoto do overengineering.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O critério do S do SOLID?</div><div class="flip-v">Motivo de mudança: uma classe deve ter um, e só um, motivo para mudar. Não é "um método por classe".</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Inversão × injeção de dependência?</div><div class="flip-v">Inversão é o princípio (depender de abstração). Injeção é a técnica (receber a dependência pronta, pelo construtor).</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 15. LIGA PONTOS · TABULEIRO FINAL ═══════════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-main">15</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">o hexágono inteiro, do clique na tela até o teste sem banco</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora o tabuleiro completo. As ligações que você já fez nas paradas continuam lá; complete as que faltam. Se conseguir explicar cada cabo em voz alta, você está pronto para desenhar essa arquitetura numa entrevista.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP04" data-cap="cap04" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═══════════════════ 16. CHECKLIST ═══════════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-yellow">16</div>
+      <div>
+        <div class="step-title">✅ Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você já consegue falar em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap04">
+        <li><label><input type="checkbox"> Sei explicar em uma frase para que serve arquitetura (mudança barata) e dar um sinal de que ela está cobrando caro.</label></li>
+        <li><label><input type="checkbox"> Sei explicar MVC no back e no front, e dizer quem é a View numa API REST.</label></li>
+        <li><label><input type="checkbox"> Sei explicar as camadas Controller, Service e Repository e o limite delas.</label></li>
+        <li><label><input type="checkbox"> Sei explicar a Arquitetura Hexagonal: domínio, porta de entrada, porta de saída e adaptadores, com o exemplo do pedido.</label></li>
+        <li><label><input type="checkbox"> Sei explicar como testar a regra de negócio sem banco usando um fake na porta de saída.</label></li>
+        <li><label><input type="checkbox"> Sei responder quando a hexagonal é overengineering e comparar com camadas e Clean Architecture.</label></li>
+        <li><label><input type="checkbox"> Sei explicar Clean Code com um antes e depois, e o que são DRY, KISS e YAGNI.</label></li>
+        <li><label><input type="checkbox"> Sei explicar cada letra do SOLID com um exemplo curto de antes e depois.</label></li>
+        <li><label><input type="checkbox"> Sei responder "Me explica SOLID com um exemplo seu" usando 1 ou 2 letras que apliquei, sem inventar experiência.</label></li>
+        <li><label><input type="checkbox"> Sei diferenciar inversão de dependência de injeção de dependência.</label></li>
+      </ul>
+
+      <div class="chapter-nav">
+        <a class="prev" href="../03-spring-boot-apis-rest/index.html"><span class="cn-label">← Capítulo anterior</span><span class="cn-title">Cap 03 · Spring Boot e APIs REST</span></a>
+        <a class="next" href="../05-bancos-sql-nosql/index.html"><span class="cn-label">Próximo capítulo →</span><span class="cn-title">Cap 05 · Bancos de dados: SQL e NoSQL</span></a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga04.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

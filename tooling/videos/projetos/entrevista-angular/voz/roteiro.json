@@ -1,0 +1,76 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato a uma vaga com Angular."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, vi que você estudou Angular dezessete. O que são signals e por que eles vieram?",
+      "legenda": "Beto, vi que você estudou Angular 17. O que são signals e por que eles vieram?"
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Signals vieram pra substituir o RxJS. Agora não precisa mais de Observable em nada."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Até o HttpClient já devolve signal. Então é só usar signal pra tudo e esquecer o resto."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele falou com muita segurança, mas errou o conceito. Signals não aposentam o RxJS."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "No Angular dezessete, o HttpClient continua devolvendo Observable. E ele nem disse o que é um signal.",
+      "legenda": "No Angular 17, o HttpClient continua devolvendo Observable. E ele nem disse o que é um signal."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Signal é um valor reativo: quando ele muda, o Angular sabe quem depende dele e atualiza só aquilo."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "No meu projeto de estudo, o carrinho virou um signal e o total, um computed. O total se recalcula sozinho."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "Já a busca na API continua com Observable, porque é um fluxo assíncrono. Pra mostrar na tela, eu uso toSignal."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Definição em uma frase, um exemplo honesto do projeto dele e o limite: signal não aposenta o RxJS."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "Gostei. E o effect, quando você usaria?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: em tecnologia nova, diga o que é, onde você usou e onde ela não serve. Segurança sem conceito derruba."
+    }
+  ]
+}

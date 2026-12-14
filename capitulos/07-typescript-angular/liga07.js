@@ -1,0 +1,48 @@
+/* 🔗 Liga Pontos · Cap 07: as peças de uma tela Angular 17 e como elas conversam */
+window.LIGA_CAP07 = {
+  widget: 'liga-cap07',
+  pontos: [
+    { id: 'nav', emoji: '🌐', nome: 'Navegador (SPA)', x: 10, y: 20, desc: 'onde o app Angular roda: baixa uma vez e troca só o miolo da tela.' },
+    { id: 'router', emoji: '🧭', nome: 'Router', x: 35, y: 14, desc: 'lê o endereço (/produtos) e decide qual componente mostrar.' },
+    { id: 'comp', emoji: '🅰️', nome: 'Componente', x: 50, y: 50, desc: 'classe TypeScript que controla um pedaço da tela.' },
+    { id: 'tpl', emoji: '📄', nome: 'Template', x: 22, y: 76, desc: 'o HTML do componente, com {{ }}, @if e @for.' },
+    { id: 'estado', emoji: '🚦', nome: 'Signal (estado)', x: 52, y: 88, desc: 'valor reativo: quando muda, avisa quem depende dele.' },
+    { id: 'servico', emoji: '🧰', nome: 'Serviço', x: 78, y: 36, desc: 'classe @Injectable com lógica e dados que várias telas usam.' },
+    { id: 'api', emoji: '🍃', nome: 'API Spring', x: 92, y: 10, desc: 'o back-end Java que devolve os dados em JSON.' },
+    { id: 'filho', emoji: '🧩', nome: 'Card (filho)', x: 84, y: 78, desc: 'componente pequeno que mostra um produto da lista.' }
+  ],
+  ligacoes: [
+    { id: 'nav-router', de: 'nav', para: 'router', rotulo: 'routerLink',
+      missao: 'Cada clique no menu está fazendo a página inteira piscar e recarregar, e o carrinho zera. O link precisa trocar de tela sem sair do app.',
+      com: { certa: 'routerLink no lugar de href', erradas: ['window.location.reload() depois do clique', 'um projeto Angular separado para cada tela'] },
+      porque: 'routerLink avisa o Router, que troca o componente dentro da SPA; href comum pede uma página nova ao servidor e o estado se perde.' },
+    { id: 'router-comp', de: 'router', para: 'comp', rotulo: 'loadComponent',
+      missao: 'O app ficou pesado: o código da tela de relatórios é baixado até por quem nunca abre relatórios.',
+      com: { certa: 'loadComponent na rota (lazy loading)', erradas: ['juntar todas as telas num componente só', 'importar a tela direto no app.component'] },
+      porque: 'Com loadComponent o código daquela tela vira um pedaço separado, baixado só quando alguém entra na rota.' },
+    { id: 'comp-tpl', de: 'comp', para: 'tpl', rotulo: 'data binding',
+      missao: 'O nome do produto está numa propriedade da classe, mas a tela precisa mostrá-lo e o botão precisa chamar um método da classe.',
+      com: { certa: 'data binding: {{ }}, [propriedade] e (evento)', erradas: ['document.getElementById em cada atualização', 'escrever o nome fixo no HTML'] },
+      porque: 'O binding liga classe e template: dados descem com {{ }} e [ ], eventos sobem com ( ), sem mexer no DOM na mão.' },
+    { id: 'comp-estado', de: 'comp', para: 'estado', rotulo: 'signal + computed',
+      missao: 'O total do carrinho precisa se recalcular sozinho sempre que um item entra ou sai, sem código espalhado em cada botão.',
+      com: { certa: 'computed() lendo o signal dos itens', erradas: ['setInterval recalculando a cada segundo', 'uma variável comum somada à mão em cada botão'] },
+      porque: 'O computed depende do signal: quando os itens mudam, o total é marcado para recalcular e a tela atualiza.' },
+    { id: 'tpl-estado', de: 'tpl', para: 'estado', rotulo: '@for com track',
+      missao: 'A lista de 500 produtos vem de um signal e, a cada preço que muda, o Angular precisa saber qual item é qual para não redesenhar tudo.',
+      com: { certa: '@for (p of produtos(); track p.id)', erradas: ['um @if para cada um dos 500 itens', 'recarregar a página a cada mudança'] },
+      porque: 'O track dá um crachá para cada item: o Angular reaproveita o que já existe e mexe só no que mudou.' },
+    { id: 'comp-servico', de: 'comp', para: 'servico', rotulo: 'inject()',
+      missao: 'Três telas precisam da mesma lista de produtos e da mesma regra de busca, e ninguém quer copiar código.',
+      com: { certa: 'um serviço @Injectable entregue com inject()', erradas: ['new ProdutoService() dentro de cada componente', 'copiar a função nas três telas'] },
+      porque: 'O serviço guarda a lógica num lugar só e o Angular entrega a mesma instância para quem pedir com inject().' },
+    { id: 'servico-api', de: 'servico', para: 'api', rotulo: 'HttpClient',
+      missao: 'A lista precisa vir do back-end Java, pela rede, em JSON.',
+      com: { certa: 'HttpClient.get, registrado com provideHttpClient()', erradas: ['ler o banco de dados direto do navegador', 'copiar o JSON do back para um arquivo fixo no front'] },
+      porque: 'O HttpClient faz a requisição HTTP e devolve um Observable; sem provideHttpClient() no app.config, dá NullInjectorError.' },
+    { id: 'comp-filho', de: 'comp', para: 'filho', rotulo: 'input() / output()',
+      missao: 'O card mostra um produto que a lista entrega para ele e precisa avisar a lista quando alguém clica em Comprar.',
+      com: { certa: 'input() para receber e output() para avisar', erradas: ['uma variável global window.produto', 'o card chamar a API de novo sozinho'] },
+      porque: 'Dados descem do pai para o filho pelo input; eventos sobem do filho para o pai pelo output.' }
+  ]
+};

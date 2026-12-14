@@ -1,0 +1,105 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Um site grande e quatro times mexendo nele. Vamos montar um micro front-end, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Primeiro, quem usa: a cliente, abrindo a loja no navegador."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E o que ela recebe primeiro? A loja inteira de uma vez?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "Não. Ela recebe o shell: a casca com o menu, o login e as rotas."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "O shell não sabe de cor onde moram as outras partes. Ao iniciar, ele lê um manifesto."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "No manifesto tem o nome de cada micro front-end e o endereço onde ele está publicado."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "Agora as partes, que a gente chama de remotes. O catálogo é de um time."
+    }
+  ],
+  "08": [
+    {
+      "role": "LLM",
+      "text": "O carrinho é de outro time. Cada um tem o seu repositório e o seu deploy."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "Peraí. Então cada time publica sem esperar o outro?"
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Isso! Cada remote fica publicado num servidor de arquivos, tipo uma cê dê ene.",
+      "legenda": "Isso! Cada remote fica publicado num servidor de arquivos, tipo uma CDN."
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Quando a cliente clica em Carrinho, o shell carrega o código do carrinho só nessa hora."
+    }
+  ],
+  "12": [
+    {
+      "role": "LIA",
+      "text": "E se cada parte trouxer o seu próprio Angular? Não fica pesado?"
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "Por isso existe o compartilhado: o Angular é baixado uma vez só, e todos usam a mesma cópia."
+    }
+  ],
+  "14": [
+    {
+      "role": "BETO",
+      "text": "E se o time do carrinho subir outra versão do Angular?"
+    }
+  ],
+  "15": [
+    {
+      "role": "LLM",
+      "text": "Aí dá conflito. Versão compartilhada é um combinado entre os times, igual contrato de API."
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "E quem monta cada parte é o Node. O build roda nele, na máquina do dev e no pipeline."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "Shell, manifesto, remotes, compartilhado e build. Esse é o micro front-end, peça por peça."
+    }
+  ]
+}

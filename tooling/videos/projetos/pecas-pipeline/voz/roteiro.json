@@ -1,0 +1,106 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Do commit ao deploy: vamos montar a esteira de entrega de software, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Primeiro, quem escreve o código: o Beto, o dev, numa branch só dele."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Terminei a tarefa! Faço um commit, que é uma foto do código, e mando com git push para o GitHub."
+    }
+  ],
+  "04": [
+    {
+      "role": "LIA",
+      "text": "E quem confere esse código antes de ele entrar na main?"
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "O Pull Request. Outra pessoa do time lê, comenta e aprova. Isso é o code review."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Abriu o PR, a esteira automática acorda sozinha. Essa esteira se chama pipeline."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "Primeira parada: compilar e rodar os testes automatizados, com JUnit e Mockito."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "Opa, um teste quebrou! Ainda bem que foi aqui, e não na mão do cliente."
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "O Beto corrige, faz push de novo, e agora os testes passam."
+    }
+  ],
+  "10": [
+    {
+      "role": "LIA",
+      "text": "Passou nos testes. Então já pode ir para produção?"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Ainda não. Agora o Sonar lê o código procurando bugs, falhas de segurança e código duplicado."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "E aplica o quality gate, a catraca: cobertura baixa ou bug grave? A esteira para ali."
+    }
+  ],
+  "13": [
+    {
+      "role": "LLM",
+      "text": "Tudo verde? A esteira empacota a aplicação num artefato com versão, um arquivo jar ou uma imagem.",
+      "legenda": "Tudo verde? A esteira empacota a aplicação num artefato com versão, um .jar ou uma imagem."
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "Por fim, o deploy: o mesmo pacote vai para homologação e depois para produção."
+    }
+  ],
+  "15": [
+    {
+      "role": "LIA",
+      "text": "E se der problema em produção?"
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Como cada versão é um pacote guardado, dá para voltar para a anterior rapidinho."
+    }
+  ],
+  "17": [
+    {
+      "role": "LLM",
+      "text": "Essa esteira inteira é o cê í, cê dê: integrar sempre, testar sempre e entregar com segurança.",
+      "legenda": "Essa esteira inteira é o CI/CD: integrar sempre, testar sempre e entregar com segurança."
+    }
+  ]
+}

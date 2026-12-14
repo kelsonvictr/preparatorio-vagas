@@ -1,0 +1,24 @@
+{
+  "tipo": "entrevista",
+  "capitulo": "01-guia-entrevista",
+  "titulo": "Entrevista simulada · quando você não sabe",
+  "tema": "Kafka (diferencial)",
+  "pergunta": "Você já trabalhou com Kafka?",
+  "falas": [
+    {"quem": "LLM", "momento": "abertura", "texto": "Entrevista simulada! Hoje a Lia vai perguntar uma coisa que o Beto ainda não domina."},
+    {"quem": "LIA", "momento": "pergunta", "texto": "Beto, você já trabalhou com Kafka?"},
+    {"quem": "BETO", "momento": "ruim", "texto": "Já, já! Usei bastante. A gente mandava as mensagens pra lá e... funcionava, né."},
+    {"quem": "LIA", "momento": "ruim", "texto": "Legal! E quantas partições tinha o tópico de vocês?"},
+    {"quem": "BETO", "momento": "ruim", "texto": "Ah... umas... várias? Depende, né. Era o pessoal da infra que via isso."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "Pausa! Ele inventou experiência. Bastou uma pergunta de detalhe e a história caiu."},
+    {"quem": "LLM", "momento": "analise_ruim", "texto": "E agora a Lia desconfia de tudo o que ele disse antes. Inventar custa a entrevista inteira."},
+    {"quem": "BETO", "momento": "boa", "texto": "Em projeto real, ainda não. Estudei o básico: o produtor publica num tópico, e os consumidores leem no ritmo deles."},
+    {"quem": "BETO", "momento": "boa", "texto": "No curso eu usei uma fila com Rabbit ême quê, então a ideia de não esperar a resposta eu já vi. Kafka é o próximo da minha lista.", "legenda": "No curso eu usei uma fila com RabbitMQ, então a ideia de não esperar a resposta eu já vi. Kafka é o próximo da lista."},
+    {"quem": "LLM", "momento": "analise_boa", "texto": "Agora sim! Honesto na primeira frase, mostrou o que estudou e ligou ao que já fez de verdade."},
+    {"quem": "LIA", "momento": "reacao", "texto": "Gostei da sinceridade. E como você estudaria Kafka na primeira semana?"},
+    {"quem": "LLM", "momento": "regra", "texto": "A regra: não sei, mas sei isto, e chegaria lá assim. Nunca invente experiência."}
+  ],
+  "ruim": ["Inventou que já usou", "Caiu na pergunta de detalhe", "Perdeu a confiança da Lia"],
+  "boa": ["Honesto logo na 1ª frase", "Mostrou o que estudou", "Ligou ao que já fez"],
+  "fim": {"titulo": "HONESTO E PREPARADO!", "frase_html": "Não sei <b>+ o que eu sei + como eu chegaria lá</b>."}
+}

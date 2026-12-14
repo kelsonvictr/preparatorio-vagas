@@ -1,0 +1,74 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar."
+    }
+  ],
+  "02": [
+    {
+      "role": "LIA",
+      "text": "Beto, pra começar: me fala um pouco sobre você."
+    }
+  ],
+  "03": [
+    {
+      "role": "BETO",
+      "text": "Então, desde criança eu gostava de videogame. Aí fiz um técnico em eletrônica, depois trabalhei numa loja de celular..."
+    }
+  ],
+  "04": [
+    {
+      "role": "BETO",
+      "text": "Aí entrei na faculdade, tranquei, voltei... e hoje tô meio que estudando Java, vendo o que aparece."
+    }
+  ],
+  "05": [
+    {
+      "role": "LLM",
+      "text": "Pausa! Ele começou na infância, foi pulando de assunto e fechou com vendo o que aparece."
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "A Lia ainda não sabe o que ele faz hoje, o que já construiu, nem por que quer esta vaga."
+    }
+  ],
+  "07": [
+    {
+      "role": "BETO",
+      "text": "Hoje eu sou dev em formação, focado em back-end com Java e Spring, e estudo Angular pra entender a ponta toda."
+    }
+  ],
+  "08": [
+    {
+      "role": "BETO",
+      "text": "No curso eu construí uma API de produtos com testes. E antes trabalhei com atendimento, o que me ensinou a ouvir o cliente."
+    }
+  ],
+  "09": [
+    {
+      "role": "BETO",
+      "text": "Agora eu quero entrar num time de produto, aprender com gente experiente e crescer em Java. Por isso me candidatei."
+    }
+  ],
+  "10": [
+    {
+      "role": "LLM",
+      "text": "Agora sim! Presente, passado e futuro, em menos de um minuto. E tudo verdade, sem inflar nada."
+    }
+  ],
+  "11": [
+    {
+      "role": "LIA",
+      "text": "Gostei. Me conta mais dessa API de produtos?"
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "A regra: presente, passado, futuro. E termine deixando uma porta aberta para a próxima pergunta."
+    }
+  ]
+}

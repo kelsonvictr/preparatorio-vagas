@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Docker, Kubernetes, Azure e observabilidade do zero: o que cada peça faz, como elas se ligam e como falar disso na entrevista com honestidade, mesmo sem experiência profissional.">
+<title>Cap 10 · Docker, Kubernetes, Azure e observabilidade | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas também no terminal (a saída do docker e do kubectl tem setas) */
+  .terminal, .terminal *, .degraus, .trilha{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  .terminal-body{overflow-x:auto}
+  .terminal-body .out.tab{white-space:pre;display:inline-block}
+  .terminal-body .out.cmt{color:var(--text-dim);font-style:italic}
+  .terminal-body .out.erro{color:#ff8a8a}
+  .lang-badge.yaml{background:rgba(50,108,229,.18);color:#7aa2ff}
+  .lang-badge.docker{background:rgba(36,150,237,.18);color:#6cc4ff}
+  .lang-badge.java{background:rgba(248,152,32,.16);color:#ffb35c}
+  .lang-badge.json{background:rgba(247,183,49,.15);color:var(--accent5)}
+  /* Degraus de honestidade */
+  .degraus{display:grid;gap:8px;margin:16px 0}
+  .degraus div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:.9rem}
+  .degraus b.n{font-size:1.3rem;text-align:center}
+  .degraus em{color:var(--accent7);font-style:normal;font-weight:800}
+  /* Trilha do Azure (onde cada serviço aparece) */
+  .trilha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+  .trilha span{padding:8px 12px;border-radius:10px;background:rgba(56,168,232,.1);border:1px solid rgba(56,168,232,.35);font-weight:800;font-size:.82rem}
+  .trilha i{color:var(--text-dim);font-style:normal;font-weight:900}
+  .nivel{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>☁️ Cap 10 · Docker, K8s, Azure e observabilidade</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('container')"><span class="dot" style="background:var(--docker)"></span> O container</a>
+    <a class="sidebar-link" onclick="goTo('imagem')"><span class="dot" style="background:var(--docker)"></span> Imagem e Dockerfile</a>
+    <a class="sidebar-link" onclick="goTo('compose')"><span class="dot" style="background:var(--docker)"></span> Docker Compose</a>
+    <a class="sidebar-link" onclick="goTo('kubernetes')"><span class="dot" style="background:var(--k8s)"></span> Kubernetes: pod e deployment</a>
+    <a class="sidebar-link" onclick="goTo('k8s-rede')"><span class="dot" style="background:var(--k8s)"></span> Service, Ingress, ConfigMap, Secret</a>
+    <a class="sidebar-link" onclick="goTo('k8s-saude')"><span class="dot" style="background:var(--k8s)"></span> Probes, rolling update, autoscaling</a>
+    <a class="sidebar-link" onclick="goTo('pecas')"><span class="dot" style="background:var(--accent)"></span> 🧩 Vídeo: K8s peça por peça</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent6)"></span> 🔗 Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('azure')"><span class="dot" style="background:var(--azure)"></span> O mapa do Azure</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent6)"></span> 🔗 Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('observabilidade')"><span class="dot" style="background:var(--accent7)"></span> Observabilidade e logs</a>
+    <a class="sidebar-link" onclick="goTo('metricas-traces')"><span class="dot" style="background:var(--accent7)"></span> Métricas e traces</a>
+    <a class="sidebar-link" onclick="goTo('investigar')"><span class="dot" style="background:var(--accent2)"></span> A API ficou lenta: e agora?</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent5)"></span> 📹 Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent6)"></span> 🔗 Tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent4)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🐳 ☸️ ☁️ 📈</div>
+  <span class="hero-badge">Cap 10 · Preparatório Vagas</span>
+  <h1>Docker, Kubernetes, Azure e observabilidade</h1>
+  <p class="subtitle">Do "na minha máquina funciona" até "eu sei por que a API ficou lenta em produção": o caminho que a sua aplicação faz depois do código, e como falar dele numa entrevista sem fingir experiência.</p>
+  <div class="vaga-pede"><span>DevOps</span><span>Docker</span><span>CI/CD</span><span class="dif">Kubernetes (diferencial)</span><span class="dif">Azure (diferencial)</span><span class="dif">Observabilidade (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>Container</strong> é a sua aplicação empacotada junto com tudo de que ela precisa (Java, bibliotecas, configuração). Roda igual em qualquer máquina que tenha Docker.</li>
+      <li><strong>Imagem</strong> é o pacote parado (a receita congelada); <strong>container</strong> é a imagem rodando. O <strong>Dockerfile</strong> é o passo a passo que monta a imagem.</li>
+      <li><strong>Kubernetes</strong> cuida de muitos containers: você declara "quero 3 cópias" e ele mantém 3, recria o que cai e troca versões sem derrubar a API.</li>
+      <li><strong>Pod</strong> embrulha o container · <strong>Deployment</strong> diz quantas cópias · <strong>Service</strong> dá um endereço fixo · <strong>Ingress</strong> é a porta de entrada de fora.</li>
+      <li><strong>Azure</strong> é a nuvem da Microsoft. Não decore: saiba onde cada serviço aparece (AKS roda o Kubernetes, App Service roda a API sem cluster, Key Vault guarda senhas...).</li>
+      <li><strong>Observabilidade</strong> = entender o sistema por fora: <strong>métrica</strong> diz quanto, <strong>trace</strong> diz onde, <strong>log</strong> diz por quê.</li>
+      <li>Na entrevista, esses temas são <strong>diferenciais</strong>: vale mais dizer com honestidade o que você fez em estudo e como faria do que inventar produção.</li>
+    </ul>
+  </div>
+
+  <!-- ═════════════ 1. POR QUE CAI ═════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-yellow">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o que o entrevistador quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Até aqui o material falou do código: Java, Spring, banco, Angular. Este capítulo fala do que acontece <strong>depois</strong> que o código está pronto: como ele vira algo que roda num servidor, como continua de pé quando muita gente usa, e como o time descobre que algo deu errado.</p>
+      <p>Vagas desse perfil pedem "visão de ponta a ponta, do refinamento à implantação". Quando o entrevistador pergunta de Docker ou Kubernetes, ele quase nunca quer que você recite comandos. Ele quer descobrir três coisas:</p>
+      <ol>
+        <li><strong>Você entende o problema que a ferramenta resolve?</strong> (por que container existe, por que alguém precisa de Kubernetes)</li>
+        <li><strong>Você enxerga o caminho inteiro?</strong> (código → imagem → cluster → usuário → painel de monitoramento)</li>
+        <li><strong>Você é honesto sobre o que já fez?</strong> Esse é o ponto que mais derruba gente nesses temas.</li>
+      </ol>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Kubernetes, Azure e observabilidade aparecem como diferenciais.</strong> É normal um iniciante nunca ter operado um cluster em produção. O entrevistador sabe disso. O que pega mal é fingir: duas perguntas de detalhe ("quantos nodes tinha o cluster?", "qual era o seu alerta de latência?") desmontam uma experiência inventada.</div></div>
+      <p>Use os <strong>degraus de honestidade</strong>. Fale do degrau onde você está de verdade, e mostre que sabe subir o próximo:</p>
+      <div class="degraus">
+        <div><b class="n">4</b><span><em>Usei em trabalho:</em> "No estágio, a API rodava num cluster e eu ajustei o deployment para..."</span></div>
+        <div><b class="n">3</b><span><em>Usei em projeto de estudo:</em> "No meu projeto da API de produtos, subi a API e o banco com Docker Compose e..."</span></div>
+        <div><b class="n">2</b><span><em>Estudei e sei explicar:</em> "Ainda não usei em produção, mas entendo que o deployment mantém as réplicas e..."</span></div>
+        <div><b class="n">1</b><span><em>Não conheço:</em> "Não trabalhei com isso. Pelo nome, imagino que... e eu começaria estudando por..."</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Subir do degrau 2 para o 3 é barato.</strong> Docker Desktop, <code>kind</code> e <code>minikube</code> rodam Docker e um Kubernetes de estudo no seu notebook, de graça. Uma tarde de laboratório com a sua própria API já transforma "estudei" em "fiz num projeto de estudo", e aí você tem algo real para contar.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 2. CONTAINER ═════════════ -->
+  <section class="step-section" id="container">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">🐳 O problema e o container</div>
+        <div class="step-sub">"mas na minha máquina funciona!"</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Imagine a cena: você termina a API de produtos no seu notebook. Ela usa Java 17, conversa com um PostgreSQL e lê umas variáveis de ambiente. Funciona perfeitamente. Você manda para o servidor e... quebra. Lá o Java é o 11, falta uma variável, o banco está em outra versão. A frase clássica sai sozinha: <em>"mas na minha máquina funciona!"</em>.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a marmita completa</div>
+        <p>Você vai levar um almoço para a casa de um amigo. Opção 1: leva só a receita e torce para a cozinha dele ter os mesmos ingredientes, o mesmo fogão, a mesma panela. Opção 2: leva a <strong>marmita pronta</strong>, com tudo dentro, fechada. Na casa dele, só precisa de um micro-ondas (que toda casa tem) para esquentar. O resultado é o mesmo em qualquer casa.</p>
+        <p>O container é a marmita: você não manda "o código e boa sorte"; você manda o código <strong>junto</strong> com o Java certo, as bibliotecas e a configuração. O "micro-ondas" que toda máquina precisa ter é o Docker.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é um container, de verdade</div>
+        <p>Um <strong>container</strong> é um processo isolado que roda a sua aplicação com o próprio "kit" de arquivos: o <code>.jar</code>, a versão exata do Java, as bibliotecas do sistema. Ele não enxerga os outros programas da máquina e os outros não enxergam ele. O <strong>Docker</strong> é a ferramenta mais conhecida para criar e rodar containers.</p>
+        <p>Onde a analogia não é literal: a marmita é uma cópia física; o container não carrega um sistema operacional inteiro. Ele <strong>divide o núcleo (kernel) do sistema</strong> da máquina onde roda. Só leva o que fica "em cima" do kernel.</p>
+      </div>
+
+      <h3>Container não é máquina virtual</h3>
+      <p>Essa comparação cai muito. Uma <strong>máquina virtual (VM)</strong> simula um computador inteiro: tem o próprio sistema operacional completo dentro dela. Por isso pesa gigabytes e leva minutos para ligar. O container reaproveita o kernel da máquina e leva só a aplicação e suas dependências: pesa megabytes e sobe em segundos.</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>🖥️ Máquina virtual</th><th>🐳 Container</th></tr>
+        <tr><td><strong>Leva dentro</strong></td><td>sistema operacional inteiro + app</td><td>só app + dependências (divide o kernel)</td></tr>
+        <tr><td><strong>Tamanho</strong></td><td>gigabytes</td><td>dezenas ou centenas de megabytes</td></tr>
+        <tr><td><strong>Para subir</strong></td><td>minutos</td><td>segundos</td></tr>
+        <tr><td><strong>Isolamento</strong></td><td>mais forte (SO separado)</td><td>suficiente para a maioria dos casos</td></tr>
+        <tr><td><strong>Na prática</strong></td><td colspan="2">convivem: na nuvem, as máquinas que rodam os containers geralmente <em>são</em> VMs.</td></tr>
+      </table></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Por que um container sobe em segundos e uma VM leva minutos?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o container roda direto no hardware, sem sistema operacional nenhum.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque o container usa o kernel da máquina e não precisa ligar um sistema operacional inteiro.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque o Docker baixa a aplicação já rodando da internet.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="O container divide o kernel com a máquina hospedeira. A VM precisa dar boot num sistema operacional completo antes de rodar a sua aplicação."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Container resolve o "na minha máquina funciona": a aplicação viaja junto com o Java, as bibliotecas e a configuração, então o ambiente deixa de ser uma surpresa. No meu projeto de estudo da API de produtos, eu coloquei a API num container e ela passou a subir igual no meu notebook e no de um colega, sem ele instalar Java.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> começa pelo problema (não pela ferramenta), dá um exemplo concreto e pequeno. Se você ainda não fez isso, troque a última frase por "eu ainda não containerizei um projeto meu, mas o primeiro passo seria um Dockerfile com a imagem do Java 17 e o meu jar".</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 3. IMAGEM ═════════════ -->
+  <section class="step-section" id="imagem">
+    <div class="step-header">
+      <div class="step-number sn-blue">3</div>
+      <div>
+        <div class="step-title">📦 Imagem, Dockerfile, camadas e registry</div>
+        <div class="step-sub">de onde a marmita vem</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a fôrma e o bolo</div>
+        <p>Com uma fôrma você faz quantos bolos quiser, todos iguais. A fôrma fica na prateleira, parada; o bolo é o que vai para a mesa. Se você quer um bolo diferente, não muda o bolo que já saiu: faz outra fôrma.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Imagem × container</div>
+        <p>A <strong>imagem</strong> é a fôrma: um pacote <strong>somente leitura</strong> com tudo de que a aplicação precisa. O <strong>container</strong> é o bolo: a imagem em execução. De uma imagem saem 1, 3 ou 50 containers idênticos.</p>
+        <p>Você que vem do Java já conhece essa relação: <strong>a imagem está para o container assim como a classe está para o objeto</strong>. Uma definição, muitas instâncias.</p>
+      </div>
+
+      <h3>O Dockerfile: a receita da imagem</h3>
+      <p>O <strong>Dockerfile</strong> é um arquivo de texto, na raiz do projeto, com o passo a passo para montar a imagem. Para uma API Spring Boot que já gera um <code>.jar</code>, ele é curto:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Dockerfile</span><span class="lang-badge docker">Docker</span></div>
+<pre><span class="cm"># 1. Parte de uma imagem pronta: Linux enxuto + Java 17 (só o JRE, para rodar)</span>
+<span class="kw">FROM</span> eclipse-temurin:17-jre
+<span class="cm"># 2. Cria e entra na pasta de trabalho dentro da imagem</span>
+<span class="kw">WORKDIR</span> /app
+<span class="cm"># 3. Copia o .jar que o Maven gerou (rode antes: ./mvnw package)</span>
+<span class="kw">COPY</span> target/loja-api-0.0.1-SNAPSHOT.jar app.jar
+<span class="cm"># 4. Documenta a porta que a API usa (não abre nada sozinho)</span>
+<span class="kw">EXPOSE</span> <span class="num">8080</span>
+<span class="cm"># 5. O comando que roda quando o container sobe</span>
+<span class="kw">ENTRYPOINT</span> [<span class="st">"java"</span>, <span class="st">"-jar"</span>, <span class="st">"app.jar"</span>]</pre>
+      </div>
+      <p>Agora, dois comandos. O <code>docker build</code> transforma o Dockerfile em imagem; o <code>-t</code> dá nome e versão (a <strong>tag</strong>) e o ponto final diz "o Dockerfile está nesta pasta":</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · na pasta do projeto</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="docker build -t loja-api:1.0 ."></span><span class="cursor"></span><br><span class="out tab">[+] Building 9.8s (8/8) FINISHED
+ =&gt; [1/3] FROM docker.io/library/eclipse-temurin:17-jre
+ =&gt; [2/3] WORKDIR /app
+ =&gt; [3/3] COPY target/loja-api-0.0.1-SNAPSHOT.jar app.jar
+ =&gt; naming to docker.io/library/loja-api:1.0</span><br><span class="out cmt"># (saída resumida) a imagem loja-api:1.0 existe agora na sua máquina</span></div>
+      </div>
+      <p>O <code>docker run</code> transforma a imagem num container rodando. O <code>-p 8080:8080</code> liga a porta 8080 do seu computador à porta 8080 de dentro do container (<em>porta de fora : porta de dentro</em>):</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="docker run -d -p 8080:8080 loja-api:1.0"></span><span class="cursor"></span><br><span class="out">a1b2c3d4e5f6...  <span class="text-dim"># -d = roda em segundo plano; isso é o id do container</span></span><br><span class="prompt">$</span> <span class="typed" data-text="docker ps"></span><br><span class="out tab">CONTAINER ID   IMAGE          STATUS         PORTS                    NAMES
+a1b2c3d4e5f6   loja-api:1.0   Up 8 seconds   0.0.0.0:8080-&gt;8080/tcp   festive_turing</span><br><span class="prompt">$</span> <span class="typed" data-text="docker logs a1b2"></span><br><span class="out tab">... Tomcat started on port 8080 (http) with context path '/'
+... Started LojaApiApplication in 3.2 seconds</span></div>
+      </div>
+      <p>Pronto: <code>http://localhost:8080/produtos</code> responde, e quem está respondendo é a API dentro do container.</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Os dois erros que todo mundo comete na primeira vez:</strong>
+        <ol>
+          <li><strong>Esquecer de gerar o jar.</strong> O <code>COPY</code> procura um arquivo que não existe: <code>ERROR: failed to solve: ... "/target/loja-api-0.0.1-SNAPSHOT.jar": not found</code>. Rode <code>./mvnw package</code> antes do build.</li>
+          <li><strong>Esquecer o <code>-p</code>.</strong> O container sobe, o log diz "Tomcat started on port 8080", mas o navegador diz "conexão recusada". A porta 8080 existe só <em>dentro</em> do container até você publicá-la com <code>-p</code>.</li>
+        </ol></div></div>
+
+      <h3>Camadas: por que o segundo build é rápido</h3>
+      <p>Cada instrução do Dockerfile (<code>FROM</code>, <code>WORKDIR</code>, <code>COPY</code>...) gera uma <strong>camada</strong>, como folhas empilhadas. O Docker guarda cada camada em cache. Se você muda só o código e refaz o build, ele reaproveita as camadas de cima que não mudaram (aparece <code>CACHED</code> na saída) e refaz só a do <code>COPY</code>.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Regra prática:</strong> o que muda pouco vai em cima, o que muda sempre vai embaixo. Em projetos reais o build do Maven também roda dentro do Docker (o chamado <em>multi-stage build</em>: um estágio compila com o JDK, outro só roda com o JRE, e a imagem final fica menor). Saber o nome e a ideia já basta para a entrevista.</div></div>
+
+      <h3>Registry: a prateleira de imagens</h3>
+      <p>A imagem está no seu notebook. Para o servidor usar, ela precisa ir para um <strong>registry</strong>: um repositório de imagens, com versões. O mais famoso é o <strong>Docker Hub</strong>; na Azure, é o <strong>ACR (Azure Container Registry)</strong>. Funciona parecido com o Git: <code>docker push</code> envia, <code>docker pull</code> baixa.</p>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Cuidado com a tag <code>latest</code>.</strong> Ela é só um nome, não significa "a mais nova" de forma garantida. Em produção use tags de versão (<code>loja-api:1.4.0</code> ou o hash do commit) para saber exatamente o que está rodando e conseguir voltar para a anterior.</div></div>
+
+      <div class="filme" data-filme data-titulo="🎬 Do código ao container rodando">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="12" data-y="28">📄<b>Dockerfile</b><small>+ o .jar</small></div>
+          <div class="ator caixa" data-x="40" data-y="28" data-passos="2-7" data-brilha="2">📦<b>Imagem</b><small>loja-api:1.0</small></div>
+          <div class="ator caixa" data-x="70" data-y="28" data-passos="3-7" data-brilha="3">🗃️<b>Registry</b><small>Docker Hub / ACR</small></div>
+          <div class="ator caixa" data-x="70" data-y="74" data-passos="4-7" data-troca="5:🖥️<b>Servidor</b><small>baixou a imagem</small>">🖥️<b>Servidor</b><small>só tem Docker</small></div>
+          <div class="ator caixa" data-x="40" data-y="74" data-passos="6-7" data-brilha="6">🐳<b>Container</b><small>API rodando</small></div>
+          <div class="ator caixa" data-x="14" data-y="74" data-passos="7" data-brilha="7">🐳<b>Container 2</b><small>mesma imagem</small></div>
+          <div class="ator pacote" data-x="26" data-y="12" data-passos="2" >docker build</div>
+          <div class="ator pacote azul" data-x="55" data-y="12" data-passos="3">docker push</div>
+          <div class="ator pacote roxo" data-x="70" data-y="51" data-passos="5" data-pos="5:70,51">docker pull</div>
+          <div class="ator pacote verde" data-x="55" data-y="92" data-passos="6-7">docker run</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Você tem o <b>Dockerfile</b> (a receita) e o <b>.jar</b> que o Maven gerou.</li>
+          <li><b>docker build</b> segue a receita, camada por camada, e produz a <b>imagem</b>: a fôrma, somente leitura.</li>
+          <li><b>docker push</b> envia a imagem com a tag <b>1.0</b> para o <b>registry</b>, a prateleira compartilhada.</li>
+          <li>O <b>servidor</b> não tem Java instalado, nem o seu código. Só tem Docker.</li>
+          <li><b>docker pull</b>: o servidor baixa a imagem exata, a mesma que você testou.</li>
+          <li><b>docker run</b>: a imagem vira um <b>container</b>, a API rodando de verdade.</li>
+          <li>Da mesma imagem saem quantos containers você quiser, todos iguais. Guardar esse detalhe abre a porta para o Kubernetes.</li>
+        </ol>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu penso em imagem e container como classe e objeto: a imagem é a definição imutável, o container é a instância rodando. No meu projeto de estudo, o Dockerfile da API tinha cinco linhas: a imagem base do Java 17, o COPY do jar e o ENTRYPOINT. Com tag de versão no registry, eu sei exatamente o que está rodando e consigo voltar para a anterior.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> a comparação com classe e objeto mostra que você entendeu (não decorou), e a tag de versão é um detalhe de quem pensa em produção.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Imagem é um template read-only composto por layers de um union filesystem, e container é uma instância runnable com uma camada writable por cima." (Certo, mas parece lido. A próxima pergunta, "e você usou como?", fica sem resposta.)</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 4. COMPOSE ═════════════ -->
+  <section class="step-section" id="compose">
+    <div class="step-header">
+      <div class="step-number sn-blue">4</div>
+      <div>
+        <div class="step-title">🎼 Docker Compose: vários containers juntos</div>
+        <div class="step-sub">a API não vive sozinha</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A API precisa de um PostgreSQL. Você poderia instalar o banco no notebook, mas aí volta o problema da versão e da configuração. Melhor: rodar o banco <strong>também</strong> num container. Só que agora são dois containers que precisam se achar, subir na ordem certa e compartilhar a configuração.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a partitura da banda</div>
+        <p>Cada músico sabe tocar o seu instrumento, mas a banda só toca junta porque existe uma <strong>partitura</strong>: quem entra, quando, em que tom. Sem ela, cada um começa numa hora.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é o Docker Compose</div>
+        <p>O <strong>Docker Compose</strong> é a partitura: um arquivo YAML (<code>compose.yaml</code> ou <code>docker-compose.yml</code>) que lista todos os containers do ambiente (os <strong>serviços</strong>), e um comando, <code>docker compose up</code>, que sobe tudo junto, numa rede onde um encontra o outro <strong>pelo nome do serviço</strong>. YAML é um formato de configuração em que a <strong>indentação (os espaços) define a estrutura</strong>.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">compose.yaml</span><span class="lang-badge yaml">YAML</span></div>
+<pre><span class="fn">services</span>:
+  <span class="fn">db</span>:                                <span class="cm"># o nome do serviço vira o "endereço" na rede</span>
+    <span class="fn">image</span>: <span class="st">postgres:16</span>
+    <span class="fn">environment</span>:
+      <span class="fn">POSTGRES_DB</span>: <span class="st">loja</span>
+      <span class="fn">POSTGRES_PASSWORD</span>: <span class="st">senha-so-do-notebook</span>
+  <span class="fn">api</span>:
+    <span class="fn">build</span>: <span class="st">.</span>                         <span class="cm"># usa o Dockerfile desta pasta</span>
+    <span class="fn">ports</span>:
+      - <span class="st">"8080:8080"</span>
+    <span class="fn">environment</span>:                     <span class="cm"># o Spring lê como spring.datasource.*</span>
+      <span class="fn">SPRING_DATASOURCE_URL</span>: <span class="st">jdbc:postgresql://db:5432/loja</span>
+      <span class="fn">SPRING_DATASOURCE_USERNAME</span>: <span class="st">postgres</span>
+      <span class="fn">SPRING_DATASOURCE_PASSWORD</span>: <span class="st">senha-so-do-notebook</span>
+    <span class="fn">depends_on</span>: [<span class="st">db</span>]                <span class="cm"># sobe o banco antes</span></pre>
+      </div>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="docker compose up -d"></span><span class="cursor"></span><br><span class="out tab"> ✔ Network loja_default  Created
+ ✔ Container loja-db-1   Started
+ ✔ Container loja-api-1  Started</span><br><span class="prompt">$</span> <span class="typed" data-text="docker compose down"></span><br><span class="out cmt"># derruba tudo quando terminar (os dados do banco somem, a não ser que você use um volume)</span></div>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro previsível: <code>localhost</code> dentro do container.</strong> No <code>application.properties</code> estava <code>jdbc:postgresql://localhost:5432/loja</code>, que funcionava fora do Docker. Dentro do container da API, <strong>localhost é o próprio container da API</strong>, onde não existe banco nenhum. O log mostra <code>Connection to localhost:5432 refused</code>. A correção é usar o <strong>nome do serviço</strong>: <code>db:5432</code>, como no YAML acima.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><code>depends_on</code> só garante que o container do banco <em>começou</em> a subir, não que ele já aceita conexões. Se a API subir rápido demais, ela falha na primeira tentativa. Em projetos maiores se usa um <code>healthcheck</code> no banco com <code>condition: service_healthy</code>. Detalhe bom de citar se perguntarem "e o que deu errado?".</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A API e o PostgreSQL sobem pelo Compose. A API mostra "Connection to localhost:5432 refused". O que trocar?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Trocar a porta 5432 por 8080.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Instalar o PostgreSQL no notebook também.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Trocar localhost pelo nome do serviço do banco (db) na URL de conexão.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Cada container tem o seu próprio localhost. Na rede do Compose, um serviço encontra o outro pelo nome declarado no YAML."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Uso o Docker Compose para o ambiente de desenvolvimento: no meu projeto de estudo, a API e o PostgreSQL ficam num compose.yaml e qualquer pessoa sobe tudo com um comando, sem instalar banco. Aprendi apanhando que dentro do container localhost é o próprio container: a URL do banco tem que usar o nome do serviço.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra uso real, o ganho para o time (ambiente versionado no Git) e um erro que você entendeu. Contar um erro aprendido soa muito mais verdadeiro do que dizer que tudo funcionou de primeira.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 5. KUBERNETES ═════════════ -->
+  <section class="step-section" id="kubernetes">
+    <div class="step-header">
+      <div class="step-number sn-purple">5</div>
+      <div>
+        <div class="step-title">☸️ Kubernetes: você declara, ele mantém</div>
+        <div class="step-sub">cluster, node, pod, deployment e réplicas</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Docker resolve <em>um</em> container numa máquina. Agora imagine 3 cópias da API (para aguentar o movimento), em várias máquinas, e uma delas trava às 3h da manhã. Alguém precisa perceber, tirar a cópia quebrada e subir outra. E quando sai uma versão nova, trocar as cópias sem tirar a loja do ar. Fazer isso na mão, com <code>docker run</code>, não escala.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o ar-condicionado com termostato</div>
+        <p>Você não liga e desliga o compressor do ar-condicionado. Você diz "quero <strong>23 °C</strong>" e o termostato fica medindo: está 26? liga. Chegou a 23? desliga. Abriram a janela e esquentou? liga de novo. Você descreve o <strong>resultado desejado</strong>, e ele trabalha o tempo todo para a realidade ficar igual.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é o Kubernetes</div>
+        <p>O <strong>Kubernetes</strong> (abreviado <strong>K8s</strong>: K + 8 letras + s) é um <strong>orquestrador de containers</strong>. Você escreve em arquivos YAML o <strong>estado desejado</strong> ("quero 3 cópias da loja-api versão 1.0") e ele compara, sem parar, o desejado com o real, corrigindo a diferença. Isso se chama <strong>modelo declarativo</strong>: você diz <em>o quê</em>, não <em>como</em>.</p>
+        <p>Onde a analogia não é literal: o termostato controla um número; o Kubernetes controla dezenas de coisas ao mesmo tempo (quantas cópias, qual versão, que portas, quanta memória) e também <strong>troca versões</strong> com cuidado.</p>
+      </div>
+
+      <h3>As primeiras peças, uma por vez</h3>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🏢</span><span class="kw-name">Cluster</span><span class="kw-desc">o conjunto de máquinas que o Kubernetes administra, como se fosse um computador grande.</span></div>
+        <div class="keyword-chip"><span class="emoji">🖥️</span><span class="kw-name">Node</span><span class="kw-desc">uma máquina do cluster (normalmente uma VM). Você não escolhe em qual node a API roda: o K8s distribui.</span></div>
+        <div class="keyword-chip"><span class="emoji">📦</span><span class="kw-name">Pod</span><span class="kw-desc">a menor peça: um embrulho com um (quase sempre) ou mais containers. É <strong>descartável</strong>: pode morrer e outro nasce no lugar.</span></div>
+        <div class="keyword-chip"><span class="emoji">📋</span><span class="kw-name">Deployment</span><span class="kw-desc">o pedido: "quero N pods iguais, desta imagem". Ele cria, recria e troca versões.</span></div>
+        <div class="keyword-chip"><span class="emoji">👯</span><span class="kw-name">Réplicas</span><span class="kw-desc">as cópias iguais do pod. Mais réplicas = mais gente atendida e menos risco se uma cair.</span></div>
+      </div>
+
+      <p>O Deployment da API, comentado. Não precisa decorar: precisa <strong>reconhecer</strong> as linhas que importam.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">deployment.yaml</span><span class="lang-badge yaml">YAML</span></div>
+<pre><span class="fn">apiVersion</span>: <span class="st">apps/v1</span>
+<span class="fn">kind</span>: <span class="tp">Deployment</span>                 <span class="cm"># "quero um conjunto de pods iguais"</span>
+<span class="fn">metadata</span>:
+  <span class="fn">name</span>: <span class="st">loja-api</span>
+<span class="fn">spec</span>:
+  <span class="fn">replicas</span>: <span class="num">3</span>                    <span class="cm"># estado desejado: 3 cópias sempre vivas</span>
+  <span class="fn">selector</span>:
+    <span class="fn">matchLabels</span>: { <span class="fn">app</span>: <span class="st">loja-api</span> } <span class="cm"># "meus pods são os que têm esta etiqueta"</span>
+  <span class="fn">template</span>:                      <span class="cm"># o molde de cada pod</span>
+    <span class="fn">metadata</span>:
+      <span class="fn">labels</span>: { <span class="fn">app</span>: <span class="st">loja-api</span> }    <span class="cm"># a etiqueta (label) que cada pod recebe</span>
+    <span class="fn">spec</span>:
+      <span class="fn">containers</span>:
+        - <span class="fn">name</span>: <span class="st">api</span>
+          <span class="fn">image</span>: <span class="st">lojaacr.azurecr.io/loja-api:1.0</span>  <span class="cm"># a imagem, vinda do registry</span>
+          <span class="fn">ports</span>: [{ <span class="fn">containerPort</span>: <span class="num">8080</span> }]</pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">As três linhas que contam a história: <code>replicas</code> (quantas), <code>image</code> (o quê) e o <strong>label</strong> <code>app: loja-api</code> (a etiqueta que liga o Deployment aos pods, e daqui a pouco o Service aos pods). O resto é endereço e formato.</div></div>
+      <p>Você aplica o arquivo com <code>kubectl</code>, a linha de comando do Kubernetes, e confere:</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · kubectl</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="kubectl apply -f deployment.yaml"></span><span class="cursor"></span><br><span class="out">deployment.apps/loja-api created</span><br><span class="prompt">$</span> <span class="typed" data-text="kubectl get pods"></span><br><span class="out tab">NAME                       READY   STATUS    RESTARTS   AGE
+loja-api-6c9f8d7b5-4kxzt   1/1     Running   0          40s
+loja-api-6c9f8d7b5-9qwlm   1/1     Running   0          40s
+loja-api-6c9f8d7b5-tz2vr   1/1     Running   0          40s</span><br><span class="prompt">$</span> <span class="typed" data-text="kubectl delete pod loja-api-6c9f8d7b5-9qwlm"></span><br><span class="out">pod "loja-api-6c9f8d7b5-9qwlm" deleted</span><br><span class="prompt">$</span> <span class="typed" data-text="kubectl get pods"></span><br><span class="out tab">NAME                       READY   STATUS    RESTARTS   AGE
+loja-api-6c9f8d7b5-4kxzt   1/1     Running   0          2m
+loja-api-6c9f8d7b5-tz2vr   1/1     Running   0          2m
+loja-api-6c9f8d7b5-x7hcp   1/1     Running   0          6s</span><br><span class="out cmt"># você apagou um pod; o Deployment viu "2 de 3" e criou o x7hcp sozinho</span></div>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Um pod cai às 3h da manhã">
+        <div class="filme-palco" style="height:300px">
+          <div class="ator caixa" data-x="50" data-y="14" data-brilha="3,5" data-troca="3:📋<b>Deployment</b><small>desejado 3 · real 2</small>;5:📋<b>Deployment</b><small>desejado 3 · real 3</small>">📋<b>Deployment</b><small>desejado 3 · real 3</small></div>
+          <div class="ator caixa" data-x="20" data-y="58">📦<b>pod-a</b><small>Running</small></div>
+          <div class="ator caixa" data-x="50" data-y="58" data-passos="1-2" data-treme="2" data-troca="2:💥<b>pod-b</b><small>travou</small>">📦<b>pod-b</b><small>Running</small></div>
+          <div class="ator caixa" data-x="80" data-y="58">📦<b>pod-c</b><small>Running</small></div>
+          <div class="ator caixa" data-x="50" data-y="90" data-passos="4-6" data-pos="5:50,58" data-troca="5:📦<b>pod-d</b><small>Running</small>">⏳<b>pod-d</b><small>criando...</small></div>
+          <div class="ator rotulo" data-x="50" data-y="90" data-passos="6">ninguém acordou 😴</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Tudo em paz: o <b>Deployment</b> pediu 3 réplicas e há 3 pods rodando.</li>
+          <li>3h da manhã: o <b>pod-b</b> trava (falta de memória, um bug, a máquina dele caiu).</li>
+          <li>O Kubernetes compara: <b>desejado 3, real 2</b>. Há uma diferença para corrigir.</li>
+          <li>Ele cria um pod novo, o <b>pod-d</b>, a partir da mesma imagem.</li>
+          <li>O pod-d sobe e passa a contar: <b>desejado 3, real 3</b> de novo.</li>
+          <li>Isso se chama <b>self-healing</b> (autocura). Ninguém precisou acordar, mas alguém precisa <b>saber</b> que aconteceu: é aí que entra a observabilidade, no fim do capítulo.</li>
+        </ol>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Os dois STATUS que você vai ver quando algo dá errado:</strong>
+        <ul>
+          <li><code>ImagePullBackOff</code> / <code>ErrImagePull</code>: o node não conseguiu baixar a imagem. Tag escrita errada ou o cluster sem permissão no registry.</li>
+          <li><code>CrashLoopBackOff</code>: a imagem baixou, a API sobe e morre, sobe e morre. Quase sempre falta configuração (a URL do banco, uma senha). Primeiro comando: <code>kubectl logs &lt;nome-do-pod&gt;</code>; segundo: <code>kubectl describe pod &lt;nome-do-pod&gt;</code>.</li>
+        </ul></div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Docker empacota e roda um container; Kubernetes cuida de muitos. Eu declaro no Deployment que quero três réplicas daquela imagem, e ele mantém: se um pod cai, ele cria outro. Ainda não operei cluster em produção. Estudei com o kind no meu notebook: subi a minha API com três réplicas, apaguei um pod e vi outro nascer.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> separa bem os dois papéis, usa o vocabulário certo e é honesto sobre o degrau (estudo, não produção), com uma prova concreta de que mexeu. Se você não fez o laboratório, pare em "Ainda não operei cluster" e diga como começaria.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 6. SERVICE / INGRESS / CONFIG ═════════════ -->
+  <section class="step-section" id="k8s-rede">
+    <div class="step-header">
+      <div class="step-number sn-purple">6</div>
+      <div>
+        <div class="step-title">☎️ Service, Ingress, ConfigMap e Secret</div>
+        <div class="step-sub">como achar pods que trocam de endereço, e onde fica a configuração</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Os pods são descartáveis: cada um que nasce recebe um IP novo. Se o front-end ou outro serviço guardasse o IP de um pod, perderia o contato na primeira vez que ele fosse recriado. Precisa de algo fixo na frente.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o número da central de atendimento</div>
+        <p>Você liga para o 0800 da loja, não para o celular de um atendente. Os atendentes entram e saem de turno, mas o número é o mesmo, e a central passa a ligação para quem estiver livre. E na entrada do prédio tem a <strong>portaria</strong>: o visitante diz "vim no suporte" e o porteiro manda para o andar certo.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Service e Ingress</div>
+        <p>O <strong>Service</strong> é o 0800: um <strong>endereço fixo</strong> (um nome e um IP estáveis dentro do cluster) que <strong>divide os pedidos</strong> entre os pods que têm a etiqueta certa. Dentro do cluster, os outros serviços chamam <code>http://loja-api</code> e pronto.</p>
+        <p>O <strong>Ingress</strong> é a portaria: a <strong>regra de entrada</strong> para quem vem de fora do cluster. Ele lê o domínio e o caminho (<code>loja.exemplo.com/api</code> vai para o Service da API; <code>/</code> vai para o Service do front) e encaminha. Para funcionar, o cluster precisa de um <strong>Ingress Controller</strong> instalado (por exemplo, o NGINX), que é quem executa essas regras.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">service.yaml</span><span class="lang-badge yaml">YAML</span></div>
+<pre><span class="fn">apiVersion</span>: <span class="st">v1</span>
+<span class="fn">kind</span>: <span class="tp">Service</span>
+<span class="fn">metadata</span>:
+  <span class="fn">name</span>: <span class="st">loja-api</span>          <span class="cm"># vira o nome na rede: http://loja-api</span>
+<span class="fn">spec</span>:
+  <span class="fn">selector</span>:
+    <span class="fn">app</span>: <span class="st">loja-api</span>         <span class="cm"># manda para os pods com esta etiqueta</span>
+  <span class="fn">ports</span>:
+    - <span class="fn">port</span>: <span class="num">80</span>            <span class="cm"># a porta do Service</span>
+      <span class="fn">targetPort</span>: <span class="num">8080</span>    <span class="cm"># a porta do container</span></pre>
+      </div>
+      <p>Repare que o Service não tem lista de IPs: ele acha os pods pela <strong>etiqueta</strong> <code>app: loja-api</code>, a mesma do Deployment. É assim que as peças se ligam no Kubernetes.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Tipos de Service que você pode ouvir: <strong>ClusterIP</strong> (o padrão, só dentro do cluster), <strong>NodePort</strong> (abre uma porta em cada node, mais usado em estudo) e <strong>LoadBalancer</strong> (pede à nuvem um IP público). Na prática, o comum é ClusterIP nos serviços e um Ingress na frente.</div></div>
+
+      <h3>Configuração fora da imagem: ConfigMap e Secret</h3>
+      <p>A mesma imagem roda em teste e em produção. O que muda entre os dois é a <strong>configuração</strong>: a URL do banco, o perfil do Spring, a senha. Então a configuração não entra na imagem; ela é entregue ao pod na hora em que ele sobe, geralmente como <strong>variáveis de ambiente</strong>.</p>
+      <ul>
+        <li><strong>ConfigMap</strong>: configurações comuns (<code>SPRING_PROFILES_ACTIVE=prod</code>, URLs, limites).</li>
+        <li><strong>Secret</strong>: o que é sensível (senhas, tokens). Fica separado para ter acesso mais restrito.</li>
+      </ul>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">deployment.yaml (trecho do container)</span><span class="lang-badge yaml">YAML</span></div>
+<pre>        - <span class="fn">name</span>: <span class="st">api</span>
+          <span class="fn">image</span>: <span class="st">lojaacr.azurecr.io/loja-api:1.0</span>
+          <span class="fn">envFrom</span>:
+            - <span class="fn">configMapRef</span>: { <span class="fn">name</span>: <span class="st">loja-config</span> }  <span class="cm"># vira variáveis de ambiente</span>
+            - <span class="fn">secretRef</span>: { <span class="fn">name</span>: <span class="st">loja-db</span> }         <span class="cm"># a senha também, sem estar na imagem</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A armadilha clássica: Secret não é criptografia.</strong> Por padrão, o valor só está em <strong>base64</strong>, que é uma codificação, não uma tranca. Veja:
+        <div class="terminal">
+          <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+          <div class="terminal-body"><span class="prompt">$</span> <span class="out">kubectl get secret loja-db -o yaml</span><br><span class="out tab">data:
+  SPRING_DATASOURCE_PASSWORD: dHJvcXVlLWlzdG8=</span><br><span class="prompt">$</span> <span class="out">echo dHJvcXVlLWlzdG8= | base64 -d</span><br><span class="out">troque-isto</span></div>
+        </div>
+        Quem tem permissão de ler o Secret lê a senha. Por isso se controla quem acessa, se liga a criptografia no armazenamento do cluster e, na nuvem, se usa um <strong>cofre de segredos</strong> (na Azure, o Key Vault, que você vai ver na seção do Azure). E nunca se commita um Secret com valor real no Git.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada peça do Kubernetes ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="pod" data-porque="O pod é a menor unidade e é descartável: pode morrer e outro nasce.">Pod</li>
+          <li data-par="dep" data-porque="O Deployment guarda o estado desejado: imagem e número de réplicas.">Deployment</li>
+          <li data-par="svc" data-porque="O Service acha os pods pela etiqueta e dá um endereço que não muda.">Service</li>
+          <li data-par="ing" data-porque="O Ingress é a regra de entrada de fora do cluster, por domínio e caminho.">Ingress</li>
+          <li data-par="cm" data-porque="ConfigMap entrega configuração comum ao pod, fora da imagem.">ConfigMap</li>
+          <li data-par="sec" data-porque="Secret separa o que é sensível, mas é só base64 por padrão.">Secret</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="pod">embrulha o container; é descartável</li>
+          <li data-par="dep">"quero 3 cópias desta imagem", e recria as que caem</li>
+          <li data-par="svc">endereço fixo que divide os pedidos entre os pods</li>
+          <li data-par="ing">porta de entrada de fora: /api vai para a API</li>
+          <li data-par="cm">perfil do Spring e URLs, como variáveis de ambiente</li>
+          <li data-par="sec">a senha do banco, com acesso restrito</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Pod é descartável, então ninguém fala com pod direto: o Service dá um endereço fixo e acha os pods pela label, e o Ingress é a entrada para quem vem de fora. A configuração fica fora da imagem, em ConfigMap e Secret, para a mesma imagem rodar em teste e em produção. Um cuidado que eu aprendi estudando: Secret é só base64, então senha de produção eu deixaria num cofre como o Key Vault.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> encadeia causa e efeito (pod descartável, então precisa de Service) em vez de listar definições, e o cuidado com o Secret mostra maturidade em segurança.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 7. PROBES / ROLLING / HPA ═════════════ -->
+  <section class="step-section" id="k8s-saude">
+    <div class="step-header">
+      <div class="step-number sn-purple">7</div>
+      <div>
+        <div class="step-title">🩺 Probes, rolling update e autoscaling</div>
+        <div class="step-sub">como o Kubernetes sabe se a API está bem, troca versão e cresce sozinho</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Para recriar o que caiu, o Kubernetes precisa saber <strong>se</strong> caiu. E um processo rodando não é o mesmo que uma API saudável: ela pode estar travada, ou ainda carregando, sem conseguir atender.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o restaurante abrindo</div>
+        <p>O gerente faz duas perguntas diferentes ao cozinheiro. <strong>"Você está bem?"</strong>: se ele desmaiou, chama outro cozinheiro. <strong>"Já dá para mandar pedido?"</strong>: ele chegou, está bem, mas o forno ainda está esquentando; o gerente segura os pedidos até ele dizer "pode mandar". Desmaiar e "ainda não estou pronto" pedem reações bem diferentes.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Liveness × readiness</div>
+        <p>Uma <strong>probe</strong> (sonda) é uma checagem que o Kubernetes faz de tempos em tempos no container, normalmente uma chamada HTTP.</p>
+        <ul>
+          <li><strong>Liveness probe</strong> ("está vivo?"): se falhar várias vezes seguidas, o Kubernetes <strong>reinicia</strong> o container.</li>
+          <li><strong>Readiness probe</strong> ("está pronto?"): se falhar, o pod continua vivo, mas o Service <strong>para de mandar pedidos</strong> para ele até voltar a passar.</li>
+          <li>Existe ainda a <strong>startup probe</strong>, para apps que demoram a subir: segura as outras duas até a aplicação terminar de iniciar.</li>
+        </ul>
+        <p>No Spring Boot, o <strong>Actuator</strong> (o módulo de saúde e métricas, visto em noção no Cap 03) já entrega os dois endereços: <code>/actuator/health/liveness</code> e <code>/actuator/health/readiness</code>. Ele os ativa sozinho quando percebe que está rodando no Kubernetes.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">deployment.yaml (trecho do container)</span><span class="lang-badge yaml">YAML</span></div>
+<pre>          <span class="fn">readinessProbe</span>:                 <span class="cm"># "já posso receber pedidos?"</span>
+            <span class="fn">httpGet</span>: { <span class="fn">path</span>: <span class="st">/actuator/health/readiness</span>, <span class="fn">port</span>: <span class="num">8080</span> }
+          <span class="fn">livenessProbe</span>:                  <span class="cm"># "ainda estou vivo?" se falhar: reinicia</span>
+            <span class="fn">httpGet</span>: { <span class="fn">path</span>: <span class="st">/actuator/health/liveness</span>, <span class="fn">port</span>: <span class="num">8080</span> }
+            <span class="fn">periodSeconds</span>: <span class="num">10</span>              <span class="cm"># pergunta a cada 10 s</span>
+            <span class="fn">failureThreshold</span>: <span class="num">3</span>            <span class="cm"># 3 falhas seguidas = reinicia</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro de quem acabou de aprender:</strong> colocar a checagem do <strong>banco de dados</strong> dentro da liveness. O banco fica lento por 1 minuto, a liveness falha em todos os pods, o Kubernetes reinicia todos ao mesmo tempo, e um problema pequeno vira a API inteira fora do ar. Dependência externa fora do ar é assunto da <strong>readiness</strong> (pare de receber pedidos), não da liveness (me reinicie). A liveness responde só "o meu processo travou?".</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A API acabou de subir e ainda está carregando o cache. Qual probe deve segurar os pedidos até ela terminar?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A liveness, que reinicia o container até ele ficar pronto.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">A readiness: enquanto ela falha, o Service não manda pedidos para esse pod.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nenhuma: o Service sabe sozinho, pelo log do Spring.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Readiness = pronto para receber tráfego. Liveness = vivo ou travado. Usar a liveness aqui faria o Kubernetes reiniciar um pod que só precisava de mais tempo."></div>
+      </div>
+
+      <h3>Rolling update: trocar a versão sem tirar do ar</h3>
+      <p>Saiu a versão 1.1. Se você derrubar os 3 pods da 1.0 e depois subir os 3 da 1.1, a loja fica fora do ar no meio. O <strong>rolling update</strong> (atualização gradual, o padrão do Deployment) troca aos poucos: sobe um pod novo, espera a <strong>readiness</strong> dele passar, tira um antigo, e repete. Se a versão nova nunca fica pronta, a troca para no meio e os antigos continuam atendendo.</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · kubectl</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="kubectl set image deployment/loja-api api=lojaacr.azurecr.io/loja-api:1.1"></span><span class="cursor"></span><br><span class="out">deployment.apps/loja-api image updated</span><br><span class="prompt">$</span> <span class="typed" data-text="kubectl rollout status deployment/loja-api"></span><br><span class="out tab">Waiting for deployment "loja-api" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "loja-api" rollout to finish: 2 out of 3 new replicas have been updated...
+deployment "loja-api" successfully rolled out</span><br><span class="out cmt"># deu ruim? kubectl rollout undo deployment/loja-api volta para a versão anterior</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">No dia a dia ninguém digita <code>kubectl set image</code> em produção: o <strong>pipeline de CI/CD</strong> (Cap 09) faz o build da imagem, publica no registry e atualiza o Deployment. O comando ajuda a entender o que o pipeline faz por baixo.</div></div>
+
+      <div class="filme" data-filme data-titulo="🎬 Rolling update: da versão 1.0 para a 1.1">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="50" data-y="13">☎️<b>Service</b><small>só para pods prontos</small></div>
+          <div class="ator caixa" data-x="18" data-y="52" data-passos="1-4">📦<b>v1.0</b><small>pod A</small></div>
+          <div class="ator caixa" data-x="40" data-y="52" data-passos="1-6">📦<b>v1.0</b><small>pod B</small></div>
+          <div class="ator caixa" data-x="62" data-y="52" data-passos="1-7">📦<b>v1.0</b><small>pod C</small></div>
+          <div class="ator caixa" data-x="18" data-y="85" data-passos="2-8" data-pos="5:18,52" data-brilha="4" data-troca="4:🆕<b>v1.1</b><small>pronto ✅</small>">🆕<b>v1.1</b><small>subindo ⏳</small></div>
+          <div class="ator caixa" data-x="40" data-y="85" data-passos="6-8" data-pos="7:40,52" data-brilha="7" data-troca="7:🆕<b>v1.1</b><small>pronto ✅</small>">🆕<b>v1.1</b><small>subindo ⏳</small></div>
+          <div class="ator caixa" data-x="62" data-y="85" data-passos="7-8" data-pos="8:62,52" data-brilha="8" data-troca="8:🆕<b>v1.1</b><small>pronto ✅</small>">🆕<b>v1.1</b><small>subindo ⏳</small></div>
+          <div class="ator rotulo" data-x="87" data-y="13" data-passos="2-8" data-troca="4:readiness OK;6:2º subindo;7:3º subindo;8:fim ✅">readiness falha</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Três pods da <b>v1.0</b> atendem. Você manda o Deployment usar a imagem <b>1.1</b>.</li>
+          <li>O Kubernetes sobe <b>um</b> pod da v1.1. Ele ainda está iniciando, a <b>readiness</b> falha, e o Service não manda nada para ele.</li>
+          <li>Enquanto isso, os três pods antigos continuam atendendo. Ninguém percebe nada.</li>
+          <li>A readiness do pod novo passa: agora ele recebe pedidos.</li>
+          <li>Só então um pod da v1.0 é desligado, e o novo ocupa o lugar dele.</li>
+          <li>Segunda rodada: sobe outro pod da v1.1. Ele fica de fora até a readiness passar.</li>
+          <li>Pronto: o segundo novo entra, o segundo antigo sai, e o terceiro novo começa a subir.</li>
+          <li>O último da v1.0 sai. Três de três na v1.1, sem a loja sair do ar. Se a v1.1 nunca ficasse pronta, a troca teria parado no passo 2.</li>
+        </ol>
+      </div>
+
+      <h3>Autoscaling: crescer quando o movimento aumenta</h3>
+      <p>Dia de promoção, o tráfego triplica. O <strong>HPA (Horizontal Pod Autoscaler)</strong> olha uma métrica, normalmente o uso de CPU, e muda o número de réplicas sozinho dentro de um mínimo e um máximo. "Horizontal" porque cresce em <strong>quantidade</strong> de pods (e não em tamanho de cada um, que seria vertical).</p>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal · kubectl</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="kubectl autoscale deployment loja-api --cpu-percent=70 --min=3 --max=10"></span><span class="cursor"></span><br><span class="out">horizontalpodautoscaler.autoscaling/loja-api autoscaled</span><br><span class="out cmt"># CPU média acima de 70%? cria pods (até 10). Movimento caiu? volta (até 3).</span></div>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content">Para o HPA funcionar, o container precisa declarar quanto de CPU pede (<code>resources.requests.cpu</code>) e o cluster precisa do <strong>metrics-server</strong>. E escalar a API não resolve tudo: se o gargalo é o banco, mais pods só mandam mais consultas para o mesmo banco lento.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu separo liveness de readiness: liveness reinicia um processo travado, readiness tira o pod do balanceamento enquanto ele não está pronto. É a readiness que torna o rolling update seguro, porque o pod antigo só sai depois que o novo responde. No meu laboratório com o Actuator, apontei as probes para /actuator/health/liveness e /readiness, e vi o rollout esperando o pod novo ficar pronto.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra que você entende a ligação entre as peças (a probe deixa o rolling update seguro), não só o nome de cada uma. Sem laboratório? "Ainda não configurei, mas no Spring eu usaria os endpoints do Actuator".</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ VÍDEO PEÇAS ═════════════ -->
+  <section class="step-section" id="pecas">
+    <div class="step-header">
+      <div class="step-number sn-main">🧩</div>
+      <div>
+        <div class="step-title">O Kubernetes, peça por peça</div>
+        <div class="step-sub">o quadro inteiro montado, com um pod caindo no meio</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Você já viu cada peça sozinha. Agora veja todas no mesmo tabuleiro: a imagem vira pod, o Deployment cria as réplicas, o Service fica na frente, o Ingress recebe o usuário, e um pod cai no meio do caminho.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-kubernetes" aria-labelledby="v-pecas-kubernetes"><video controls preload="none" playsinline poster="video/pecas-kubernetes-capa.jpg" width="1920" height="1080"><source src="video/pecas-kubernetes.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-kubernetes"><b>🧩 Peça por peça · O Kubernetes, peça por peça</b> (1 min 43 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Kubernetes parece um monstro, mas são poucas peças. Vamos montar um, peça por peça.</li><li><strong>Tico:</strong> Tudo começa na imagem: a API Spring empacotada junto com o Java, pronta pra rodar em qualquer lugar.</li><li><strong>Lia:</strong> E onde essa imagem roda? Direto no servidor?</li><li><strong>Tico:</strong> Ela roda dentro de um pod, a menor peça do Kubernetes. O pod embrulha o container da API.</li><li><strong>Beto:</strong> Então eu crio os pods na mão, um por um?</li><li><strong>Tico:</strong> Não! Você escreve um deployment dizendo: quero 3 réplicas. E o Kubernetes cria.</li><li><strong>Lia:</strong> Mas cada pod tem um endereço diferente. Como o resto do sistema acha eles?</li><li><strong>Tico:</strong> Com o service: um endereço fixo na frente dos pods, que divide os pedidos entre eles.</li><li><strong>Tico:</strong> E pra quem está fora do cluster, a porta de entrada é o ingress.</li><li><strong>Tico:</strong> O usuário pede os produtos, o ingress manda pro service, e o service escolhe um pod.</li><li><strong>Beto:</strong> E se um pod cair de madrugada? Eu tenho que acordar pra subir outro?</li><li><strong>Tico:</strong> Olha o pod 2 travando agora.</li><li><strong>Tico:</strong> O deployment percebe: eram 3, sobraram 2. Então ele cria outro pod sozinho.</li><li><strong>Tico:</strong> E o service só manda pedido pro pod novo quando ele avisa que está pronto. Isso é a readiness probe.</li><li><strong>Lia:</strong> Então ninguém precisa acordar?</li><li><strong>Tico:</strong> Pra esse caso, não. Mas alguém precisa saber que aconteceu. Isso é observabilidade, e vem já já.</li><li><strong>Tico:</strong> A regra: você declara o estado desejado, e o Kubernetes trabalha sem parar pra realidade ficar igual.</li></ol></details></figure>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Depois de assistir, tente narrar o vídeo em voz alta sem olhar, na ordem: <strong>imagem, pod, deployment, service, ingress, pod caindo, self-healing, readiness</strong>. Se você consegue contar essa história, consegue responder metade das perguntas de Kubernetes de uma entrevista para iniciantes.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ LIGA PONTOS 1 ═════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1: do registry ao usuário</div>
+        <div class="step-sub">ligue as peças que fazem a API chegar até quem usa</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (a imagem que sai do registry, o Service que acha os pods, o Ingress que recebe de fora) mostra visão de ponta a ponta, que é exatamente o que vagas desse perfil procuram. Saber o nome de cada peça é o começo; saber o que passa entre elas é o que convence.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP10" data-cap="cap10" data-so="registry-pods,service-pods,ingress-service"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 8. AZURE ═════════════ -->
+  <section class="step-section" id="azure">
+    <div class="step-header">
+      <div class="step-number sn-mint">8</div>
+      <div>
+        <div class="step-title">☁️ O mapa do Azure, sem decoreba</div>
+        <div class="step-sub">IaaS, PaaS, SaaS e onde cada serviço aparece na vida da API</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><strong>Nuvem</strong> é alugar computação de alguém (máquinas, bancos, redes) e pagar pelo uso, em vez de comprar e manter servidores. A <strong>Azure</strong> é a nuvem da Microsoft; as outras grandes são a AWS (Amazon) e a Google Cloud. Os conceitos são os mesmos nas três; mudam os nomes.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: quatro jeitos de comer pizza</div>
+        <p><strong>Em casa, do zero:</strong> você compra forno, farinha, faz a massa, assa, lava a louça. <strong>Pizza congelada:</strong> alguém fez a massa e o recheio; você só cuida do forno e de servir. <strong>Delivery:</strong> chega pronta; você só põe a mesa. <strong>Na pizzaria:</strong> você só come. A cada degrau, você cuida de menos coisas e controla menos coisas.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 IaaS × PaaS × SaaS</div>
+        <ul>
+          <li><strong>IaaS (Infrastructure as a Service, infraestrutura como serviço):</strong> a nuvem te dá a máquina virtual, a rede e o disco. Instalar Java, atualizar o sistema e cuidar da segurança é com você. Ex.: <strong>Azure Virtual Machines</strong>.</li>
+          <li><strong>PaaS (Platform as a Service, plataforma como serviço):</strong> você entrega o código ou a imagem; a nuvem cuida do servidor, do sistema operacional e das atualizações. Ex.: <strong>App Service</strong>, <strong>Azure SQL Database</strong>.</li>
+          <li><strong>SaaS (Software as a Service, software como serviço):</strong> o software pronto, você só usa. Ex.: Outlook, Teams, o quadro de tarefas do Azure DevOps.</li>
+        </ul>
+        <p>Onde a analogia não é literal: na nuvem, a linha entre os degraus é borrada. O <strong>AKS</strong>, por exemplo, gerencia o "cérebro" do Kubernetes para você (parece PaaS), mas os nodes ainda são VMs que você dimensiona e paga (cheiro de IaaS). Ninguém vai te reprovar por chamar de "Kubernetes gerenciado".</p>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ IaaS, PaaS ou SaaS?" data-sub="Clique numa carta e depois no balde onde ela mora.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="iaas"><span class="cl-balde-nome">🧱 IaaS · você cuida do servidor</span></div>
+          <div class="cl-balde" data-b="paas"><span class="cl-balde-nome">🧰 PaaS · você entrega a app</span></div>
+          <div class="cl-balde" data-b="saas"><span class="cl-balde-nome">📱 SaaS · você só usa</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="iaas" data-porque="você recebe a VM e instala Java, banco e atualizações por conta própria." data-dica="Quem instala o Java nesse caso?">VM Linux onde você instala o Java na mão</button>
+          <button class="cl-carta" data-b="iaas" data-porque="disco e rede são a infraestrutura crua." data-dica="É peça de infraestrutura ou uma plataforma pronta?">Disco e rede virtual para as suas VMs</button>
+          <button class="cl-carta" data-b="paas" data-porque="você publica o jar ou a imagem; a Azure cuida do servidor." data-dica="Você precisa instalar sistema operacional aqui?">App Service rodando a sua API</button>
+          <button class="cl-carta" data-b="paas" data-porque="um SQL Server em que a Azure faz backup e atualização para você." data-dica="Você usa o banco no seu sistema ou só como um app pronto?">Azure SQL Database</button>
+          <button class="cl-carta" data-b="paas" data-porque="é um serviço que a sua aplicação usa por API; a Azure opera o cofre." data-dica="Ele é infraestrutura crua ou um serviço gerenciado que a sua app consome?">Key Vault guardando a senha do banco</button>
+          <button class="cl-carta" data-b="saas" data-porque="software pronto: você entra e usa." data-dica="Você programa ou só usa?">Outlook e Teams</button>
+          <button class="cl-carta" data-b="saas" data-porque="o quadro de tarefas pronto que o time usa no navegador." data-dica="O time configura servidor para isso?">Azure Boards (quadro de tarefas do time)</button>
+        </div>
+      </div>
+
+      <h3>O mapa: onde cada serviço aparece na vida da API</h3>
+      <p>Em vez de decorar uma lista, siga a API do código até o usuário. Cada parada tem um serviço:</p>
+      <div class="trilha"><span>🧑‍💻 código</span><i>›</i><span>⚙️ pipeline</span><i>›</i><span>🗃️ imagem</span><i>›</i><span>☸️ roda</span><i>›</i><span>🗄️ dados</span><i>›</i><span>🔐 segredos</span><i>›</i><span>📈 observar</span></div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Parada</th><th>Serviço Azure</th><th>O que é</th><th>Quando aparece na conversa</th></tr>
+        <tr><td>código e pipeline</td><td><strong>Azure DevOps</strong> (Repos, Pipelines, Boards)</td><td>Git hospedado, esteira de CI/CD em YAML (<code>azure-pipelines.yml</code>) e quadro de tarefas</td><td>"como era o fluxo de PR e deploy?" (o CI/CD em si está no Cap 09)</td></tr>
+        <tr><td>imagem</td><td><strong>ACR</strong> (Azure Container Registry)</td><td>o registry privado de imagens Docker</td><td>"de onde o cluster baixa a imagem?"</td></tr>
+        <tr><td>rodar (com cluster)</td><td><strong>AKS</strong> (Azure Kubernetes Service)</td><td>Kubernetes gerenciado: a Azure opera o control plane, você cuida dos deployments</td><td>quando há muitos microsserviços e o time quer Kubernetes</td></tr>
+        <tr><td>rodar (sem cluster)</td><td><strong>App Service</strong></td><td>PaaS que roda uma API (jar ou container) com escala e HTTPS prontos</td><td>"uma API só precisa mesmo de Kubernetes?"</td></tr>
+        <tr><td>dados relacionais</td><td><strong>Azure SQL Database</strong></td><td>SQL Server gerenciado (backup, atualização, alta disponibilidade)</td><td>junto do SQL Server que a vaga pede (Cap 05)</td></tr>
+        <tr><td>dados NoSQL</td><td><strong>Cosmos DB</strong></td><td>banco NoSQL distribuído; tem uma API compatível com MongoDB</td><td>junto do MongoDB (Cap 05)</td></tr>
+        <tr><td>segredos</td><td><strong>Key Vault</strong></td><td>cofre de senhas, chaves e certificados, com controle de acesso e auditoria</td><td>"onde fica a senha do banco?"</td></tr>
+        <tr><td>observar</td><td><strong>Azure Monitor</strong> / <strong>Application Insights</strong></td><td>logs, métricas, traces e alertas da aplicação, gerenciados</td><td>"como vocês sabiam que deu problema?"</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Outros nomes que podem aparecer</strong> e que basta reconhecer: <strong>Azure Functions</strong> (código que roda por evento, sem servidor para cuidar), <strong>Container Apps</strong> (containers sem administrar Kubernetes), <strong>Service Bus</strong> (fila de mensagens gerenciada, parente do RabbitMQ do Cap 06) e <strong>Entra ID</strong> (o antigo Azure AD, identidade e login).</div></div>
+      <div class="concept">
+        <div class="concept-title">📘 Identidade gerenciada: a senha que não existe</div>
+        <p>Para a API ler o Key Vault, ela precisaria de... uma senha? Isso só empurra o problema. Na Azure, a resposta é a <strong>identidade gerenciada (managed identity)</strong>: a própria Azure dá uma identidade para a sua aplicação, e você autoriza essa identidade a ler o cofre. Nenhuma senha fica no código, na imagem ou no Git.</p>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Se for estudar com uma conta de nuvem de verdade:</strong> nuvem cobra por hora. Um cluster AKS esquecido ligado gera conta. Crie alerta de orçamento antes de começar, prefira os planos de teste e apague o grupo de recursos no fim do laboratório. Para aprender Kubernetes em si, o <code>kind</code> no notebook é grátis.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Qual serviço da Azure resolve a situação?" data-sub="Clique na situação e depois no serviço.">
+        <ul class="liga2-esq">
+          <li data-par="aks" data-porque="Muitos microsserviços com Kubernetes: AKS.">Temos 12 microsserviços e queremos Kubernetes sem cuidar do control plane.</li>
+          <li data-par="app" data-porque="Uma API só, sem cluster: App Service resolve com menos peças.">É uma API só, e o time não quer administrar cluster.</li>
+          <li data-par="kv" data-porque="Senha de produção mora no cofre, lida com identidade gerenciada.">A senha do banco não pode ficar no Git nem na imagem.</li>
+          <li data-par="acr" data-porque="O registry privado da Azure guarda as imagens versionadas.">O pipeline precisa publicar a imagem 1.4.0 num lugar privado.</li>
+          <li data-par="ai" data-porque="Application Insights junta logs, métricas e traces da aplicação.">Queremos ver os traces e a taxa de erro da API num painel.</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="aks">AKS</li>
+          <li data-par="app">App Service</li>
+          <li data-par="kv">Key Vault</li>
+          <li data-par="acr">ACR (Container Registry)</li>
+          <li data-par="ai">Application Insights</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Não trabalhei com Azure em produção, mas eu entendo o mapa pela vida da aplicação: o pipeline do Azure DevOps gera a imagem e publica no ACR, ela roda no AKS ou, se for uma API só, num App Service; o banco seria um Azure SQL, as senhas ficam no Key Vault com identidade gerenciada, e o Application Insights mostra o que está acontecendo. Já rodei o mesmo desenho localmente com Docker e um Kubernetes de estudo, então o que eu precisaria aprender é a parte específica da Azure.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> honestidade no começo, um mapa organizado (não uma lista de siglas) e uma ponte para o que você sabe de verdade. Isso mostra que você aprende rápido, que é o que importa num diferencial. Adapte a última frase para o que você realmente fez.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Sim, tenho experiência com Azure: AKS, App Service, Functions, Cosmos, Key Vault, Event Hub, Service Bus, API Management..." (Uma lista de nomes sem nenhum caso. A próxima pergunta, "conta como você configurou o AKS", desmonta tudo.)</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ LIGA PONTOS 2 ═════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2: pipeline e segredos</div>
+        <div class="step-sub">como a imagem nasce e como a senha chega sem vazar</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Mesmo tabuleiro, novas missões. As pontes que você já construiu continuam lá.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP10" data-cap="cap10" data-so="pipeline-registry,pods-keyvault"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 9. OBSERVABILIDADE + LOGS ═════════════ -->
+  <section class="step-section" id="observabilidade">
+    <div class="step-header">
+      <div class="step-number sn-green">9</div>
+      <div>
+        <div class="step-title">🔭 Observabilidade e o primeiro pilar: logs</div>
+        <div class="step-sub">entender o sistema de fora, sem abrir o código em produção</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A API está no cluster, com réplicas, probes e autoscaling. Ela vai funcionar sempre? Não. Um dia vai ficar lenta, ou errar para alguns clientes. A pergunta é: <strong>você vai descobrir antes do cliente, e vai conseguir achar a causa?</strong></p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a luz do painel e o mecânico com o scanner</div>
+        <p>A luz do óleo no painel do carro acende para um problema que o fabricante <strong>previu</strong>: óleo baixo. Mas quando o carro faz um barulho estranho que nenhuma luz cobre, o mecânico pluga um <strong>scanner</strong> e consegue investigar: temperatura, rotação, histórico de cada sensor. Ele responde perguntas que ninguém tinha pensado antes.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Monitoramento × observabilidade</div>
+        <p><strong>Monitoramento</strong> é a luz do painel: checar coisas que você já sabe que podem dar errado ("a API respondeu?", "a CPU passou de 80%?") e avisar. <strong>Observabilidade</strong> é a capacidade de entender o que está acontecendo lá dentro <strong>olhando só o que o sistema emite para fora</strong>, inclusive problemas que ninguém previu ("por que só os pedidos com cupom estão lentos desde as 14h?").</p>
+        <p>Um não substitui o outro: o monitoramento te acorda, a observabilidade te ajuda a descobrir o porquê. E ela se apoia em <strong>três pilares</strong>, cada um responde uma pergunta diferente:</p>
+      </div>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">📈</span><span class="kw-name">Métricas</span><span class="kw-desc"><strong>quanto?</strong> Números ao longo do tempo: latência, erros por segundo, CPU.</span></div>
+        <div class="keyword-chip"><span class="emoji">🧵</span><span class="kw-name">Traces</span><span class="kw-desc"><strong>onde?</strong> O caminho de uma requisição entre os serviços, com o tempo de cada trecho.</span></div>
+        <div class="keyword-chip"><span class="emoji">📓</span><span class="kw-name">Logs</span><span class="kw-desc"><strong>por quê?</strong> O registro de cada acontecimento, com detalhes e hora.</span></div>
+      </div>
+
+      <h3>Logs: o diário da aplicação</h3>
+      <p>Log é o diário de bordo: cada acontecimento importante vira uma linha com data, hora e o que houve. O jeito antigo é uma frase solta:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">log em texto livre</span><span class="lang-badge bash">texto</span></div>
+<pre>2026-12-14 10:32:01 ERROR Erro ao criar pedido do cliente 42, estoque insuficiente</pre>
+      </div>
+      <p>Para uma pessoa lendo, ótimo. Para procurar "todos os erros do cliente 42 na última hora" entre milhões de linhas, péssimo. O <strong>log estruturado</strong> grava cada informação num campo com nome, geralmente em <strong>JSON</strong>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">log estruturado (exemplo simplificado)</span><span class="lang-badge json">JSON</span></div>
+<pre>{
+  <span class="fn">"@timestamp"</span>: <span class="st">"2026-12-14T10:32:01.123Z"</span>,
+  <span class="fn">"log.level"</span>: <span class="st">"ERROR"</span>,
+  <span class="fn">"service.name"</span>: <span class="st">"loja-api"</span>,
+  <span class="fn">"message"</span>: <span class="st">"Falha ao criar pedido: estoque insuficiente"</span>,
+  <span class="fn">"clienteId"</span>: <span class="st">"42"</span>,
+  <span class="fn">"pedidoId"</span>: <span class="st">"981"</span>,
+  <span class="fn">"traceId"</span>: <span class="st">"4bf92f3577b34da6a3ce929d0e0e4736"</span>
+}</pre>
+      </div>
+      <p>Agora a ferramenta de logs filtra por <code>clienteId = 42</code> e <code>log.level = ERROR</code> em segundos, e o <code>traceId</code> liga este log ao trace da requisição (você vai ver na próxima seção). A partir do Spring Boot 3.4, basta uma propriedade para o log sair em JSON: <code>logging.structured.format.console=ecs</code> (ECS é um formato padrão de campos).</p>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Dois cuidados:</strong> (1) pods são descartáveis, e os logs que ficam só dentro deles somem junto; por isso eles são enviados para um <strong>lugar central</strong> (ELK/OpenSearch, Grafana Loki ou, na Azure, o Log Analytics). (2) <strong>Nunca</strong> logue senha, token, número de cartão ou dado pessoal sensível: log é lido por muita gente e guardado por muito tempo (e a LGPD vale para ele também).</div></div>
+
+      <h3>Correlation id: o fio que costura os logs</h3>
+      <p>Uma compra passa pela API de pedidos, pela de estoque e pela de pagamento. Cada uma escreve seus logs, misturados com os de milhares de outras compras. Como juntar só os logs <strong>daquela</strong> compra? Com um <strong>correlation id</strong>: um identificador único criado na entrada e carregado em toda chamada e em toda linha de log.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">CorrelationIdFilter.java</span><span class="lang-badge java">Java</span></div>
+<pre><span class="dec">@Component</span>  <span class="cm">// um filtro que roda em TODA requisição, antes do controller</span>
+<span class="kw">public class</span> <span class="tp">CorrelationIdFilter</span> <span class="kw">extends</span> <span class="tp">OncePerRequestFilter</span> <span class="punc">{</span>
+    <span class="dec">@Override</span>
+    <span class="kw">protected void</span> <span class="fn">doFilterInternal</span>(<span class="tp">HttpServletRequest</span> req, <span class="tp">HttpServletResponse</span> res,
+                                    <span class="tp">FilterChain</span> chain) <span class="kw">throws</span> <span class="tp">ServletException</span>, <span class="tp">IOException</span> <span class="punc">{</span>
+        <span class="tp">String</span> id = req.<span class="fn">getHeader</span>(<span class="st">"X-Correlation-Id"</span>);       <span class="cm">// veio de quem chamou?</span>
+        <span class="kw">if</span> (id == <span class="kw">null</span>) id = <span class="tp">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>(); <span class="cm">// não veio: crio um</span>
+        <span class="tp">MDC</span>.<span class="fn">put</span>(<span class="st">"correlationId"</span>, id);    <span class="cm">// todo log desta requisição leva o id</span>
+        res.<span class="fn">setHeader</span>(<span class="st">"X-Correlation-Id"</span>, id);
+        <span class="kw">try</span> <span class="punc">{</span> chain.<span class="fn">doFilter</span>(req, res); <span class="punc">}</span>
+        <span class="kw">finally</span> <span class="punc">{</span> <span class="tp">MDC</span>.<span class="fn">remove</span>(<span class="st">"correlationId"</span>); <span class="punc">}</span>  <span class="cm">// limpa: a thread volta para o pool</span>
+    <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>O <strong>MDC (Mapped Diagnostic Context)</strong> é um "bolso" da thread atual onde o sistema de log procura campos extras para colocar em cada linha. Esquecer o <code>remove</code> no <code>finally</code> é o bug previsível: a thread volta para o pool do Tomcat ainda com o id velho, e a próxima requisição sai com o id errado nos logs.</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Com <strong>tracing</strong> ligado (próxima seção), o Spring Boot 3 já coloca o <code>traceId</code> no MDC sozinho e propaga entre os serviços, e o traceId faz o papel de correlation id. O filtro acima é ótimo para entender o mecanismo, e é o que muita gente fazia antes.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 10. MÉTRICAS E TRACES ═════════════ -->
+  <section class="step-section" id="metricas-traces">
+    <div class="step-header">
+      <div class="step-number sn-green">10</div>
+      <div>
+        <div class="step-title">📈 Métricas e 🧵 traces</div>
+        <div class="step-sub">Actuator, Prometheus, Grafana e OpenTelemetry</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o velocímetro</div>
+        <p>O velocímetro não conta a história da viagem. Ele mostra um <strong>número agora</strong>, e se você anotar esse número a cada minuto, vê a curva: acelerou aqui, parou ali. É barato de anotar e ótimo para perceber mudança.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Métricas</div>
+        <p><strong>Métrica</strong> é um número medido de tempos em tempos e guardado como série no tempo. Para uma API, comece pelo trio <strong>RED</strong>: <strong>R</strong>ate (requisições por segundo), <strong>E</strong>rrors (quantas dão erro) e <strong>D</strong>uration (quanto tempo demoram).</p>
+        <p>No Spring Boot, o <strong>Actuator</strong> + <strong>Micrometer</strong> (a biblioteca de métricas do Spring, uma "fachada" que fala com várias ferramentas) já medem as requisições HTTP, a memória da JVM, as conexões com o banco. Com a dependência <code>micrometer-registry-prometheus</code>, elas aparecem num endereço:</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">application.properties</span><span class="lang-badge bash">properties</span></div>
+<pre><span class="cm"># expõe só o que precisa: saúde, informações e as métricas no formato do Prometheus</span>
+<span class="fn">management.endpoints.web.exposure.include</span>=<span class="st">health,info,prometheus</span></pre>
+      </div>
+      <div class="terminal" data-typewriter>
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="typed" data-text="curl -s localhost:8080/actuator/prometheus | grep http_server_requests"></span><span class="cursor"></span><br><span class="out tab">http_server_requests_seconds_count{method="GET",status="200",uri="/produtos"} 1532.0
+http_server_requests_seconds_sum{method="GET",status="200",uri="/produtos"} 245.7
+http_server_requests_seconds_count{method="POST",status="500",uri="/pedidos"} 12.0</span><br><span class="out cmt"># (saída resumida) 1532 GETs em /produtos somando 245,7 s; e 12 POSTs em /pedidos com erro 500</span></div>
+      </div>
+      <p>O <strong>Prometheus</strong> é o banco de métricas: a cada poucos segundos ele <strong>puxa</strong> (faz <em>scrape</em>) esse endereço de cada pod e guarda a série. O <strong>Grafana</strong> desenha os painéis (dashboards) e dispara alertas. Métrica de negócio também vale, e é uma linha:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java (trecho)</span><span class="lang-badge java">Java</span></div>
+<pre><span class="kw">public</span> <span class="tp">PedidoService</span>(<span class="tp">MeterRegistry</span> registry) <span class="punc">{</span>
+    <span class="kw">this</span>.pedidosCriados = registry.<span class="fn">counter</span>(<span class="st">"loja.pedidos.criados"</span>); <span class="cm">// um contador</span>
+<span class="punc">}</span>
+
+<span class="kw">public</span> <span class="tp">Pedido</span> <span class="fn">criar</span>(<span class="tp">NovoPedido</span> dto) <span class="punc">{</span>
+    <span class="cm">// ... regra de negócio ...</span>
+    pedidosCriados.<span class="fn">increment</span>();   <span class="cm">// +1; no Prometheus vira loja_pedidos_criados_total</span>
+    <span class="kw">return</span> pedido;
+<span class="punc">}</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A média mente.</strong> Imagine: latência média de 180 ms, parece ótimo. Mas o <strong>p95</strong> (percentil 95: o tempo abaixo do qual ficam 95% das requisições) é 900 ms. Ou seja, 1 em cada 20 usuários espera quase 1 segundo, e a média escondeu isso. Para latência, olhe <strong>p95 e p99</strong>.</div></div>
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A latência média da API é 150 ms, mas usuários reclamam de lentidão. Qual número olhar primeiro?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A média de novo, só que em outro horário.</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Os percentis altos (p95, p99): mostram o tempo dos mais lentos.</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O total de requisições do dia.</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="A média dilui os casos lentos entre os rápidos. O p95 diz quanto esperam os 5% mais azarados, que são justamente quem está reclamando."></div>
+      </div>
+
+      <h3>Traces: o rastreio da encomenda</h3>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o rastreio da encomenda</div>
+        <p>A encomenda atrasou. O rastreio mostra cada etapa com horário: saiu do centro de distribuição, chegou na transportadora, <strong>ficou 3 dias na triagem</strong>, saiu para entrega. Você não precisa adivinhar onde atrasou: está escrito.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Trace, span e OpenTelemetry</div>
+        <p>Um <strong>trace</strong> é a viagem inteira de <strong>uma</strong> requisição pelo sistema. Ele é feito de <strong>spans</strong>: cada trecho (a chamada HTTP para outro serviço, uma consulta ao banco), com início e duração, encaixados como uma árvore. Todos os spans compartilham o mesmo <strong>traceId</strong>, que viaja de serviço em serviço num cabeçalho HTTP (o padrão W3C chama esse cabeçalho de <code>traceparent</code>).</p>
+        <p>O <strong>OpenTelemetry</strong> (OTel) é o padrão aberto, mantido pela comunidade, para gerar e enviar traces, métricas e logs. Você instrumenta uma vez e manda para a ferramenta que o time usa: Jaeger, Zipkin, Grafana Tempo ou o Application Insights da Azure. No Spring Boot 3, isso passa pelo <strong>Micrometer Tracing</strong> com a ponte para o OpenTelemetry.</p>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Guardar o trace de toda requisição sai caro. Por isso se usa <strong>amostragem (sampling)</strong>: o Spring Boot, por padrão, guarda 10% (<code>management.tracing.sampling.probability=0.1</code>). Bom saber o nome se perguntarem "e não fica pesado?".</div></div>
+
+      <div class="filme" data-filme data-titulo="🎬 Um trace mostrando onde a requisição demorou">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator rotulo" data-x="50" data-y="7" data-troca="2:traceId 4bf9...4736">p95 de POST /pedidos: 2,1 s 🔥</div>
+          <div class="ator caixa" data-x="22" data-y="27" data-passos="2-6">🚪<b>gateway</b><small>POST /pedidos · 2.100 ms</small></div>
+          <div class="ator caixa" data-x="40" data-y="47" data-passos="3-6">🧾<b>pedidos</b><small>criar pedido · 2.050 ms</small></div>
+          <div class="ator caixa" data-x="58" data-y="67" data-passos="4-6" data-brilha="4">📦<b>estoque</b><small>reservar · 1.900 ms</small></div>
+          <div class="ator caixa" data-x="76" data-y="87" data-passos="5-6" data-treme="5" data-brilha="6">🗄️<b>SELECT estoque</b><small>1.850 ms</small></div>
+          <div class="ator pacote vermelho" data-x="30" data-y="87" data-passos="6">log: sem índice</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A <b>métrica</b> avisou: o p95 de <b>POST /pedidos</b> pulou de 300 ms para 2,1 s. Você já sabe <b>quanto</b>. Falta saber <b>onde</b>.</li>
+          <li>Você abre o <b>trace</b> de uma requisição lenta. O span raiz, no gateway, levou 2.100 ms no total.</li>
+          <li>Dentro dele, o serviço de <b>pedidos</b> levou 2.050 ms. O gateway não é o culpado; desce um nível.</li>
+          <li>Dentro de pedidos, a chamada ao serviço de <b>estoque</b> levou 1.900 ms. Quase todo o tempo está aqui.</li>
+          <li>E dentro do estoque, <b>uma consulta ao banco</b> levou 1.850 ms. Achamos <b>onde</b>.</li>
+          <li>Com o <b>traceId</b>, você filtra os <b>logs</b> dessa requisição e acha o <b>porquê</b>: a consulta varre a tabela inteira, porque falta um índice. A métrica disse quanto, o trace disse onde, o log disse por quê.</li>
+        </ol>
+      </div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Log, métrica ou trace?" data-sub="Clique numa carta e depois no pilar a que ela pertence.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="log"><span class="cl-balde-nome">📓 Log · por quê</span></div>
+          <div class="cl-balde" data-b="met"><span class="cl-balde-nome">📈 Métrica · quanto</span></div>
+          <div class="cl-balde" data-b="tr"><span class="cl-balde-nome">🧵 Trace · onde</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="log" data-porque="um acontecimento com detalhe e hora: é log." data-dica="É um número ao longo do tempo ou um acontecimento descrito?">ERROR pedido 981 falhou: estoque insuficiente</button>
+          <button class="cl-carta" data-b="log" data-porque="a pilha de chamadas de uma exceção é detalhe de um acontecimento: log." data-dica="Isso descreve um evento específico, com detalhe?">Stack trace da NullPointerException</button>
+          <button class="cl-carta" data-b="met" data-porque="um número agregado: é métrica." data-dica="Isso é um número medido ou uma viagem de requisição?">p95 da latência = 870 ms</button>
+          <button class="cl-carta" data-b="met" data-porque="contagem por segundo: métrica clássica (o R do RED)." data-dica="Isso conta algo ao longo do tempo?">320 requisições por segundo</button>
+          <button class="cl-carta" data-b="met" data-porque="percentual de erros ao longo do tempo: métrica (o E do RED)." data-dica="É um número ou um caminho?">Taxa de erro 5xx = 2%</button>
+          <button class="cl-carta" data-b="tr" data-porque="o tempo de cada trecho de uma requisição: trace." data-dica="Isso mostra o caminho de uma requisição entre serviços?">POST /pedidos: 1,9 s, dos quais 1,8 s na chamada ao estoque</button>
+          <button class="cl-carta" data-b="tr" data-porque="o percurso de uma requisição pelos serviços: trace." data-dica="Isso mostra por onde uma requisição passou?">Gateway, depois pedidos, depois estoque, depois banco</button>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu penso nos três pilares como três perguntas: a métrica diz quanto, o trace diz onde e o log diz por quê. No meu projeto de estudo, liguei o Actuator com o registry do Prometheus, subi Prometheus e Grafana no Docker Compose e montei um painel com requisições, erros e p95. Traces com OpenTelemetry eu ainda não coloquei num projeto meu, mas entendo que é o traceId propagado entre os serviços que liga tudo.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> organiza os pilares pela utilidade (não pela definição), mostra um uso concreto e marca com clareza onde termina a sua experiência. Troque pelo que você realmente fez.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ 11. INVESTIGAR ═════════════ -->
+  <section class="step-section" id="investigar">
+    <div class="step-header">
+      <div class="step-number sn-red">11</div>
+      <div>
+        <div class="step-title">🚨 "A API ficou lenta em produção. O que você faz?"</div>
+        <div class="step-sub">o roteiro de investigação e os alertas</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Essa é provavelmente <strong>a</strong> pergunta de observabilidade. Não existe uma resposta única certa: o entrevistador quer ver <strong>como você pensa</strong>. Quem chuta ("reinicio o servidor") reprova; quem mostra um roteiro, mesmo sem nunca ter vivido isso, impressiona.</p>
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o pronto-socorro</div>
+        <p>O médico do pronto-socorro não opera antes de examinar. Ele mede (pressão, temperatura), pergunta desde quando, estabiliza o paciente e <strong>só depois</strong> investiga a fundo a causa. Medir, estancar, depois curar.</p>
+      </div>
+      <ol>
+        <li><strong>Confirmar e medir o tamanho.</strong> Olho as métricas: o p95 subiu em tudo ou num endpoint só? A taxa de erro subiu junto? Desde quando? Afeta todos os clientes ou um grupo?</li>
+        <li><strong>Procurar o que mudou.</strong> Teve deploy, mudança de configuração, pico de tráfego, uma dependência (banco, outra API) com problema no mesmo horário?</li>
+        <li><strong>Estancar primeiro, se estiver doendo.</strong> Bateu com o deploy? Volto a versão (<code>kubectl rollout undo</code> ou pelo pipeline). Falta de capacidade? Aumento réplicas. O usuário para de sofrer enquanto eu investigo.</li>
+        <li><strong>Achar onde: trace.</strong> Abro o trace de requisições lentas e desço até o span que concentra o tempo (consulta ao banco, chamada a outro serviço).</li>
+        <li><strong>Achar por quê: logs.</strong> Filtro os logs pelo traceId ou correlation id daquela requisição: erro, timeout, consulta sem índice, pool de conexões esgotado.</li>
+        <li><strong>Corrigir a causa e não deixar repetir.</strong> Correção com teste, e um alerta ou painel novo para pegar isso mais cedo da próxima vez.</li>
+      </ol>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Reiniciar tudo como primeiro passo</strong> apaga as pistas: o estado da memória, as conexões presas, o pod que estava travado. Às vezes reiniciar é a mitigação certa, mas depois de olhar (ou de guardar) o que está acontecendo.</div></div>
+
+      <h3>Alertas: o painel que te chama</h3>
+      <p>Ninguém fica olhando painel o dia inteiro. Um <strong>alerta</strong> é uma regra sobre uma métrica que avisa alguém (chat, e-mail, telefone de plantão) quando ela passa de um limite por um tempo. Três boas práticas que valem ouro na entrevista:</p>
+      <ul>
+        <li><strong>Alerte o sintoma que o usuário sente</strong>, não qualquer causa possível: "p95 de POST /pedidos acima de 1 s por 5 minutos" é melhor do que "CPU acima de 80%" (a CPU pode estar alta e o usuário, feliz).</li>
+        <li><strong>Todo alerta precisa de uma ação.</strong> Se ninguém sabe o que fazer quando ele toca, é ruído.</li>
+        <li><strong>Alerta demais vira alerta nenhum</strong>: o time se acostuma a ignorar (a famosa fadiga de alertas).</li>
+      </ul>
+
+      <div class="relampago" data-min="3">
+        <p><strong>Em voz alta, 3 minutos:</strong> o entrevistador diz "A API ficou lenta em produção. O que você faz?". Responda com o roteiro, na ordem, e diga com honestidade em qual degrau você está.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body">
+            <p><em>"Ainda não vivi isso em produção, então vou contar o roteiro que eu seguiria. Primeiro eu mediria: nas métricas, vejo se o p95 subiu em tudo ou num endpoint, se o erro subiu junto e desde quando. Depois procuro o que mudou nesse horário, principalmente deploy. Se bateu com um deploy e está doendo, eu voltaria a versão antes de investigar, para o usuário parar de sofrer. Aí abro um trace de uma requisição lenta para ver em qual trecho está o tempo, e uso o traceId para achar os logs dela e entender o porquê. No meu projeto de estudo, foi olhando o painel do Grafana que eu achei uma consulta sem índice. Por fim, deixaria um alerta no p95 desse endpoint para pegar mais cedo."</em></p>
+            <p class="text-dim" style="font-size:.88rem">Repare: honestidade no começo, ordem clara (medir, o que mudou, estancar, onde, por quê, prevenir), um exemplo pequeno e verdadeiro. Se você não tem o exemplo, tire a frase dele: o roteiro sozinho já é uma boa resposta.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ ENTREVISTA SIMULADA ═════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-yellow">📹</div>
+      <div>
+        <div class="step-title">Entrevista simulada: a API lenta</div>
+        <div class="step-sub">a mesma pergunta, respondida mal e bem</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead e pergunta o que você faria com a API lenta em produção. O Beto responde duas vezes; o Tico pausa no meio para explicar.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-observabilidade" aria-labelledby="v-entrevista-observabilidade"><video controls preload="none" playsinline poster="video/entrevista-observabilidade-capa.jpg" width="1920" height="1080"><source src="video/entrevista-observabilidade.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-observabilidade"><b>📹 Entrevista simulada · Entrevista simulada · API lenta em produção</b> (1 min 32 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, imagina: a API ficou lenta em produção e os usuários estão reclamando. O que você faz?</li><li><strong>Beto (candidato):</strong> Fácil! Eu reinicio os servidores e aumento a memória. Quase sempre é isso. Se não resolver, aí eu vou olhar o código.</li><li><strong>Tico (narrador):</strong> Pausa! Ele chutou a solução sem medir nada. E reiniciar tudo apaga justamente as pistas do problema.</li><li><strong>Tico (narrador):</strong> A Lia queria ver como ele investiga. Ouviu um palpite dito com muita confiança.</li><li><strong>Beto (candidato):</strong> Ainda não vivi isso em produção, mas eu seguiria um roteiro: métricas primeiro. Lento em tudo ou num endpoint? Desde quando?</li><li><strong>Beto (candidato):</strong> Aí o trace de uma requisição lenta mostra onde ela demorou. No meu projeto de estudo, achei assim uma consulta sem índice.</li><li><strong>Tico (narrador):</strong> Agora sim! Foi honesto sobre produção, mostrou um roteiro em ordem e citou só o que fez de verdade.</li><li><strong>Lia (tech lead):</strong> Gostei. E enquanto você investiga, o usuário continua sofrendo?</li><li><strong>Beto (candidato):</strong> Não. Primeiro eu estanco: se bateu com um deploy, volto a versão. A causa raiz vem depois, com um alerta pra avisar antes.</li><li><strong>Tico (narrador):</strong> A regra: meça antes de mexer. Métrica diz quanto, trace diz onde, log diz por quê.</li></ol></details></figure>
+      <h3>O que aconteceu (para quem está sem som)</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>❌ Tentativa 1: o chute confiante</th><th>✅ Tentativa 2: o roteiro honesto</th></tr>
+        <tr><td>"Eu reinicio os servidores e aumento a memória. Quase sempre é isso."</td><td>"Ainda não vivi isso em produção, mas eu seguiria um roteiro: métricas primeiro..."</td></tr>
+        <tr><td><strong>Chutou a solução sem medir.</strong> Memória pode nem ser o problema; ele trataria um sintoma que não confirmou.</td><td><strong>Começou medindo:</strong> tudo ou um endpoint? Desde quando? Isso mostra método.</td></tr>
+        <tr><td><strong>Reiniciar apaga as pistas.</strong> Se o problema volta, ninguém sabe por quê.</td><td><strong>Usou os pilares em ordem:</strong> métrica (quanto), trace (onde) e, na sequência, os logs (por quê).</td></tr>
+        <tr><td><strong>A confiança soou como falta de experiência.</strong> "Quase sempre é isso" diz ao entrevistador que ele nunca investigou de verdade.</td><td><strong>Exemplo pequeno e verdadeiro</strong> do projeto de estudo, sem fingir produção.</td></tr>
+        <tr><td colspan="2"><strong>Na reação</strong>, a Lia puxou "e o usuário continua sofrendo?". O Beto separou <strong>mitigar</strong> (voltar a versão que bateu com o deploy) de <strong>corrigir a causa</strong> (depois, com um alerta novo para avisar antes). Esse é o detalhe que diferencia quem pensa como alguém de produção.</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>A regra do Tico:</strong> meça antes de mexer. Métrica diz quanto, trace diz onde, log diz por quê. E se você nunca investigou nada parecido, o roteiro dito com honestidade vale mais do que uma história inventada.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ LIGA FINAL ═════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-purple">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">a loja inteira na nuvem: do usuário ao banco e ao painel</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>O tabuleiro completo. As pontes das paradas anteriores continuam lá; faltam as que levam o usuário para dentro, os dados para o banco e as métricas para o painel.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP10" data-cap="cap10" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ PERGUNTAS ═════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-blue">📋</div>
+      <div>
+        <div class="step-title">Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>🟢 básica · 🟡 intermediária · 🔴 avançada/diferencial. As respostas usam a técnica da ponte (conceito, depois "na prática, quando eu...", depois o resultado). <strong>Troque o exemplo pelo seu</strong>; se você não tem um, use a versão "ainda não fiz, mas faria assim".</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> "O que é Docker e por que usar?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Docker empacota a aplicação junto com o que ela precisa (o Java certo, bibliotecas, configuração) numa imagem que roda igual em qualquer máquina. Resolve o 'na minha máquina funciona'. No meu projeto de estudo, depois que coloquei a API num container, um colega subiu ela sem instalar Java, só com Docker."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> "Qual a diferença entre imagem e container?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Imagem é o pacote parado, somente leitura; container é a imagem em execução. É como classe e objeto: de uma imagem eu subo quantos containers quiser. Na prática, eu gero a imagem com docker build e uma tag de versão, e subo com docker run."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> "Container é a mesma coisa que máquina virtual?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Não. A VM tem um sistema operacional inteiro dentro; o container divide o kernel da máquina e leva só a aplicação e as dependências. Por isso é mais leve e sobe em segundos. A VM isola mais. E eles convivem: na nuvem, os nodes que rodam os containers geralmente são VMs."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "Para que serve o Docker Compose?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Para subir vários containers juntos, descritos num YAML, com um comando. Eu uso no ambiente de desenvolvimento: a API e o PostgreSQL no mesmo compose. Um aprendizado: dentro do container, localhost é o próprio container, então a API chama o banco pelo nome do serviço, tipo db:5432."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "Qual a diferença entre Docker e Kubernetes?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Docker cria e roda containers; Kubernetes orquestra muitos containers em várias máquinas. Eu declaro o estado desejado (três réplicas desta imagem) e ele mantém: recria o que cai, distribui, troca versão sem derrubar. Um não substitui o outro. Docker eu usei no meu projeto; Kubernetes eu estudei com o kind no notebook, não em produção."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "Pod, Deployment e Service: o que cada um faz?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"O pod embrulha o container e é descartável. O Deployment diz quantos pods iguais eu quero e de qual imagem, e recria os que caem. Como os pods trocam de IP, o Service dá um endereço fixo e divide os pedidos entre eles, achando os pods pela label. Na prática, eu escrevo os três em YAML e aplico com kubectl apply."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "Liveness ou readiness: qual a diferença?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Liveness pergunta 'está vivo?' e, se falhar, o Kubernetes reinicia o container. Readiness pergunta 'está pronto?' e, se falhar, o pod sai do balanceamento do Service sem ser reiniciado. No Spring eu usaria os endpoints do Actuator, /actuator/health/liveness e /readiness. E eu não colocaria o banco na liveness: banco lento reiniciaria todos os pods de uma vez."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "Onde você guarda a senha do banco?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Nunca no código, no Git ou na imagem. No Kubernetes, configuração vai em ConfigMap e o que é sensível em Secret, entregues como variáveis de ambiente. Mas Secret é só base64, então em produção eu usaria um cofre, como o Key Vault na Azure, com identidade gerenciada para a aplicação ler sem precisar de outra senha. No meu projeto de estudo, a senha vinha de variável de ambiente e o arquivo .env ficava no .gitignore."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span> "Como fazer deploy sem derrubar a aplicação?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Com rolling update, que é o padrão do Deployment: ele sobe um pod da versão nova, espera a readiness passar, tira um antigo e repete. Se a versão nova não fica pronta, a troca para e os antigos continuam atendendo; e dá para voltar com rollout undo. Para funcionar bem, a versão nova precisa conviver com a antiga por uns minutos, inclusive no banco: uma mudança de tabela que quebra a versão anterior derruba o rolling update."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> "IaaS, PaaS e SaaS. Onde entram AKS e App Service?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"IaaS me dá a máquina e eu cuido do resto; PaaS eu entrego a aplicação e a nuvem cuida do servidor; SaaS é o software pronto. App Service é PaaS: eu publico a API e a Azure cuida do servidor. AKS é Kubernetes gerenciado: a Azure opera o control plane e eu cuido dos deployments. Para uma API só eu começaria pelo App Service; AKS faz sentido quando há muitos serviços. Não usei Azure em produção; esse é o mapa que estudei."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> "O que é observabilidade? É o mesmo que monitoramento?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"Monitoramento checa o que eu já sei que pode dar errado e me avisa. Observabilidade é conseguir entender o que está acontecendo, inclusive o inesperado, olhando o que o sistema emite: métricas, traces e logs. Métrica diz quanto, trace diz onde, log diz por quê. No meu projeto, comecei pelo Actuator com Prometheus e Grafana."</em></p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span> "O que é correlation id? E traceId?"</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p><em>"É um identificador único que nasce na entrada da requisição e viaja em todas as chamadas e em todas as linhas de log. Com ele eu junto os logs de uma mesma operação espalhada por vários serviços. Num projeto de estudo eu fiz um filtro no Spring que lê ou cria o id e coloca no MDC, com remove no finally. Com OpenTelemetry, o traceId faz esse papel e vai no cabeçalho traceparent automaticamente."</em></p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ REVISÃO ═════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-main">🃏</div>
+      <div>
+        <div class="step-title">Revisão relâmpago</div>
+        <div class="step-sub">toque para virar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Imagem × container?</div><div class="flip-v">Imagem: o pacote parado, somente leitura (a fôrma). Container: a imagem rodando (o bolo). Como classe e objeto.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que localhost falha no Compose?</div><div class="flip-v">Cada container tem o seu localhost. A API acha o banco pelo nome do serviço: <code>db:5432</code>.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que o Deployment garante?</div><div class="flip-v">O estado desejado: N réplicas de uma imagem. Pod caiu? Ele cria outro (self-healing).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que existe o Service?</div><div class="flip-v">Pods são descartáveis e trocam de IP. O Service dá um endereço fixo e acha os pods pela label.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Liveness × readiness?</div><div class="flip-v">Liveness falhou: reinicia. Readiness falhou: sai do balanceamento até ficar pronto.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Secret é seguro?</div><div class="flip-v">É só base64 por padrão. Controle de acesso, criptografia no cluster e, na nuvem, um cofre (Key Vault).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">AKS × App Service?</div><div class="flip-v">AKS: Kubernetes gerenciado, para muitos serviços. App Service: PaaS que roda uma API sem cluster.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Os 3 pilares em uma frase?</div><div class="flip-v">Métrica diz quanto, trace diz onde, log diz por quê. E a média mente: olhe o p95.</div></div></button>
+      </div>
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> conte a viagem da sua API do código até o usuário: Dockerfile, imagem, registry, Deployment, pods, Service, Ingress. Termine dizendo como você saberia que ela ficou lenta.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p><em>"Eu gero o jar e o Dockerfile monta a imagem com o Java 17. O pipeline publica a imagem com uma tag de versão no registry, o ACR no caso da Azure. O Deployment diz 'três réplicas dessa imagem', e o Kubernetes cria os pods, recria os que caem e troca versão com rolling update, esperando a readiness. O Service dá um endereço fixo na frente dos pods e o Ingress recebe o usuário de fora pelo /api. Para saber se ficou lenta, a API expõe métricas pelo Actuator, o Prometheus coleta e um alerta no p95 me avisa; aí eu uso trace e logs para achar a causa."</em></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ═════════════ CHECKLIST ═════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-green">✅</div>
+      <div>
+        <div class="step-title">Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue dizer em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap10">
+        <li><label><input type="checkbox"> Sei explicar o problema que o container resolve e a diferença entre container e máquina virtual.</label></li>
+        <li><label><input type="checkbox"> Sei explicar imagem × container e ler um Dockerfile simples de uma API Spring.</label></li>
+        <li><label><input type="checkbox"> Sei explicar para que serve o Docker Compose e por que localhost não funciona entre containers.</label></li>
+        <li><label><input type="checkbox"> Sei explicar pod, Deployment, réplicas e self-healing com o exemplo de um pod caindo.</label></li>
+        <li><label><input type="checkbox"> Sei explicar Service, Ingress, ConfigMap e Secret, e por que Secret não é criptografia.</label></li>
+        <li><label><input type="checkbox"> Sei responder liveness × readiness e como o rolling update troca a versão sem derrubar a API.</label></li>
+        <li><label><input type="checkbox"> Sei explicar IaaS, PaaS e SaaS e onde AKS, App Service, ACR, Azure SQL, Cosmos DB e Key Vault aparecem.</label></li>
+        <li><label><input type="checkbox"> Sei explicar os três pilares da observabilidade com um exemplo de log estruturado, métrica e trace.</label></li>
+        <li><label><input type="checkbox"> Sei responder "a API ficou lenta em produção" com um roteiro: medir, o que mudou, estancar, onde, por quê, prevenir.</label></li>
+        <li><label><input type="checkbox"> Sei dizer com honestidade em qual degrau estou em Kubernetes, Azure e observabilidade, sem inventar experiência.</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../09-git-testes-qualidade-cicd/index.html"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 09 · Git, testes, qualidade e CI/CD</span></a>
+    <a class="next" href="../11-ia-ponta-a-ponta-simulado/index.html"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 11 · IA, visão de ponta a ponta e simulado final</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga10.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

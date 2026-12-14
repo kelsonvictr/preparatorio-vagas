@@ -1,0 +1,409 @@
+{
+  "tipo": "pecas",
+  "capitulo": "03-spring-boot-apis-rest",
+  "titulo": "A API Spring, peça por peça",
+  "falas": [
+    {
+      "quem": "LLM",
+      "texto": "Uma API Spring tem poucas peças. Vamos montar uma, peça por peça, seguindo um pedido de verdade."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Tudo começa na tela, feita em Angular. O usuário clica em Produtos."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E pra onde vai esse clique?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Vira uma requisição agá tê tê pê, que chega no Controller, a porta de entrada da API.",
+      "legenda": "Vira uma requisição HTTP, que chega no Controller, a porta de entrada da API."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O Controller não decide nada. Ele recebe o pedido, confere o formato e passa a bola."
+    },
+    {
+      "quem": "LIA",
+      "texto": "Confere como? E se o nome do produto vier vazio?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "O que entra pela porta é um DTO, um record com as regras de formato. Nome vazio? Volta um quatrocentos na hora.",
+      "legenda": "O que entra pela porta é um DTO, um record com as regras de formato. Nome vazio? Volta um 400 na hora."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Com o formato certo, o Controller chama o Service. É aqui que mora a regra de negócio."
+    },
+    {
+      "quem": "BETO",
+      "texto": "Então eu escrevo o ésse quê éle direto no Service?",
+      "legenda": "Então eu escrevo o SQL direto no Service?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Não! O Service pede ao Repository. Com Spring Data, ele é só uma interface, e o Spring escreve o ésse quê éle por você.",
+      "legenda": "Não! O Service pede ao Repository. Com Spring Data, ele é só uma interface, e o Spring escreve o SQL por você."
+    },
+    {
+      "quem": "LLM",
+      "texto": "O Repository conversa com o banco, aqui um Póstgres, usando jota pê á.",
+      "legenda": "O Repository conversa com o banco, aqui um PostgreSQL, usando JPA."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Os dados voltam pelo mesmo caminho, viram DTO de novo e chegam na tela como jêison, com status duzentos.",
+      "legenda": "Os dados voltam pelo mesmo caminho, viram DTO de novo e chegam na tela como JSON, com status 200."
+    },
+    {
+      "quem": "LIA",
+      "texto": "E se o produto não existir?"
+    },
+    {
+      "quem": "BETO",
+      "texto": "Aí estoura uma exceção e o usuário vê um erro feio de quinhentos?",
+      "legenda": "Aí estoura uma exceção e o usuário vê um erro feio de 500?"
+    },
+    {
+      "quem": "LLM",
+      "texto": "Não se tiver o Advice. Ele pega a exceção num lugar só e devolve um quatrocentos e quatro bem explicado.",
+      "legenda": "Não se tiver o Advice. Ele pega a exceção num lugar só e devolve um 404 bem explicado."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Recapitulando: tela, Controller, DTO, Service, Repository e banco. E o Advice cuidando dos erros."
+    },
+    {
+      "quem": "LLM",
+      "texto": "Na entrevista, conte essa viagem em ordem, com um exemplo seu. Isso mostra que você enxerga o sistema inteiro."
+    }
+  ],
+  "pecas": [
+    {
+      "id": "front",
+      "nome": "Angular",
+      "sub": "a tela",
+      "forma": "tela",
+      "cor": "#dd0031",
+      "x": -6,
+      "z": 0.5,
+      "em": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "ctrl",
+      "nome": "Controller",
+      "sub": "a porta de entrada",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": -3,
+      "z": -1.5,
+      "em": [
+        4,
+        10
+      ]
+    },
+    {
+      "id": "dto",
+      "nome": "DTO",
+      "sub": "record com as regras",
+      "forma": "placa",
+      "cor": "#f89820",
+      "x": -3,
+      "z": 2.5,
+      "em": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "service",
+      "nome": "Service",
+      "sub": "a regra de negócio",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 0,
+      "z": -1.5,
+      "em": [
+        8,
+        8
+      ]
+    },
+    {
+      "id": "repo",
+      "nome": "Repository",
+      "sub": "interface Spring Data",
+      "forma": "caixa",
+      "cor": "#6db33f",
+      "x": 3,
+      "z": -1.5,
+      "em": [
+        10,
+        5
+      ]
+    },
+    {
+      "id": "banco",
+      "nome": "PostgreSQL",
+      "sub": "guarda os dados",
+      "forma": "cilindro",
+      "cor": "#336791",
+      "x": 6,
+      "z": 0.5,
+      "em": [
+        11,
+        8
+      ]
+    },
+    {
+      "id": "advice",
+      "nome": "Advice",
+      "sub": "os erros num lugar só",
+      "forma": "placa",
+      "cor": "#b13e53",
+      "x": 0.5,
+      "z": 2.5,
+      "em": [
+        15,
+        4
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "front",
+      "para": "ctrl",
+      "rotulo": "HTTP + JSON",
+      "em": [
+        4,
+        12
+      ]
+    },
+    {
+      "de": "dto",
+      "para": "ctrl",
+      "rotulo": "@Valid",
+      "em": [
+        7,
+        9
+      ]
+    },
+    {
+      "de": "ctrl",
+      "para": "service",
+      "rotulo": "chamada de método",
+      "em": [
+        8,
+        9
+      ]
+    },
+    {
+      "de": "service",
+      "para": "repo",
+      "rotulo": "interface",
+      "em": [
+        10,
+        13
+      ]
+    },
+    {
+      "de": "repo",
+      "para": "banco",
+      "rotulo": "SQL via JPA",
+      "em": [
+        11,
+        9
+      ]
+    },
+    {
+      "de": "service",
+      "para": "advice",
+      "rotulo": "exceção",
+      "em": [
+        15,
+        8
+      ]
+    }
+  ],
+  "pacotes": [
+    {
+      "de": "front",
+      "para": "ctrl",
+      "texto": "GET /produtos",
+      "em": [
+        4,
+        11
+      ]
+    },
+    {
+      "de": "ctrl",
+      "para": "service",
+      "texto": "listar()",
+      "em": [
+        8,
+        10
+      ]
+    },
+    {
+      "de": "repo",
+      "para": "banco",
+      "texto": "SELECT",
+      "em": [
+        11,
+        10
+      ]
+    },
+    {
+      "de": "ctrl",
+      "para": "front",
+      "texto": "200 OK · JSON",
+      "em": [
+        12,
+        13
+      ]
+    },
+    {
+      "de": "advice",
+      "para": "front",
+      "texto": "404 · JSON",
+      "em": [
+        15,
+        15
+      ]
+    }
+  ],
+  "destaques": [
+    {
+      "peca": "ctrl",
+      "em": [
+        5,
+        1
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "dto",
+      "em": [
+        7,
+        16
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "service",
+      "em": [
+        8,
+        12
+      ],
+      "tipo": "brilho"
+    },
+    {
+      "peca": "service",
+      "em": [
+        14,
+        1
+      ],
+      "tipo": "erro"
+    },
+    {
+      "peca": "advice",
+      "em": [
+        15,
+        18
+      ],
+      "tipo": "ok"
+    },
+    {
+      "peca": "front",
+      "em": [
+        16,
+        1
+      ],
+      "tipo": "ok"
+    }
+  ],
+  "titulos": [
+    {
+      "em": [
+        5,
+        12
+      ],
+      "texto": "Esse é o Controller",
+      "sub": "a porta de entrada da API"
+    },
+    {
+      "em": [
+        8,
+        14
+      ],
+      "texto": "Esse é o Service",
+      "sub": "onde mora a regra de negócio"
+    },
+    {
+      "em": [
+        10,
+        20
+      ],
+      "texto": "Esse é o Repository",
+      "sub": "o Spring escreve o SQL por você"
+    },
+    {
+      "em": [
+        15,
+        10
+      ],
+      "texto": "Esse é o Advice",
+      "sub": "todos os erros num lugar só"
+    },
+    {
+      "em": [
+        17,
+        4
+      ],
+      "texto": "Conte a viagem em ordem",
+      "sub": "com um exemplo do seu projeto"
+    }
+  ],
+  "editor": [
+    {
+      "em": [
+        5,
+        0
+      ],
+      "arquivo": "ProdutoController.java",
+      "codigo": "@RestController\n@RequestMapping(\"/produtos\")\nclass ProdutoController {\n  @GetMapping\n  List<ProdutoResponse> listar() {"
+    },
+    {
+      "em": [
+        7,
+        0
+      ],
+      "arquivo": "ProdutoRequest.java",
+      "codigo": "record ProdutoRequest(\n    @NotBlank String nome,\n    @Positive BigDecimal preco) {}"
+    },
+    {
+      "em": [
+        10,
+        6
+      ],
+      "arquivo": "ProdutoRepository.java",
+      "codigo": "interface ProdutoRepository\n    extends JpaRepository<Produto, Long> {\n  List<Produto> findByNome(String nome);\n}"
+    },
+    {
+      "em": [
+        15,
+        6
+      ],
+      "arquivo": "TratadorDeErros.java",
+      "codigo": "@RestControllerAdvice\nclass TratadorDeErros {\n  @ExceptionHandler(\n      NaoEncontradoException.class)\n  ProblemDetail naoEncontrado(...) {"
+    }
+  ],
+  "fim": {
+    "titulo": "PARABÉNS!",
+    "sub": "A API Spring, peça por peça"
+  }
+}

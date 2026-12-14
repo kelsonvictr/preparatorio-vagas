@@ -1,0 +1,86 @@
+/* HUD do formato "pecas" (motor de vídeos do Preparatório Vagas).
+   Copiado e adaptado do hud.css dos vídeos "peça por peça" do curso Fullstack (Cap 13b/15). */
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+
+/* Ligaduras SEMPRE desligadas: "->", "!=", ">=" têm que aparecer como foram digitados */
+* { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: #efe3cf; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Nunito", sans-serif; }
+#cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Chips presos a pontos 3D (posição calculada a cada quadro) */
+#rotulos { position: absolute; inset: 0; pointer-events: none; }
+.chip {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px;
+  padding: 10px 22px; border-radius: 999px; background: #ffffff; color: #1f232b;
+  font-weight: 900; font-size: 34px; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 6px 0 rgba(0,0,0,.18), 0 10px 24px rgba(0,0,0,.18); opacity: 0;
+}
+.chip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #2fd38a; flex: none; }
+.chip.amarelo { background: #ffd23f; }
+.chip.amarelo::before { background: #1f232b; }
+.chip.erro { color: #c42235; }
+.chip.erro::before { background: #ff4d5e; }
+.chip.ok { background: #2fd38a; }
+.chip.ok::before { background: #ffffff; }
+.chip.mono { font-family: "JetBrains Mono", Menlo, monospace; font-weight: 800; font-size: 30px; }
+
+/* Editor: o trecho de código sendo digitado */
+#editor {
+  position: absolute; left: 48px; top: 44px; min-width: 700px; max-width: 1000px; border-radius: 18px; overflow: hidden;
+  background: #1b1e26; box-shadow: 0 10px 0 rgba(0,0,0,.2), 0 16px 40px rgba(0,0,0,.25); opacity: 0;
+}
+#editor .barra { display: flex; align-items: center; gap: 8px; padding: 12px 18px; background: #262a35; }
+#editor .barra i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; display: block; }
+#editor .barra i:nth-child(2) { background: #febc2e; }
+#editor .barra i:nth-child(3) { background: #28c840; }
+#editor .barra span { margin-left: 10px; color: #9aa3b5; font-size: 22px; font-weight: 700; white-space: nowrap; }
+#editor-texto {
+  padding: 16px 22px 20px; color: #eef1f7; font: 700 28px/1.32 "JetBrains Mono", Menlo, monospace;
+  white-space: pre; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
+}
+#editor-texto .cursor { display: inline-block; width: 15px; height: 1.05em; vertical-align: -0.15em; background: #ffd23f; margin-left: 2px; }
+#editor-texto .kw { color: #c792ea; }
+#editor-texto .an { color: #ffcb6b; }
+#editor-texto .st { color: #c3e88d; }
+#editor-texto .cm { color: #7f8aa3; }
+
+/* Contador de peças */
+#pecas {
+  position: absolute; right: 48px; top: 48px; padding: 12px 24px; border-radius: 14px; background: #ffffff;
+  color: #1f232b; font-weight: 900; font-size: 28px; letter-spacing: .06em; box-shadow: 0 6px 0 rgba(0,0,0,.18); white-space: nowrap;
+}
+
+/* Título grande (amarelo, inclinado, com contorno) */
+#titulo-peca {
+  position: absolute; left: 60px; right: 60px; top: 200px; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; opacity: 0; transform-origin: 50% 50%;
+}
+#titulo-peca span {
+  display: block; color: #ffd23f; font-weight: 1000; transform: skewX(-10deg);
+  -webkit-text-stroke: 12px #1f232b; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.25);
+  letter-spacing: .01em; text-align: center; white-space: nowrap;
+}
+#titulo-texto { font-size: 124px; line-height: 1.05; }
+#titulo-sub { font-size: 58px; line-height: 1.1; color: #ffffff !important; -webkit-text-stroke-width: 10px !important; }
+
+/* Legenda palavra por palavra */
+#legenda { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; }
+#palavra {
+  display: inline-block; color: #ffffff; font-weight: 1000; font-size: 108px; line-height: 1.05; white-space: nowrap;
+  -webkit-text-stroke: 14px #1f232b; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(0,0,0,.25);
+  transform-origin: 50% 80%;
+}
+#palavra.kw { color: #ffd23f; }
+
+/* Cartão final */
+#fim {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: radial-gradient(circle at 50% 45%, rgba(250,244,234,.96), rgba(239,227,207,.99)); opacity: 0;
+}
+#fim img { width: 520px; }
+#fim h1 { color: #1f232b; font-weight: 1000; font-size: 112px; line-height: 1.05; text-align: center; padding: 0 80px; }
+#fim h1 em { font-style: normal; color: #ffd23f; -webkit-text-stroke: 10px #1f232b; paint-order: stroke fill; }
+#fim p { color: #4a5160; font-weight: 800; font-size: 40px; text-align: center; }

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Java 17 do zero para entrevista: JVM, orientação a objetos, String, records, switch moderno, coleções, HashMap por dentro, lambdas, Streams, exceções e Optional, com respostas prontas para falar.">
+<title>Cap 02 · Java 17 moderno | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas (regra do workspace): vem antes de qualquer outra regra de pre/code */
+  pre, code, .mono, .nivel{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  .duas-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .duas-col > div{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:.9rem}
+  .duas-col h4{margin:0 0 8px;font-size:.95rem;color:var(--accent5)}
+  .duas-col ul{margin:0;padding-left:18px;color:var(--text-dim)}
+  .duas-col li{margin:4px 0}
+  @media(max-width:640px){.duas-col{grid-template-columns:1fr}}
+  .nivel{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(255,255,255,.07)}
+  .lts-sim{color:var(--accent7);font-weight:900}
+  .analise-video{margin-top:16px}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>☕ Cap 02 · Java 17 moderno</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('porque')"><span class="dot" style="background:var(--accent2)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('jvm')"><span class="dot" style="background:var(--accent4)"></span> Do .java à JVM</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent6)"></span> Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('lts')"><span class="dot" style="background:var(--accent5)"></span> Por que Java 17 (LTS)</a>
+    <a class="sidebar-link" onclick="goTo('oo')"><span class="dot" style="background:var(--accent7)"></span> Classe, objeto, encapsulamento</a>
+    <a class="sidebar-link" onclick="goTo('oo-contratos')"><span class="dot" style="background:var(--accent3)"></span> Herança, interface, polimorfismo</a>
+    <a class="sidebar-link" onclick="goTo('tipos')"><span class="dot" style="background:var(--accent)"></span> Tipos, var e String</a>
+    <a class="sidebar-link" onclick="goTo('pecas')"><span class="dot" style="background:var(--accent6)"></span> O quadro inteiro (vídeo 3D)</a>
+    <a class="sidebar-link" onclick="goTo('records')"><span class="dot" style="background:var(--accent5)"></span> Records</a>
+    <a class="sidebar-link" onclick="goTo('switch')"><span class="dot" style="background:var(--accent4)"></span> switch, instanceof e sealed</a>
+    <a class="sidebar-link" onclick="goTo('colecoes')"><span class="dot" style="background:var(--accent7)"></span> Coleções e HashMap</a>
+    <a class="sidebar-link" onclick="goTo('lambdas')"><span class="dot" style="background:var(--accent3)"></span> Lambdas e Streams</a>
+    <a class="sidebar-link" onclick="goTo('excecoes')"><span class="dot" style="background:var(--accent2)"></span> Exceções</a>
+    <a class="sidebar-link" onclick="goTo('optional')"><span class="dot" style="background:var(--accent5)"></span> Optional</a>
+    <a class="sidebar-link" onclick="goTo('imutabilidade')"><span class="dot" style="background:var(--accent)"></span> Imutabilidade</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent6)"></span> Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent5)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent6)"></span> Liga Pontos · final</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent7)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">☕ 🎤 🚀</div>
+  <span class="hero-badge">Cap 02 · Preparatório Vagas</span>
+  <h1>Java 17 moderno</h1>
+  <p class="subtitle">Do arquivo que você digita até a memória da JVM: os fundamentos e os recursos novos que o entrevistador espera que você explique com as suas palavras.</p>
+  <div class="vaga-pede"><span>Java 17</span><span>Orientação a objetos</span><span>Collections</span><span>Lambdas e Streams</span><span>Exceções</span><span class="dif">Java 21 (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>O caminho:</strong> você escreve <code>.java</code> → o <code>javac</code> (do JDK) gera bytecode <code>.class</code> → a <strong>JVM</strong> executa em qualquer sistema.</li>
+      <li><strong>Java 17 é LTS</strong> (suporte longo): por isso empresas param nele e as vagas pedem ele.</li>
+      <li><strong>Objetos:</strong> compare com <code>equals</code>, não com <code>==</code>. E quem sobrescreve <code>equals</code> sobrescreve <code>hashCode</code>.</li>
+      <li><strong>record</strong> = classe de dados imutável em uma linha. Ótimo para DTO; não serve para entidade JPA.</li>
+      <li><strong>Coleções:</strong> List (ordem, repetidos), Set (sem repetidos), Map (chave e valor). HashMap acha a chave pelo hashCode.</li>
+      <li><strong>Streams</strong> = esteira: <code>filter</code>, depois <code>map</code>, depois <code>toList</code>. <strong>Optional</strong> = retorno que pode vir vazio.</li>
+      <li><strong>Exceções:</strong> checked o compilador obriga a tratar; unchecked (RuntimeException) não.</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════ 1. POR QUE CAI ══════════════ -->
+  <section class="step-section" id="porque">
+    <div class="step-header">
+      <div class="step-number sn-red">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o entrevistador não quer decoreba de versão</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Numa vaga Full Stack Java, o Java é a fundação de tudo: o Spring Boot (Cap 03), a arquitetura (Cap 04) e o acesso ao banco (Cap 05) são Java por baixo. Então as primeiras perguntas técnicas costumam ser de linguagem. Elas são curtas, mas revelam muito.</p>
+      <p>O que o entrevistador quer descobrir com elas:</p>
+      <ul>
+        <li><strong>Você entende o que acontece por baixo?</strong> Saber por que <code>==</code> falha com String ou por que o HashMap precisa do <code>hashCode</code> mostra que você não programa por tentativa e erro.</li>
+        <li><strong>Você escreve Java de hoje ou de 2010?</strong> Usar record, switch novo, Streams e Optional sinaliza que você acompanha a linguagem.</li>
+        <li><strong>Você sabe quando NÃO usar?</strong> "Record não serve para entidade JPA", "Optional não é campo de classe". Limite é sinal de quem já usou de verdade.</li>
+      </ul>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Ao longo do capítulo, cada conceito termina com um <strong>🎤 "fale assim"</strong>. Ele usa a <strong>técnica da ponte</strong> (Cap 01): conceito em uma frase → "na prática, quando eu..." → resultado. Troque o exemplo pelo <strong>seu</strong> projeto de estudo. Se você ainda não usou algo, diga isso e explique como faria. Nunca invente experiência.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 2. JVM ══════════════ -->
+  <section class="step-section" id="jvm">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">Do .java à JVM: JDK, JRE e JVM</div>
+        <div class="step-sub">a viagem que todo programa Java faz</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o livro traduzido para "esperanto"</div>
+        <p>Imagine uma escritora que quer ser lida no Brasil, no Japão e na Alemanha. Em vez de traduzir o livro para cada idioma, ela traduz <strong>uma vez</strong> para uma língua intermediária. Em cada país existe um <strong>intérprete local</strong> que lê essa língua intermediária e conta a história no idioma de lá.</p>
+        <p>No Java: o livro é o seu código, a língua intermediária é o <strong>bytecode</strong> e o intérprete local é a <strong>JVM</strong> instalada em cada máquina.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 As três siglas, uma de cada vez</div>
+        <p><strong>JVM (Java Virtual Machine, máquina virtual Java):</strong> o programa que <em>executa</em> o bytecode. Existe uma JVM para Windows, outra para Linux, outra para macOS. É ela que faz o mesmo arquivo rodar em todo lugar.</p>
+        <p><strong>JRE (Java Runtime Environment, ambiente de execução):</strong> a JVM + as bibliotecas padrão (<code>java.util</code>, <code>java.io</code>...). É o necessário para <em>rodar</em>, sem nada para compilar.</p>
+        <p><strong>JDK (Java Development Kit, kit de desenvolvimento):</strong> tudo do JRE + as ferramentas do dev, principalmente o <code>javac</code> (o compilador). É o que você instala na sua máquina.</p>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Uma forma de guardar: <strong>JDK ⊃ JRE ⊃ JVM</strong> (um dentro do outro, como bonecas russas). Nas versões modernas, a Oracle parou de distribuir o JRE separado; na prática você instala o JDK (Oracle, Eclipse Temurin, Amazon Corretto...), e algumas distribuições ainda oferecem um pacote só de JRE para servidores.</div></div>
+
+      <p><strong>O mecanismo, em passos:</strong></p>
+      <ol>
+        <li>Você escreve <code>Produto.java</code>: texto comum, para gente ler.</li>
+        <li>O <code>javac</code> confere o código (sintaxe, tipos) e, se estiver tudo certo, gera <code>Produto.class</code>: o <strong>bytecode</strong>.</li>
+        <li>O comando <code>java</code> sobe a JVM, que <strong>carrega</strong> o <code>.class</code>, verifica e começa a executar instrução por instrução.</li>
+        <li>Os trechos que rodam muitas vezes são compilados pelo <strong>JIT</strong> (Just-In-Time, "na hora certa") para código nativo do processador. Por isso a aplicação Java fica mais rápida depois de "aquecer".</li>
+      </ol>
+
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> javac Produto.java<br><span class="prompt">$</span> ls<br><span class="out">Produto.class  Produto.java</span><br><span class="prompt">$</span> java Produto<br><span class="out">Mouse custa R$ 80.00</span></div>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A viagem do Produto.java">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="11" data-y="28" data-brilha="1">🧑‍💻<b>Você</b><small>escreve</small></div>
+          <div class="ator caixa" data-x="36" data-y="28" data-brilha="2">🛠️<b>javac</b><small>compilador (JDK)</small></div>
+          <div class="ator caixa" data-x="62" data-y="28" data-passos="4-7" data-brilha="4,6">☕<b>JVM</b><small>executa</small></div>
+          <div class="ator caixa" data-x="89" data-y="16" data-passos="5-7">🪟<b>Windows</b></div>
+          <div class="ator caixa" data-x="89" data-y="48" data-passos="5-7" data-treme="7">🐧<b>Linux</b></div>
+          <div class="ator caixa" data-x="89" data-y="80" data-passos="5-6">🍎<b>macOS</b></div>
+          <div class="ator pacote" data-x="11" data-y="62" data-passos="1-2" data-pos="2:36,62">Produto.java</div>
+          <div class="ator pacote azul" data-x="36" data-y="62" data-passos="3-6" data-pos="4:62,62">Produto.class</div>
+          <div class="ator pacote vermelho" data-x="62" data-y="62" data-passos="7">.class do Java 21</div>
+          <div class="ator rotulo" data-x="40" data-y="88" data-passos="3,6" data-troca="6:JIT: trecho que roda muito vira código nativo">bytecode: a língua da JVM, não do Windows</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Você escreve <b>Produto.java</b>. É só texto: o processador não entende uma linha disso.</li>
+          <li>O <b>javac</b> lê o arquivo e confere tudo. Faltou um ponto e vírgula? Ele para e mostra a linha do erro.</li>
+          <li>Código certo: sai o <b>Produto.class</b>, com o <b>bytecode</b>. Ele não é de nenhum sistema operacional.</li>
+          <li>O comando <code>java</code> liga a <b>JVM</b>, que carrega o <code>.class</code> e verifica se ele é confiável antes de executar.</li>
+          <li>O mesmo <code>.class</code> roda no Windows, no Linux e no macOS: cada máquina tem a <b>sua</b> JVM. "Compile uma vez, rode em qualquer lugar."</li>
+          <li>Enquanto roda, o <b>JIT</b> percebe os trechos mais usados e os compila para código nativo. É o "aquecimento" da aplicação.</li>
+          <li>Erro previsível: você compilou com o JDK 21 e o servidor tem Java 17. A JVM 17 não lê bytecode mais novo e recusa com <b>UnsupportedClassVersionError</b>.</li>
+        </ol>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro que todo mundo encontra um dia.</strong> Compilou numa versão mais nova do que a JVM que vai rodar:
+        <div class="terminal" style="margin-top:10px">
+          <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal do servidor (Java 17)</span></div>
+          <div class="terminal-body"><span class="prompt">$</span> java -jar loja.jar<br><span class="out">Error: LinkageError occurred while loading main class Produto<br>  java.lang.UnsupportedClassVersionError: Produto has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0</span></div>
+        </div>
+        Leitura: <strong>65</strong> é o número do bytecode do Java 21; <strong>61</strong> é o do Java 17. Solução: compilar para a versão do servidor (no Maven, <code>&lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;</code>) ou atualizar a JVM de lá.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada peça ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="A JVM executa o bytecode; existe uma para cada sistema.">JVM</li>
+          <li data-par="b" data-porque="O JDK é o kit do dev: tem o javac e também a JVM.">JDK</li>
+          <li data-par="c" data-porque="O JRE é a parte de rodar: JVM + bibliotecas, sem compilador.">JRE</li>
+          <li data-par="d" data-porque="O javac transforma .java em .class e barra erros de compilação.">javac</li>
+          <li data-par="e" data-porque="Bytecode é a língua intermediária que qualquer JVM entende.">bytecode (.class)</li>
+          <li data-par="f" data-porque="O JIT compila os trechos quentes para código nativo durante a execução.">JIT</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">executa o programa na máquina</li>
+          <li data-par="b">o que o dev instala para criar programas</li>
+          <li data-par="c">só o necessário para rodar, sem compilador</li>
+          <li data-par="d">confere o código e traduz para bytecode</li>
+          <li data-par="e">o arquivo que roda igual em qualquer sistema</li>
+          <li data-par="f">acelera o que roda muito, gerando código nativo</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O JDK é o kit de desenvolvimento: tem o compilador javac e a JVM. O javac transforma o .java em bytecode, e a JVM executa esse bytecode em qualquer sistema. Na prática, no meu projeto de estudo eu já tive o erro UnsupportedClassVersionError ao rodar com um Java mais antigo do que o que compilou; foi aí que entendi que eu precisava fixar a versão 17 no pom.xml.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> resposta curta, na ordem certa (kit → compilador → bytecode → JVM), e fecha com uma situação real. Se você nunca teve esse erro, troque por "eu fixo a versão no pom para o build e o servidor rodarem a mesma". Não invente o tropeço.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"JVM é a Java Virtual Machine, JRE é o Java Runtime Environment e JDK é o Java Development Kit." (Só expandiu as siglas. O entrevistador continua sem saber se você entende o que cada uma faz.)</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O servidor de produção só precisa <strong>rodar</strong> o seu <code>.jar</code>, nunca compilar. O que precisa existir lá, no mínimo?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O código-fonte .java e o javac</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Uma JVM com as bibliotecas padrão (um runtime, como o JRE)</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nada: o .class já é código de máquina</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Para rodar basta o runtime (JVM + bibliotecas). O .class é bytecode, não código de máquina: sem JVM ele não roda. Na prática muita gente instala o JDK inteiro mesmo assim, e em containers usa-se uma imagem só com o runtime."></div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> explique para o entrevistador a diferença entre JDK, JRE e JVM e o caminho do <code>.java</code> até a execução. Sem ler.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Eu escrevo o código em arquivos .java. O javac, que vem no JDK, compila esse texto para bytecode, nos arquivos .class. O bytecode não é de nenhum sistema: quem executa é a JVM, e existe uma JVM para cada sistema operacional. Por isso o mesmo .jar roda no meu notebook e num servidor Linux. O JRE é a JVM mais as bibliotecas, só para rodar; o JDK é o JRE mais as ferramentas de desenvolvimento. Durante a execução, o JIT compila os trechos mais usados para código nativo, e o Garbage Collector libera a memória dos objetos que ninguém usa mais."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 3. LIGA PONTOS 1 ══════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-purple">3</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · parada 1</div>
+        <div class="step-sub">ligue as primeiras peças da viagem</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (o código, o compilador, a JVM, a memória) responde com segurança até perguntas que nunca viu, porque raciocina pelo caminho em vez de lembrar de uma frase decorada. Aqui você monta esse caminho com as mãos.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP02" data-cap="cap02" data-so="dev-fonte,fonte-javac,javac-bytecode"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 4. LTS ══════════════ -->
+  <section class="step-section" id="lts">
+    <div class="step-header">
+      <div class="step-number sn-yellow">4</div>
+      <div>
+        <div class="step-title">Por que a vaga pede Java 17</div>
+        <div class="step-sub">LTS: a versão em que as empresas param</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o celular com atualização garantida</div>
+        <p>Quem compra celular para a empresa inteira não troca de modelo a cada seis meses. Escolhe um modelo com <strong>atualização de segurança garantida por anos</strong> e fica nele. Só troca quando um novo modelo "de longa duração" sai e vale a pena migrar.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é LTS</div>
+        <p>O Java lança uma versão nova <strong>a cada seis meses</strong>. A maioria recebe correções só até a próxima sair. Algumas são <strong>LTS (Long-Term Support, suporte de longo prazo)</strong>: recebem correções de segurança por muitos anos. Empresas rodam sistemas em LTS: <strong>8, 11, 17, 21 e 25</strong>. O 17 (setembro de 2021) juntou tudo o que apareceu do 12 ao 17, e é por isso que tantas vagas citam "Java 17+".</p>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Versão</th><th>Ano</th><th>LTS?</th><th>O que trouxe que você usa neste capítulo</th></tr>
+        <tr><td>8</td><td>2014</td><td class="lts-sim">sim</td><td>lambdas, Streams, Optional</td></tr>
+        <tr><td>9 e 10</td><td>2017–18</td><td>não</td><td><code>List.of(...)</code> (9), <code>var</code> (10)</td></tr>
+        <tr><td>11</td><td>2018</td><td class="lts-sim">sim</td><td>métodos novos de String, como <code>isBlank()</code></td></tr>
+        <tr><td>14 a 16</td><td>2020–21</td><td>não</td><td>switch expressions (14), text blocks (15), records e pattern matching no <code>instanceof</code> (16)</td></tr>
+        <tr><td><strong>17</strong></td><td><strong>2021</strong></td><td class="lts-sim">sim</td><td><strong>sealed classes</strong> + tudo acima, estável e com suporte longo</td></tr>
+        <tr><td>21</td><td>2023</td><td class="lts-sim">sim</td><td>virtual threads, pattern matching no switch (diferencial)</td></tr>
+      </table></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Ninguém espera que você decore a tabela. O que vale é a frase: <em>"eu uso recursos do Java moderno, como records e switch expressions, e entendo por que as empresas ficam em versões LTS"</em>. Se perguntarem do 21, cite <strong>virtual threads</strong> em uma frase: threads leves gerenciadas pela JVM, que deixam uma aplicação atender muito mais requisições que ficam esperando banco ou rede.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 5. OO BASE ══════════════ -->
+  <section class="step-section" id="oo">
+    <div class="step-header">
+      <div class="step-number sn-green">5</div>
+      <div>
+        <div class="step-title">Classe, objeto e encapsulamento</div>
+        <div class="step-sub">a orientação a objetos do zero</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a forma de bolo e o caixa eletrônico</div>
+        <p>A <strong>forma</strong> define o formato; cada <strong>bolo</strong> que sai dela é uma coisa real, com seu próprio recheio. Uma forma, muitos bolos.</p>
+        <p>Já o <strong>caixa eletrônico</strong> não deixa você abrir a gaveta de dinheiro: você só usa os botões (sacar, depositar), e ele confere as regras antes. O dinheiro está protegido lá dentro.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Os três termos</div>
+        <p><strong>Classe</strong> é a forma: descreve que dados (atributos) e que comportamentos (métodos) algo tem. <strong>Objeto</strong> é o bolo: uma instância criada com <code>new</code>, com seus próprios valores. <strong>Encapsulamento</strong> é o caixa eletrônico: os dados ficam <code>private</code> e só mudam por métodos que aplicam as regras.</p>
+        <p>Onde a analogia falha: a forma de bolo não guarda nada, mas uma classe pode ter coisas <code>static</code>, que pertencem à classe e não a cada objeto.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ContaBancaria.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">ContaBancaria</span> {
+    <span class="kw">private</span> <span class="tp">BigDecimal</span> saldo <span class="op">=</span> <span class="tp">BigDecimal</span>.ZERO;   <span class="cm">// ninguém de fora mexe direto</span>
+
+    <span class="kw">public void</span> <span class="fn">depositar</span>(<span class="tp">BigDecimal</span> valor) {
+        <span class="kw">if</span> (valor.<span class="fn">signum</span>() <span class="op">&lt;=</span> <span class="num">0</span>) {                <span class="cm">// a regra mora aqui dentro</span>
+            <span class="kw">throw new</span> <span class="tp">IllegalArgumentException</span>(<span class="st">"Depósito precisa ser positivo"</span>);
+        }
+        saldo <span class="op">=</span> saldo.<span class="fn">add</span>(valor);
+    }
+
+    <span class="kw">public</span> <span class="tp">BigDecimal</span> <span class="fn">getSaldo</span>() { <span class="kw">return</span> saldo; }   <span class="cm">// leitura liberada</span>
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">usando a classe</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">ContaBancaria</span> conta <span class="op">=</span> <span class="kw">new</span> <span class="tp">ContaBancaria</span>();   <span class="cm">// um objeto criado a partir da classe</span>
+conta.<span class="fn">depositar</span>(<span class="kw">new</span> <span class="tp">BigDecimal</span>(<span class="st">"50.00"</span>));
+conta.saldo <span class="op">=</span> <span class="kw">new</span> <span class="tp">BigDecimal</span>(<span class="st">"1000000"</span>);  <span class="cm">// ❌ não compila: saldo has private access</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Por que <code>BigDecimal</code> e não <code>double</code> para dinheiro? Porque <code>double</code> guarda números em binário e erra centavos: <code>0.1 + 0.2</code> dá <code>0.30000000000000004</code>. Comentar isso sem ser perguntado é um ponto a seu favor.</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Armadilha:</strong> gerar getter <strong>e setter</strong> para todo atributo, no automático, desfaz o encapsulamento. Se existe <code>setSaldo(qualquerValor)</code>, a regra do depósito pode ser pulada. Encapsular é expor <em>operações com regra</em>, não variáveis com outro nome.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Encapsulamento é esconder o estado e só deixar mudar por métodos que garantem as regras. No projeto de estudo de uma conta bancária, eu deixei o saldo private e criei depositar e sacar com as validações; assim nenhum lugar do código consegue deixar o saldo negativo sem passar pela regra.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> não para em "é usar private". Mostra o <em>porquê</em> (proteger uma regra) com um exemplo que o entrevistador visualiza na hora.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 6. OO CONTRATOS ══════════════ -->
+  <section class="step-section" id="oo-contratos">
+    <div class="step-header">
+      <div class="step-number sn-mint">6</div>
+      <div>
+        <div class="step-title">Herança × composição, interface × classe abstrata, polimorfismo</div>
+        <div class="step-sub">como as classes se relacionam</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a tomada na parede</div>
+        <p>A tomada é um <strong>contrato</strong>: "encaixe dois pinos assim e você recebe energia". Ela não sabe se vai ligar um abajur, uma geladeira ou um carregador. Qualquer aparelho que respeite o formato funciona, e você troca um pelo outro sem mexer na parede.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Quatro ideias, na ordem</div>
+        <p><strong>Interface</strong> é a tomada: diz <em>o que</em> precisa existir (métodos), sem dizer <em>como</em>. Uma classe pode implementar várias interfaces.</p>
+        <p><strong>Polimorfismo</strong> ("muitas formas") é ligar qualquer aparelho na mesma tomada: o código chama <code>notificador.enviar(...)</code> e, na hora de rodar, o Java executa a versão do objeto real (e-mail ou SMS).</p>
+        <p><strong>Herança</strong> (<code>extends</code>) é a relação "<strong>é um</strong>": a classe filha recebe tudo da mãe. Só se herda de <strong>uma</strong> classe.</p>
+        <p><strong>Composição</strong> é a relação "<strong>tem um</strong>": a classe guarda outro objeto num atributo e usa o que precisa dele. É mais flexível, e por isso a regra prática é: <em>prefira composição à herança</em>.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">PedidoService.java</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public interface</span> <span class="tp">Notificador</span> {                  <span class="cm">// o contrato: "sei notificar"</span>
+    <span class="kw">void</span> <span class="fn">enviar</span>(<span class="tp">String</span> mensagem);
+}
+<span class="kw">public class</span> <span class="tp">NotificadorEmail</span> <span class="kw">implements</span> <span class="tp">Notificador</span> {
+    <span class="kw">public void</span> <span class="fn">enviar</span>(<span class="tp">String</span> mensagem) { <span class="cm">/* manda e-mail */</span> }
+}
+<span class="kw">public class</span> <span class="tp">PedidoService</span> {
+    <span class="kw">private final</span> <span class="tp">Notificador</span> notificador;      <span class="cm">// composição: o service TEM um notificador</span>
+
+    <span class="kw">public</span> <span class="fn">PedidoService</span>(<span class="tp">Notificador</span> notificador) { <span class="kw">this</span>.notificador <span class="op">=</span> notificador; }
+
+    <span class="kw">public void</span> <span class="fn">finalizar</span>() {
+        notificador.<span class="fn">enviar</span>(<span class="st">"Pedido confirmado!"</span>); <span class="cm">// polimorfismo: e-mail? SMS? tanto faz</span>
+    }
+}</pre>
+      </div>
+      <p>Repare: amanhã você cria <code>NotificadorSms</code> e passa para o <code>PedidoService</code> sem mudar uma linha dele. Essa ideia (depender do contrato, receber a peça pronta pelo construtor) é exatamente o que o Spring faz com injeção de dependência, no Cap 03, e é a base do SOLID, no Cap 04.</p>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Herança usada errado:</strong> <code>class CarrinhoDeCompras extends ArrayList&lt;Item&gt;</code>. Parece esperto, mas o carrinho herda <em>tudo</em> da lista: qualquer código pode chamar <code>carrinho.clear()</code> ou <code>carrinho.add(itemSemPreco)</code> e pular as regras do carrinho. Carrinho não <em>é uma</em> lista; ele <em>tem uma</em> lista: <code>private final List&lt;Item&gt; itens = new ArrayList&lt;&gt;();</code>.</div></div>
+
+      <div class="duas-col">
+        <div><h4>🔌 Interface</h4><ul><li>Só o contrato (e métodos <code>default</code> desde o Java 8).</li><li>Sem estado: não tem atributos de instância.</li><li>Uma classe implementa <strong>várias</strong>.</li><li>Use para "sabe fazer": <code>Notificador</code>, <code>Comparable</code>.</li></ul></div>
+        <div><h4>🧱 Classe abstrata</h4><ul><li>Pode ter atributos, construtor e métodos prontos.</li><li>Pode ter métodos <code>abstract</code> que as filhas completam.</li><li>Uma classe estende <strong>só uma</strong>.</li><li>Use para "é um" com código comum de verdade.</li></ul></div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Qual a diferença entre sobrecarga e sobrescrita?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Clássica de prova e de entrevista. Diga as duas em uma frase cada e dê um exemplo.</p>
+          <div class="talk-box" style="margin-bottom:0"><div class="talk-title">🎤 Fale assim</div><div class="talk-quote">Sobrescrita, o override, é a filha reescrever um método da mãe ou da interface com a mesma assinatura; o Java decide qual versão roda na hora da execução, e é isso que faz o polimorfismo funcionar. Sobrecarga, o overload, é ter métodos com o mesmo nome e parâmetros diferentes na mesma classe, como depositar(BigDecimal) e depositar(String); quem escolhe é o compilador. Eu sempre coloco @Override na sobrescrita, porque se eu errar a assinatura o compilador me avisa.</div></div>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Você tem <code>Notificador n = new NotificadorEmail();</code> e chama <code>n.enviar("oi")</code>. Qual código roda?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Nenhum: interface não tem código, então dá erro</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O enviar do NotificadorEmail, o objeto real</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O compilador obriga a fazer cast antes de chamar</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="A variável é do tipo da interface, mas o objeto é um NotificadorEmail. Na execução, o Java chama a versão do objeto real. Isso é polimorfismo."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu prefiro composição a herança. Uso herança só quando é claramente "é um" e existe código comum de verdade. Na prática, no meu projeto de estudo eu criei uma interface Notificador e o service recebe a implementação pelo construtor; para testar, passei uma implementação falsa, sem mandar e-mail nenhum.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra critério (quando sim, quando não) e um ganho concreto: o teste ficou fácil. Esse ganho é o que o entrevistador quer ouvir.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 7. TIPOS, VAR E STRING ══════════════ -->
+  <section class="step-section" id="tipos">
+    <div class="step-header">
+      <div class="step-number sn-main">7</div>
+      <div>
+        <div class="step-title">Tipos, var, String e o eterno == × equals</div>
+        <div class="step-sub">valor guardado × endereço guardado</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o dinheiro na carteira e o endereço no papel</div>
+        <p>Algumas variáveis guardam <strong>a coisa em si</strong>, como uma nota de R$ 10 na carteira. Outras guardam só um <strong>papel com um endereço</strong>: "a casa fica na rua X, número 5". Duas pessoas podem ter papéis com o mesmo endereço (a mesma casa) ou endereços diferentes de duas casas idênticas.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Primitivos e referências</div>
+        <p><strong>Tipos primitivos</strong> (<code>int</code>, <code>long</code>, <code>double</code>, <code>boolean</code>, <code>char</code>...) guardam o valor direto: são a nota na carteira. <strong>Tipos de referência</strong> (<code>String</code>, <code>Produto</code>, <code>List</code>... tudo que é objeto) guardam o endereço de um objeto que mora no <strong>heap</strong>, a área de memória dos objetos.</p>
+        <p>Por isso existem duas comparações. <code>==</code> compara o que está na variável: para primitivo, o valor; para objeto, <strong>o endereço</strong> ("é a mesma casa?"). <code>equals</code> compara <strong>o conteúdo</strong> ("as casas são iguais?").</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 == ou equals? O que cada um compara">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator rotulo" data-x="18" data-y="6">variáveis</div>
+          <div class="ator rotulo" data-x="70" data-y="6">heap (objetos)</div>
+          <div class="ator caixa" data-x="18" data-y="24">🏷️<b>a</b><small>aponta p/ #1</small></div>
+          <div class="ator caixa" data-x="70" data-y="24" data-brilha="4" data-treme="3">📦<b>"java"</b><small>objeto #1</small></div>
+          <div class="ator caixa" data-x="18" data-y="50" data-passos="2-6">🏷️<b>b</b><small>aponta p/ #2</small></div>
+          <div class="ator caixa" data-x="70" data-y="50" data-passos="2-6" data-brilha="4" data-treme="3">📦<b>"java"</b><small>objeto #2</small></div>
+          <div class="ator pacote vermelho" data-x="44" data-y="37" data-passos="3">a == b : false</div>
+          <div class="ator pacote verde" data-x="44" data-y="37" data-passos="4">a.equals(b) : true</div>
+          <div class="ator caixa" data-x="18" data-y="80" data-passos="5-6">🏷️<b>c e d</b><small>literais "java"</small></div>
+          <div class="ator caixa" data-x="70" data-y="80" data-passos="5-6" data-brilha="5">🏊<b>"java"</b><small>String pool</small></div>
+          <div class="ator pacote" data-x="44" data-y="80" data-passos="5">c == d : true (!)</div>
+          <div class="ator rotulo" data-x="44" data-y="94" data-passos="6">texto e objetos: equals</div>
+        </div>
+        <ol class="filme-legendas">
+          <li><code>String a = new String("java");</code> cria o objeto #1 no heap. A variável <b>a</b> guarda só o endereço dele.</li>
+          <li><code>String b = new String("java");</code> cria <b>outro</b> objeto, o #2, com o mesmo texto. São duas casas idênticas em endereços diferentes.</li>
+          <li><code>a == b</code> pergunta "é o mesmo endereço?". Não é: dá <b>false</b>, mesmo com o mesmo texto.</li>
+          <li><code>a.equals(b)</code> compara o conteúdo, letra por letra: dá <b>true</b>. É isso que você quer quase sempre.</li>
+          <li>A armadilha: textos escritos direto no código (<code>"java"</code>) vão para o <b>String pool</b> e são reaproveitados. Aí <code>c == d</code> dá true... por coincidência. O teste passa e o bug aparece quando o texto vem de uma requisição ou do banco.</li>
+          <li>A regra: para String e qualquer objeto, compare com <b>equals</b>. Use <code>==</code> para primitivos ou quando a pergunta for mesmo "é o mesmo objeto?".</li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">String é imutável</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">String</span> nome <span class="op">=</span> <span class="st">"mouse"</span>;
+nome.<span class="fn">toUpperCase</span>();              <span class="cm">// cria "MOUSE"... e joga fora</span>
+<span class="tp">System</span>.out.<span class="fn">println</span>(nome);        <span class="cm">// mouse  (o original não mudou)</span>
+nome <span class="op">=</span> nome.<span class="fn">toUpperCase</span>();       <span class="cm">// agora sim: nome aponta para o texto novo</span></pre>
+      </div>
+      <p><strong>String é imutável:</strong> nenhum método altera o objeto; todos devolvem uma String nova. Isso deixa o pool seguro (ninguém muda o "java" que outra parte do código também usa) e permite usar String como chave de mapa sem medo. O custo: concatenar com <code>+</code> dentro de um laço grande cria milhares de Strings; ali se usa <code>StringBuilder</code>.</p>
+
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">var e text blocks</span><span class="lang-badge js">Java 10 / 15</span></div>
+<pre><span class="kw">var</span> quantidade <span class="op">=</span> <span class="num">3</span>;               <span class="cm">// o compilador deduz: int</span>
+<span class="kw">var</span> conta <span class="op">=</span> <span class="kw">new</span> <span class="tp">ContaBancaria</span>();  <span class="cm">// deduz: ContaBancaria (sem repetir o nome)</span>
+quantidade <span class="op">=</span> <span class="st">"três"</span>;             <span class="cm">// ❌ não compila: quantidade continua int</span>
+<span class="kw">var</span> x;                            <span class="cm">// ❌ não compila: sem valor, não há o que deduzir</span>
+
+<span class="tp">String</span> json <span class="op">=</span> <span class="st">"""
+        {
+          "nome": "Mouse",
+          "preco": 80.00
+        }
+        """</span>;                       <span class="cm">// text block: várias linhas, sem \n nem aspas escapadas</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong><code>var</code> não deixa o Java "sem tipo".</strong> O tipo é decidido na compilação e não muda mais. É só para variáveis locais (dentro de métodos), nunca para atributos ou parâmetros. Use quando o tipo está óbvio do lado direito; evite em <code>var dados = servico.processar();</code>, em que quem lê fica sem saber o que voltou.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O nome digitado no formulário chega na API como <code>entrada</code>. Qual comparação é segura?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)"><code>entrada == "admin"</code></button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)"><code>"admin".equals(entrada)</code></button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Tanto faz, o String pool resolve</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Boa!" data-wrong="Quase!" data-explain="O texto que veio da requisição é um objeto novo, fora do pool: == compararia endereços e daria false. Escrever &quot;admin&quot;.equals(entrada) ainda evita NullPointerException se entrada vier null."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">O == compara referência, ou seja, se é o mesmo objeto; o equals compara o conteúdo. Com String isso engana, porque literais vão para o String pool e o == às vezes dá true. Na prática eu sempre comparo objetos com equals e, quando um lado pode ser null, coloco a constante na frente: "admin".equals(entrada).</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> você explica o conceito, cita a pegadinha do pool (sinal de quem entende) e fecha com um hábito concreto que evita NullPointerException.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 8. VÍDEO PEÇAS ══════════════ -->
+  <section class="step-section" id="pecas">
+    <div class="step-header">
+      <div class="step-number sn-purple">8</div>
+      <div>
+        <div class="step-title">🧩 O quadro inteiro: do código à memória</div>
+        <div class="step-sub">as peças que você já viu, montadas juntas</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Você já conheceu as peças uma a uma: o <code>.java</code>, o <code>javac</code>, o bytecode, a JVM, o heap onde moram os objetos. Falta uma: o <strong>Garbage Collector</strong> (coletor de lixo), a parte da JVM que procura objetos que nenhuma variável aponta mais e devolve a memória deles. Em Java você nunca libera memória na mão.</p>
+      <p>O vídeo abaixo monta o tabuleiro inteiro, peça por peça, e mostra como elas se ligam. Assista uma vez e depois tente contar a viagem em voz alta em 30 segundos.</p>
+      <figure class="video-8bit" data-video-pronto="pecas-java-jvm" aria-labelledby="v-pecas-java-jvm"><video controls preload="none" playsinline poster="video/pecas-java-jvm-capa.jpg" width="1920" height="1080"><source src="video/pecas-java-jvm.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-java-jvm"><b>🧩 Peça por peça · Do .java à JVM, peça por peça</b> (2 min 19 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Todo programa Java faz a mesma viagem: do texto que você digita até a máquina. Vamos montar essa viagem, peça por peça.</li><li><strong>Tico:</strong> A primeira peça é você, o dev, escrevendo na sua IDE.</li><li><strong>Beto:</strong> Eu escrevi a classe Produto, com nome e preço. Já dá pra rodar?</li><li><strong>Tico:</strong> Ainda não. Isso é o código-fonte, o arquivo .java. É texto para gente ler. A máquina não entende.</li><li><strong>Lia:</strong> Então quem traduz esse texto?</li><li><strong>Tico:</strong> O javac, o compilador que vem no JDK. Ele confere o seu código e só aceita se estiver certinho.</li><li><strong>Beto:</strong> E se eu esquecer um ponto e vírgula?</li><li><strong>Tico:</strong> Aí o javac para e mostra o erro de compilação, com a linha. Nada sai dali até você corrigir.</li><li><strong>Tico:</strong> Corrigiu? Ele gera o bytecode, o arquivo .class. Não é código de Windows nem de Linux. É a língua da máquina virtual.</li><li><strong>Tico:</strong> Agora entra a JVM, a máquina virtual Java. Ela carrega o .class e executa instrução por instrução.</li><li><strong>Lia:</strong> E como o mesmo arquivo roda no Windows e no Linux?</li><li><strong>Tico:</strong> Cada sistema tem a sua JVM. Ela conversa com o sistema, e o JIT transforma em código nativo o trecho que roda muito.</li><li><strong>Tico:</strong> Quando o código faz new Produto, a JVM cria o objeto no heap, a memória onde moram os objetos.</li><li><strong>Beto:</strong> E quem apaga os objetos que eu não uso mais? Eu tenho que limpar na mão?</li><li><strong>Tico:</strong> Não. O Garbage Collector, o coletor de lixo, libera sozinho a memória dos objetos que ninguém mais aponta.</li><li><strong>Lia:</strong> E o JDK e o JRE? Onde eles entram?</li><li><strong>Tico:</strong> O JDK é a caixa de ferramentas do dev: tem o javac e tem a JVM. É ele que você instala.</li><li><strong>Tico:</strong> O JRE era só a parte de rodar: a JVM com as bibliotecas, sem compilador.</li><li><strong>Tico:</strong> Resumo: .java, javac, bytecode, JVM, heap e coletor. Conte essa viagem em 30 segundos e você começa bem.</li></ol></details></figure>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Ter Garbage Collector não significa "não existe vazamento de memória".</strong> Se uma lista <code>static</code> vai recebendo objetos e nunca é limpa, todos continuam "apontados" e o GC não pode liberar. O sintoma é o <code>OutOfMemoryError: Java heap space</code> depois de horas rodando.</div></div>
+      <p>Agora ligue mais três cabos no tabuleiro: do bytecode à JVM, da JVM ao sistema e da JVM à memória.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP02" data-cap="cap02" data-so="bytecode-jvm,jvm-so,jvm-heap"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 9. RECORDS ══════════════ -->
+  <section class="step-section" id="records">
+    <div class="step-header">
+      <div class="step-number sn-yellow">9</div>
+      <div>
+        <div class="step-title">Records: a classe de dados em uma linha</div>
+        <div class="step-sub">o recurso do Java moderno que mais cai</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o crachá do evento</div>
+        <p>Um crachá só <strong>carrega dados</strong>: nome, empresa, tipo de acesso. Ninguém corrige um crachá com caneta; se mudou algo, imprime outro. E dois crachás com os mesmos dados são, para a portaria, o mesmo acesso.</p>
+      </div>
+      <p>Muitas classes Java são crachás: só levam dados de um lugar para outro, como a resposta que a API devolve em JSON. Antes do record, um crachá desses custava umas 40 linhas:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoResponse.java (jeito antigo)</span><span class="lang-badge js">Java 8</span></div>
+<pre><span class="kw">public final class</span> <span class="tp">ProdutoResponse</span> {
+    <span class="kw">private final</span> <span class="tp">Long</span> id;
+    <span class="kw">private final</span> <span class="tp">String</span> nome;
+    <span class="kw">private final</span> <span class="tp">BigDecimal</span> preco;
+
+    <span class="kw">public</span> <span class="fn">ProdutoResponse</span>(<span class="tp">Long</span> id, <span class="tp">String</span> nome, <span class="tp">BigDecimal</span> preco) { <span class="cm">/* 3 atribuições */</span> }
+    <span class="kw">public</span> <span class="tp">Long</span> <span class="fn">getId</span>() { <span class="kw">return</span> id; }
+    <span class="cm">// + getNome, getPreco, equals, hashCode e toString... mais 30 linhas</span>
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoResponse.java (Java 16+)</span><span class="lang-badge js">Java 17</span></div>
+<pre><span class="kw">public record</span> <span class="tp">ProdutoResponse</span>(<span class="tp">Long</span> id, <span class="tp">String</span> nome, <span class="tp">BigDecimal</span> preco) {}
+
+<span class="kw">var</span> p <span class="op">=</span> <span class="kw">new</span> <span class="tp">ProdutoResponse</span>(<span class="num">1L</span>, <span class="st">"Mouse"</span>, <span class="kw">new</span> <span class="tp">BigDecimal</span>(<span class="st">"80.00"</span>));
+p.<span class="fn">nome</span>();       <span class="cm">// "Mouse"   (o acessor NÃO tem "get")</span>
+p.<span class="fn">toString</span>();   <span class="cm">// ProdutoResponse[id=1, nome=Mouse, preco=80.00]</span></pre>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que o record gera sozinho</div>
+        <p>Para cada componente entre parênteses: um campo <code>private final</code> e um acessor com o mesmo nome (<code>nome()</code>, não <code>getNome()</code>). E mais: o construtor com todos os campos, <code>equals</code> e <code>hashCode</code> baseados nos valores, e um <code>toString</code> legível. <strong>Não gera setter</strong>: o record é imutável. A classe é <code>final</code> (ninguém herda dela) e não pode estender outra classe, mas pode implementar interfaces.</p>
+      </div>
+      <p>Quer validar na criação? Use o <strong>construtor compacto</strong>, sem repetir os parâmetros:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">ProdutoRequest.java</span><span class="lang-badge js">Java 17</span></div>
+<pre><span class="kw">public record</span> <span class="tp">ProdutoRequest</span>(<span class="tp">String</span> nome, <span class="tp">BigDecimal</span> preco, <span class="tp">List</span>&lt;<span class="tp">String</span>&gt; tags) {
+    <span class="kw">public</span> <span class="tp">ProdutoRequest</span> {                         <span class="cm">// construtor compacto</span>
+        <span class="kw">if</span> (preco <span class="op">==</span> <span class="kw">null</span> <span class="op">||</span> preco.<span class="fn">signum</span>() <span class="op">&lt;</span> <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="tp">IllegalArgumentException</span>(<span class="st">"preço inválido"</span>);
+        }
+        tags <span class="op">=</span> <span class="tp">List</span>.<span class="fn">copyOf</span>(tags);                   <span class="cm">// cópia imutável da lista</span>
+    }
+}</pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>"Imutável" é raso.</strong> O record impede trocar a lista <em>por outra</em>, mas se você guardar a mesma <code>ArrayList</code> que recebeu, quem tem a referência ainda faz <code>tags.add(...)</code> lá fora e o seu record "muda". Por isso o <code>List.copyOf</code> acima.</div></div>
+
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Record não serve para entidade JPA</strong> (a classe que vira tabela no banco, Cap 05). O JPA/Hibernate precisa de um construtor sem argumentos, de campos que ele possa preencher e alterar, e de uma classe que não seja <code>final</code> para criar objetos "proxy". O record não tem nada disso. Regra prática: <strong>dado que viaja (DTO, evento, resposta) → record; entidade com ciclo de vida → classe</strong>.</div></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Record ou classe comum?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="rec"><span class="cl-balde-nome">📇 record</span></div>
+          <div class="cl-balde" data-b="cls"><span class="cl-balde-nome">🧱 classe comum</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="rec" data-porque="só carrega os dados que viram JSON: DTO clássico." data-dica="Ela muda depois de criada? Ou só leva dados?">ProdutoResponse (o JSON da API)</button>
+          <button class="cl-carta" data-b="cls" data-porque="o JPA precisa de construtor vazio, campos alteráveis e classe não final." data-dica="Lembre do que o JPA exige da entidade.">Entidade Produto mapeada no banco</button>
+          <button class="cl-carta" data-b="rec" data-porque="dois valores que andam juntos e não mudam: perfeito." data-dica="Uma coordenada muda ou você cria outra?">Coordenada (latitude, longitude)</button>
+          <button class="cl-carta" data-b="cls" data-porque="adiciona e remove itens: tem estado que muda com regras." data-dica="Ele muda o tempo todo enquanto o usuário compra.">CarrinhoDeCompras que adiciona itens</button>
+          <button class="cl-carta" data-b="rec" data-porque="um evento é um fato que já aconteceu: não muda." data-dica="Um fato do passado pode ser alterado?">Evento PedidoCriado enviado a uma fila</button>
+          <button class="cl-carta" data-b="cls" data-porque="tem dependências e regra de negócio, não é dado." data-dica="Ele carrega dados ou executa regras?">PedidoService com a regra de negócio</button>
+          <button class="cl-carta" data-b="rec" data-porque="chega na requisição, é validado e só é lido depois." data-dica="Depois de chegar, alguém precisa alterar o filtro?">Filtro de busca (nome, preço mínimo)</button>
+          <button class="cl-carta" data-b="cls" data-porque="o saldo muda a cada depósito, sob regras: estado mutável encapsulado." data-dica="O saldo fica parado?">ContaBancaria com saldo</button>
+        </div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Record é a mesma coisa que o @Data do Lombok?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Lombok é uma biblioteca que gera código por anotações. Mostre que você sabe a diferença principal.</p>
+          <div class="talk-box" style="margin-bottom:0"><div class="talk-title">🎤 Fale assim</div><div class="talk-quote">Parecem, mas não são. O @Data gera getters e também setters, então a classe continua mutável, e depende de uma biblioteca externa. O record é da própria linguagem e é imutável. Para DTO eu prefiro record; o Lombok ainda aparece muito em entidades JPA, que precisam ser mutáveis.</div></div>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Record é uma classe de dados imutável que o Java escreve por mim: construtor, acessores, equals, hashCode e toString. Na prática, no meu projeto de estudo de uma API de produtos, os DTOs de entrada e saída viraram records de uma linha, e validei o preço no construtor compacto. A entidade JPA eu mantive como classe, porque o Hibernate precisa de construtor vazio e campos alteráveis.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito em uma frase, uso real, um detalhe técnico (construtor compacto) e o limite (JPA) antes de alguém perguntar. É a resposta completa em 25 segundos.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 10. SWITCH, INSTANCEOF, SEALED ══════════════ -->
+  <section class="step-section" id="switch">
+    <div class="step-header">
+      <div class="step-number sn-blue">10</div>
+      <div>
+        <div class="step-title">switch expressions, pattern matching e sealed classes</div>
+        <div class="step-sub">menos cerimônia, menos bug esquecido</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a máquina de café com botões</div>
+        <p>O <code>switch</code> antigo era como uma escada de tobogãs: se você esquecesse a trava (<code>break</code>), escorregava para o próximo andar sem querer. O novo é uma máquina com botões: apertou "café", sai café, e acabou. E a máquina <strong>devolve</strong> algo (um copo), em vez de você ir buscar na cozinha.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">antes (switch statement)</span><span class="lang-badge js">Java 8</span></div>
+<pre><span class="tp">String</span> tipo;
+<span class="kw">switch</span> (dia) {
+    <span class="kw">case</span> SABADO:
+    <span class="kw">case</span> DOMINGO:
+        tipo <span class="op">=</span> <span class="st">"fim de semana"</span>;
+        <span class="kw">break</span>;                     <span class="cm">// esqueceu? cai no próximo case (fall-through)</span>
+    <span class="kw">default</span>:
+        tipo <span class="op">=</span> <span class="st">"dia útil"</span>;
+}</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">depois (switch expression)</span><span class="lang-badge js">Java 14+</span></div>
+<pre><span class="tp">String</span> tipo <span class="op">=</span> <span class="kw">switch</span> (dia) {     <span class="cm">// o switch DEVOLVE um valor</span>
+    <span class="kw">case</span> SABADO, DOMINGO <span class="op">-&gt;</span> <span class="st">"fim de semana"</span>;
+    <span class="kw">default</span> <span class="op">-&gt;</span> <span class="st">"dia útil"</span>;          <span class="cm">// sem break: não existe fall-through</span>
+};</pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Primeira seta do capítulo: como digitar.</strong> A seta do switch (e das lambdas, mais adiante) são <strong>dois caracteres</strong>: um hífen <code>-</code> seguido de um sinal de maior <code>&gt;</code>. Neste material a seta aparece separada de propósito. Na sua IDE (IntelliJ, VS Code) ela pode aparecer desenhada como uma seta única <strong>→</strong> por causa das "ligaduras" da fonte. É só desenho: você continua digitando <code>-</code> e depois <code>&gt;</code>. Se digitar o símbolo → copiado de algum lugar, o Java não compila.</div></div>
+      <p>Com <code>enum</code>, se você cobrir <strong>todos</strong> os valores, nem precisa de <code>default</code>; e se alguém adicionar um valor novo ao enum depois, o compilador aponta todo switch que ficou incompleto. Quando um caso precisa de várias linhas, use um bloco com <code>yield</code> para devolver o valor: <code>case SABADO -&gt; { log(); yield "fim de semana"; }</code>.</p>
+
+      <h3>Pattern matching no instanceof</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">testar e converter de uma vez</span><span class="lang-badge js">Java 16+</span></div>
+<pre><span class="cm">// antes: testa, depois faz cast repetindo o tipo</span>
+<span class="kw">if</span> (obj <span class="kw">instanceof</span> <span class="tp">Produto</span>) {
+    <span class="tp">Produto</span> p <span class="op">=</span> (<span class="tp">Produto</span>) obj;
+    <span class="tp">System</span>.out.<span class="fn">println</span>(p.<span class="fn">nome</span>());
+}
+<span class="cm">// agora: se for Produto, já nasce a variável p</span>
+<span class="kw">if</span> (obj <span class="kw">instanceof</span> <span class="tp">Produto</span> p) {
+    <span class="tp">System</span>.out.<span class="fn">println</span>(p.<span class="fn">nome</span>());
+}</pre>
+      </div>
+
+      <h3>Sealed classes (noção)</h3>
+      <p>Às vezes você quer dizer: "um pagamento é Pix, Cartão ou Boleto, e <strong>só isso</strong>". Uma interface comum deixa qualquer um criar mais tipos. Uma interface <code>sealed</code> (selada) fecha a lista com <code>permits</code>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Pagamento.java</span><span class="lang-badge js">Java 17</span></div>
+<pre><span class="kw">public sealed interface</span> <span class="tp">Pagamento</span> <span class="kw">permits</span> <span class="tp">Pix</span>, <span class="tp">Cartao</span>, <span class="tp">Boleto</span> {}
+
+<span class="kw">public record</span> <span class="tp">Pix</span>(<span class="tp">String</span> chave) <span class="kw">implements</span> <span class="tp">Pagamento</span> {}
+<span class="kw">public record</span> <span class="tp">Cartao</span>(<span class="tp">String</span> finalDoNumero, <span class="kw">int</span> parcelas) <span class="kw">implements</span> <span class="tp">Pagamento</span> {}
+<span class="kw">public record</span> <span class="tp">Boleto</span>(<span class="tp">String</span> codigo) <span class="kw">implements</span> <span class="tp">Pagamento</span> {}
+
+<span class="cm">// public class Cheque implements Pagamento {}   ❌ não compila: Cheque não está no permits</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Onde isso brilha (diferencial):</strong> no Java 21, o switch aceita tipos: <code>case Pix p -&gt; ...</code>, <code>case Cartao c -&gt; ...</code>. Com uma interface selada, o compilador sabe que só existem três casos e reclama se faltar um. No Java 17 esse switch por tipo ainda era <em>preview</em> (recurso experimental, que precisa de uma flag para ligar), então em projeto 17 use <code>instanceof</code> com pattern matching.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Qual a principal vantagem da switch expression com <code>-&gt;</code> sobre o switch antigo?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Ela roda mais rápido na JVM</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Devolve um valor e não tem fall-through, então não existe break esquecido</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Só funciona com String, e por isso é mais segura</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="O ganho é de correção e legibilidade: cada caso é isolado e o switch vira uma expressão que produz valor. Desempenho não é o ponto."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu uso switch expression com seta porque cada caso é isolado, sem break, e o switch já devolve o valor. Na prática, no meu projeto de estudo eu calculava o frete por tipo de entrega com um enum; quando acrescentei um tipo novo, o compilador me mostrou o switch que faltava atualizar. Sealed classes eu conheço como forma de fechar uma hierarquia, como os tipos de pagamento, e sei que no Java 21 elas combinam com switch por tipo.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra o ganho real (o compilador pegou um esquecimento) e é honesto sobre o que é noção (sealed) e o que é prática (switch).</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 11. COLEÇÕES ══════════════ -->
+  <section class="step-section" id="colecoes">
+    <div class="step-header">
+      <div class="step-number sn-green">11</div>
+      <div>
+        <div class="step-title">Coleções, generics e o HashMap por dentro</div>
+        <div class="step-sub">List, Set, Map e o contrato equals/hashCode</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a fila, a lista de convidados e o armário de gavetas</div>
+        <p>Uma <strong>fila do banco</strong> tem ordem e aceita duas pessoas com o mesmo nome. Uma <strong>lista de convidados</strong> na portaria não repete ninguém: o nome está ou não está. Um <strong>armário de gavetas etiquetadas</strong> guarda cada coisa sob uma etiqueta, e você abre direto a gaveta certa sem revirar as outras.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As três interfaces</div>
+        <p><strong><code>List</code></strong> (a fila): mantém a ordem e aceita repetidos. Implementação do dia a dia: <code>ArrayList</code>, um array que cresce sozinho; pegar pela posição é instantâneo.</p>
+        <p><strong><code>Set</code></strong> (os convidados): não aceita repetidos. <code>HashSet</code> não garante ordem; <code>LinkedHashSet</code> mantém a ordem de inserção; <code>TreeSet</code> mantém ordenado.</p>
+        <p><strong><code>Map</code></strong> (as gavetas): guarda pares chave e valor; a chave não se repete. <code>HashMap</code> é o padrão; <code>LinkedHashMap</code> lembra a ordem; <code>TreeMap</code> ordena as chaves.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">as três no código</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">List</span>&lt;<span class="tp">String</span>&gt; fila <span class="op">=</span> <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+fila.<span class="fn">add</span>(<span class="st">"Ana"</span>); fila.<span class="fn">add</span>(<span class="st">"Ana"</span>);            <span class="cm">// [Ana, Ana]  ordem e repetidos</span>
+
+<span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; convidados <span class="op">=</span> <span class="kw">new</span> <span class="tp">HashSet</span>&lt;&gt;();
+convidados.<span class="fn">add</span>(<span class="st">"Ana"</span>); convidados.<span class="fn">add</span>(<span class="st">"Ana"</span>); <span class="cm">// [Ana]  o segundo add devolve false</span>
+
+<span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Integer</span>&gt; estoque <span class="op">=</span> <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+estoque.<span class="fn">put</span>(<span class="st">"mouse"</span>, <span class="num">3</span>);
+estoque.<span class="fn">get</span>(<span class="st">"mouse"</span>);                          <span class="cm">// 3</span>
+estoque.<span class="fn">get</span>(<span class="st">"monitor"</span>);                        <span class="cm">// null: a chave não existe</span></pre>
+      </div>
+
+      <h3>Generics: o tipo entre &lt; e &gt;</h3>
+      <p>O <code>&lt;String&gt;</code> em <code>List&lt;String&gt;</code> é um <strong>generic</strong>: diz ao compilador o que a coleção guarda. O ganho é trazer o erro para a hora de compilar, em vez de explodir com o sistema rodando:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">sem e com generics</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">List</span> velha <span class="op">=</span> <span class="kw">new</span> <span class="tp">ArrayList</span>();            <span class="cm">// sem generics: aceita qualquer coisa</span>
+velha.<span class="fn">add</span>(<span class="st">"Mouse"</span>);
+velha.<span class="fn">add</span>(<span class="num">42</span>);
+<span class="tp">String</span> s <span class="op">=</span> (<span class="tp">String</span>) velha.<span class="fn">get</span>(<span class="num">1</span>);       <span class="cm">// 💥 ClassCastException, com o sistema rodando</span>
+
+<span class="tp">List</span>&lt;<span class="tp">String</span>&gt; nomes <span class="op">=</span> <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();  <span class="cm">// o &lt;&gt; vazio ("diamante") repete o tipo da esquerda</span>
+nomes.<span class="fn">add</span>(<span class="num">42</span>);                          <span class="cm">// ❌ erro de compilação: o erro aparece antes</span></pre>
+      </div>
+
+      <h3>Como o HashMap acha a chave tão rápido</h3>
+      <p>Se o mapa tivesse um milhão de chaves e comparasse uma por uma, seria lento. O truque é o <strong>hashCode</strong>: um número inteiro calculado a partir do objeto. O HashMap usa esse número para escolher uma <strong>gaveta</strong> (em inglês, <em>bucket</em>) e só procura lá dentro.</p>
+
+      <div class="filme" data-filme data-titulo="🎬 HashMap por dentro: put e get">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator caixa" data-x="13" data-y="76" data-brilha="2,6" data-treme="7" data-troca="3:🗄️<b>gaveta 0</b><small>ana=30</small>;5:🗄️<b>gaveta 0</b><small>ana=30 · eva=41</small>">🗄️<b>gaveta 0</b><small>vazia</small></div>
+          <div class="ator caixa" data-x="38" data-y="76">🗄️<b>gaveta 1</b><small>vazia</small></div>
+          <div class="ator caixa" data-x="63" data-y="76" data-brilha="4" data-troca="4:🗄️<b>gaveta 2</b><small>bia=25</small>">🗄️<b>gaveta 2</b><small>vazia</small></div>
+          <div class="ator caixa" data-x="88" data-y="76">🗄️<b>gaveta 3</b><small>vazia</small></div>
+          <div class="ator pacote azul" data-x="22" data-y="14" data-passos="1-2" data-pos="2:13,46">put ana · 96724</div>
+          <div class="ator pacote azul" data-x="63" data-y="46" data-passos="4">put bia · 97530</div>
+          <div class="ator pacote roxo" data-x="13" data-y="46" data-passos="5">put eva · 100816</div>
+          <div class="ator pacote verde" data-x="45" data-y="14" data-passos="6" data-pos="6:13,46">get eva = 41</div>
+          <div class="ator pacote vermelho" data-x="63" data-y="46" data-passos="7">get = null</div>
+          <div class="ator rotulo" data-x="68" data-y="14" data-passos="1-3" data-troca="2:96724 % 4 = 0 · gaveta 0;3:par guardado na gaveta 0">"ana".hashCode() = 96724</div>
+        </div>
+        <ol class="filme-legendas">
+          <li><code>mapa.put("ana", 30)</code>: o HashMap pergunta à chave <code>"ana".hashCode()</code> e recebe um número, <b>96724</b>.</li>
+          <li>Esse número vira o número da gaveta. Simplificando: o resto da divisão por 4 gavetas, <b>96724 % 4 = 0</b>. (O HashMap real começa com 16 gavetas e embaralha os bits do número antes, mas a ideia é esta.)</li>
+          <li>O par <b>ana=30</b> fica guardado na gaveta 0.</li>
+          <li><code>put("bia", 25)</code>: hashCode 97530, resto 2. Vai para a <b>gaveta 2</b>.</li>
+          <li><code>put("eva", 41)</code>: hashCode 100816, resto 0. Gaveta 0 de novo: é uma <b>colisão</b>. Tudo bem: a gaveta guarda os dois pares lado a lado.</li>
+          <li><code>get("eva")</code>: calcula o hashCode, vai <b>direto</b> à gaveta 0 sem olhar as outras e, lá dentro, usa <b>equals</b> para achar "eva" e não "ana". Resultado: 41.</li>
+          <li>O bug clássico: numa classe sua usada como chave, você sobrescreve <code>equals</code> e <b>esquece o hashCode</b>. Dois objetos "iguais" geram números diferentes, o get procura na gaveta errada e devolve <b>null</b>.</li>
+        </ol>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">📘 O contrato equals/hashCode</div>
+        <p><strong>Se dois objetos são iguais pelo <code>equals</code>, eles precisam ter o mesmo <code>hashCode</code>.</strong> O contrário não vale: hashCodes iguais podem ser de objetos diferentes (a colisão do filme). Quem sobrescreve um, sobrescreve o outro, usando os mesmos campos. <code>HashSet</code> usa o mesmo mecanismo para saber se um item já está lá dentro.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">Cpf.java: o bug e a saída</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">public class</span> <span class="tp">Cpf</span> {
+    <span class="kw">private final</span> <span class="tp">String</span> numero;
+    <span class="kw">public</span> <span class="fn">Cpf</span>(<span class="tp">String</span> numero) { <span class="kw">this</span>.numero <span class="op">=</span> numero; }
+
+    <span class="dec">@Override</span> <span class="kw">public boolean</span> <span class="fn">equals</span>(<span class="tp">Object</span> o) {
+        <span class="kw">return</span> o <span class="kw">instanceof</span> <span class="tp">Cpf</span> outro <span class="op">&amp;&amp;</span> numero.<span class="fn">equals</span>(outro.numero);
+    }
+    <span class="cm">// ❌ esqueceu: @Override public int hashCode() { return Objects.hash(numero); }</span>
+}
+<span class="tp">Map</span>&lt;<span class="tp">Cpf</span>, <span class="tp">String</span>&gt; donos <span class="op">=</span> <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+donos.<span class="fn">put</span>(<span class="kw">new</span> <span class="tp">Cpf</span>(<span class="st">"123"</span>), <span class="st">"Ana"</span>);
+donos.<span class="fn">get</span>(<span class="kw">new</span> <span class="tp">Cpf</span>(<span class="st">"123"</span>));   <span class="cm">// null 😱  (quase sempre: cada objeto ganhou um hashCode diferente)</span>
+
+<span class="kw">public record</span> <span class="tp">Cpf</span>(<span class="tp">String</span> numero) {}   <span class="cm">// ✅ a saída moderna: o record gera os dois, coerentes</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Mais duas armadilhas de coleção:</strong> (1) <code>HashMap</code> não é seguro para várias threads mexendo ao mesmo tempo; nesse caso use <code>ConcurrentHashMap</code>. (2) Nunca altere um campo que entra no <code>hashCode</code> de um objeto que já está dentro de um <code>HashSet</code> ou é chave de um <code>HashMap</code>: ele fica "perdido" na gaveta antiga. Mais um motivo para chaves imutáveis, como String e records.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Qual coleção faz o quê?" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="ArrayList: ordem de inserção, repetidos e acesso por índice.">ArrayList</li>
+          <li data-par="b" data-porque="HashSet usa hashCode e equals para barrar repetidos.">HashSet</li>
+          <li data-par="c" data-porque="HashMap acha o valor pela chave indo direto à gaveta.">HashMap</li>
+          <li data-par="d" data-porque="TreeMap mantém as chaves sempre em ordem.">TreeMap</li>
+          <li data-par="e" data-porque="List.of cria lista imutável: add lança UnsupportedOperationException.">List.of(...)</li>
+          <li data-par="f" data-porque="ConcurrentHashMap foi feito para acesso simultâneo de várias threads.">ConcurrentHashMap</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">lista em ordem, aceita repetidos, pega pela posição</li>
+          <li data-par="b">sem repetidos e sem ordem garantida</li>
+          <li data-par="c">chave e valor, busca rápida pela chave</li>
+          <li data-par="d">mapa com as chaves sempre ordenadas</li>
+          <li data-par="e">lista que não aceita add nem remove</li>
+          <li data-par="f">mapa para várias threads ao mesmo tempo</li>
+        </ul>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> explique como o HashMap guarda e acha uma chave, e por que quem sobrescreve <code>equals</code> precisa sobrescrever <code>hashCode</code>.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"O HashMap guarda os pares num array de buckets. No put, ele calcula o hashCode da chave e usa esse número para escolher o bucket. Se já tiver outra chave lá, é uma colisão, e as duas ficam no mesmo bucket. No get, ele calcula o hashCode de novo, vai direto ao bucket e usa o equals para achar a chave certa entre as que estão lá. Por isso o contrato: objetos iguais pelo equals precisam ter o mesmo hashCode; senão o get vai ao bucket errado e devolve null. Na prática, quando preciso de uma chave composta, eu uso um record, que já gera equals e hashCode coerentes."</p></div>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Escolho a coleção pela pergunta que vou fazer a ela: se preciso de ordem e repetidos, List; se preciso garantir que não repete, Set; se preciso achar algo por uma chave, Map. Na prática, num exercício de carrinho eu troquei uma busca numa List, que percorria tudo, por um Map com o código do produto como chave, e a busca ficou direta.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> critério de escolha em vez de definição decorada, e um exemplo de melhoria que qualquer um entende.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 12. LAMBDAS E STREAMS ══════════════ -->
+  <section class="step-section" id="lambdas">
+    <div class="step-header">
+      <div class="step-number sn-mint">12</div>
+      <div>
+        <div class="step-title">Lambdas e Streams</div>
+        <div class="step-sub">funções como valor e a esteira de dados</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o bilhete de instrução e a esteira da fábrica</div>
+        <p>Uma <strong>lambda</strong> é um bilhete com uma instrução curta que você entrega para alguém executar depois: "fica só com quem tem estoque". Um <strong>Stream</strong> é a esteira da fábrica: os itens passam por estações (filtrar, transformar, embalar), e cada estação segue o bilhete que recebeu.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 Lambda, do zero</div>
+        <p>Uma <strong>lambda</strong> é uma função sem nome, escrita no lugar onde é usada: <code>(parâmetros) -&gt; resultado</code>. Ela só pode ser usada onde o Java espera uma <strong>interface funcional</strong>: uma interface com um único método abstrato. As mais comuns, em <code>java.util.function</code>: <code>Predicate</code> (recebe algo, devolve true/false), <code>Function</code> (recebe algo, devolve outra coisa), <code>Consumer</code> (recebe e não devolve nada) e <code>Supplier</code> (não recebe nada e devolve algo).</p>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Lembrete da seta:</strong> a lambda usa a mesma seta do switch: hífen <code>-</code> + maior <code>&gt;</code>. Se a sua IDE desenhar →, é só a fonte; digite os dois caracteres.</div></div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">da classe anônima à lambda</span><span class="lang-badge js">Java 8+</span></div>
+<pre><span class="cm">// antes: uma classe inteira só para dizer "compare pelo tamanho"</span>
+nomes.<span class="fn">sort</span>(<span class="kw">new</span> <span class="tp">Comparator</span>&lt;<span class="tp">String</span>&gt;() {
+    <span class="kw">public int</span> <span class="fn">compare</span>(<span class="tp">String</span> a, <span class="tp">String</span> b) { <span class="kw">return</span> <span class="tp">Integer</span>.<span class="fn">compare</span>(a.<span class="fn">length</span>(), b.<span class="fn">length</span>()); }
+});
+<span class="cm">// lambda: só o que importa</span>
+nomes.<span class="fn">sort</span>((a, b) <span class="op">-&gt;</span> <span class="tp">Integer</span>.<span class="fn">compare</span>(a.<span class="fn">length</span>(), b.<span class="fn">length</span>()));
+<span class="cm">// method reference (referência a método): mais curto ainda</span>
+nomes.<span class="fn">sort</span>(<span class="tp">Comparator</span>.<span class="fn">comparing</span>(<span class="tp">String</span>::length));</pre>
+      </div>
+
+      <h3>Streams: filter, map e toList</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produtos disponíveis</span><span class="lang-badge js">Java 17</span></div>
+<pre><span class="kw">record</span> <span class="tp">Produto</span>(<span class="tp">String</span> nome, <span class="kw">int</span> estoque) {}
+
+<span class="tp">List</span>&lt;<span class="tp">Produto</span>&gt; produtos <span class="op">=</span> <span class="tp">List</span>.<span class="fn">of</span>(
+    <span class="kw">new</span> <span class="tp">Produto</span>(<span class="st">"Mouse"</span>, <span class="num">3</span>), <span class="kw">new</span> <span class="tp">Produto</span>(<span class="st">"Teclado"</span>, <span class="num">0</span>),
+    <span class="kw">new</span> <span class="tp">Produto</span>(<span class="st">"Monitor"</span>, <span class="num">5</span>), <span class="kw">new</span> <span class="tp">Produto</span>(<span class="st">"Cabo"</span>, <span class="num">0</span>));
+
+<span class="tp">List</span>&lt;<span class="tp">String</span>&gt; disponiveis <span class="op">=</span> produtos.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(p <span class="op">-&gt;</span> p.<span class="fn">estoque</span>() <span class="op">&gt;</span> <span class="num">0</span>)     <span class="cm">// estação 1: fica quem tem estoque</span>
+    .<span class="fn">map</span>(<span class="tp">Produto</span>::nome)               <span class="cm">// estação 2: troca o produto pelo nome</span>
+    .<span class="fn">toList</span>();                        <span class="cm">// fim da esteira: lista nova (Java 16+)</span>
+<span class="cm">// disponiveis = [Mouse, Monitor]    produtos continua com os 4</span></pre>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 A esteira do Stream">
+        <div class="filme-palco" style="height:340px">
+          <div class="ator caixa" data-x="40" data-y="9" data-apaga="1-2" data-brilha="3">🔍<b>filter</b><small>estoque &gt; 0</small></div>
+          <div class="ator caixa" data-x="64" data-y="9" data-apaga="1-3" data-brilha="4">🔁<b>map</b><small>só o nome</small></div>
+          <div class="ator caixa" data-x="88" data-y="9" data-apaga="1-4" data-brilha="5">📥<b>toList</b><small>lista nova</small></div>
+          <div class="ator pacote" data-x="13" data-y="34" data-pos="3:40,34;4:64,34;5:88,34" data-troca="4:Mouse">Mouse · 3</div>
+          <div class="ator pacote" data-x="13" data-y="52" data-apaga="3-5">Teclado · 0</div>
+          <div class="ator pacote" data-x="13" data-y="70" data-pos="3:40,70;4:64,70;5:88,70" data-troca="4:Monitor">Monitor · 5</div>
+          <div class="ator pacote" data-x="13" data-y="88" data-apaga="3-5">Cabo · 0</div>
+          <div class="ator pacote azul" data-x="13" data-y="34" data-passos="3-6" data-apaga="3-5">Mouse · 3</div>
+          <div class="ator pacote azul" data-x="13" data-y="70" data-passos="3-6" data-apaga="3-5">Monitor · 5</div>
+          <div class="ator rotulo" data-x="50" data-y="52" data-passos="2,6" data-troca="6:a lista original continua com os 4">nada roda ainda: falta a operação final</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>A lista <b>produtos</b> tem 4 itens. As estações da esteira ainda estão desligadas.</li>
+          <li><code>.stream()</code> monta a esteira. Detalhe importante: até aqui <b>nada foi processado</b>. O Stream é preguiçoso (<em>lazy</em>): só anda quando chega uma operação final.</li>
+          <li><code>.filter(p -&gt; p.estoque() &gt; 0)</code>: Teclado e Cabo ficam para trás. Mouse e Monitor seguem.</li>
+          <li><code>.map(Produto::nome)</code>: cada produto é <b>trocado</b> pelo seu nome. Agora passam só textos.</li>
+          <li><code>.toList()</code> é a <b>operação final</b>: é ela que faz a esteira andar e junta tudo numa lista nova: [Mouse, Monitor].</li>
+          <li>E a lista original? Continua intacta, com os 4 produtos. Stream lê e produz algo novo; ele não altera a fonte.</li>
+        </ol>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Três erros previsíveis com Stream:</strong> (1) reaproveitar um Stream já consumido dá <code>IllegalStateException: stream has already been operated upon or closed</code>; crie outro a partir da lista. (2) A lista de <code>.toList()</code> é imutável: um <code>add</code> nela dá <code>UnsupportedOperationException</code>. (3) Esquecer a operação final: <code>produtos.stream().filter(...)</code> sozinho não faz nada.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Stream ou for?</strong> Stream brilha em transformações de coleção (filtrar, mapear, agrupar com <code>Collectors.groupingBy</code>, somar). Um <code>for</code> comum é mais claro quando há lógica com muitos <code>if</code>, quando você precisa parar no meio com <code>break</code>, ou quando precisa do índice. Saber dizer isso é sinal de maturidade.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O código <code>produtos.stream().filter(p -&gt; p.estoque() &gt; 0);</code> roda sozinho, sem mais nada. O que acontece?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Remove da lista os produtos sem estoque</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Dá erro de compilação</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Nada: sem operação final, o filtro nem chega a rodar</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Exato!" data-wrong="Quase!" data-explain="filter é uma operação intermediária: só descreve a estação. Sem toList, collect, count ou forEach no fim, a esteira não anda. E mesmo com ela, a lista original nunca é alterada."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Lambda é uma função curta passada como valor, e o Stream usa isso para processar coleções como uma esteira: filter, map e uma operação final como toList. Na prática, no meu projeto de estudo eu montava a lista de produtos disponíveis com filter e map, sem alterar a lista original. Quando a lógica tem muitos ifs ou precisa parar no meio, eu prefiro um for comum, que fica mais legível.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> define, mostra o uso típico e termina com o limite. "Sei quando não usar" vale mais do que listar dez métodos de Stream.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 13. EXCEÇÕES ══════════════ -->
+  <section class="step-section" id="excecoes">
+    <div class="step-header">
+      <div class="step-number sn-red">13</div>
+      <div>
+        <div class="step-title">Exceções: checked × unchecked</div>
+        <div class="step-sub">quem o compilador obriga você a tratar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o aviso na bula e o tropeço na escada</div>
+        <p>Alguns problemas são <strong>previsíveis e externos</strong>, como "este remédio pode dar sono": a bula obriga a avisar, e quem toma precisa se planejar. Outros são <strong>descuido</strong>, como tropeçar porque desceu a escada correndo: nenhum aviso resolve; o certo é descer direito.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 As duas famílias</div>
+        <p>Uma <strong>exceção</strong> é um objeto que interrompe o fluxo normal quando algo dá errado. Todas descendem de <code>Exception</code>.</p>
+        <p><strong>Checked</strong> (a bula): herdam de <code>Exception</code> mas não de <code>RuntimeException</code>. Representam problemas externos que podem acontecer mesmo com código perfeito: arquivo sumiu (<code>IOException</code>), banco caiu (<code>SQLException</code>). O compilador <strong>obriga</strong>: ou você trata com <code>try/catch</code>, ou declara <code>throws</code> no método.</p>
+        <p><strong>Unchecked</strong> (o tropeço): herdam de <code>RuntimeException</code>. Normalmente são erro de programação ou de regra: <code>NullPointerException</code>, <code>IllegalArgumentException</code>. O compilador <strong>não obriga</strong> a tratar.</p>
+        <p>E existe <code>Error</code> (como <code>OutOfMemoryError</code>), que nem é exceção: é problema grave da JVM, que a aplicação não deve tentar tratar.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">checked, unchecked e try-with-resources</span><span class="lang-badge js">Java</span></div>
+<pre><span class="cm">// checked: sem o throws (ou um try/catch), não compila</span>
+<span class="kw">public</span> <span class="tp">String</span> <span class="fn">lerConfig</span>(<span class="tp">Path</span> arquivo) <span class="kw">throws</span> <span class="tp">IOException</span> {
+    <span class="kw">return</span> <span class="tp">Files</span>.<span class="fn">readString</span>(arquivo);
+}
+<span class="cm">// unchecked e com nome de negócio: o jeito comum em APIs</span>
+<span class="kw">public class</span> <span class="tp">ProdutoNaoEncontradoException</span> <span class="kw">extends</span> <span class="tp">RuntimeException</span> {
+    <span class="kw">public</span> <span class="fn">ProdutoNaoEncontradoException</span>(<span class="tp">Long</span> id) { <span class="kw">super</span>(<span class="st">"Produto "</span> <span class="op">+</span> id <span class="op">+</span> <span class="st">" não encontrado"</span>); }
+}
+<span class="cm">// try-with-resources: fecha o arquivo sozinho, dando certo ou errado</span>
+<span class="kw">try</span> (<span class="kw">var</span> leitor <span class="op">=</span> <span class="tp">Files</span>.<span class="fn">newBufferedReader</span>(arquivo)) {
+    <span class="kw">return</span> leitor.<span class="fn">readLine</span>();
+} <span class="kw">catch</span> (<span class="tp">IOException</span> e) {
+    <span class="kw">throw new</span> <span class="tp">IllegalStateException</span>(<span class="st">"Falha ao ler "</span> <span class="op">+</span> arquivo, e);  <span class="cm">// guarda a causa original</span>
+}</pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O pior hábito:</strong> <code>catch (Exception e) { }</code> vazio, "para parar de dar erro". O erro continua acontecendo, só que agora em silêncio, e ninguém descobre por que o pedido não foi salvo. Se pegar, faça algo: trate, registre no log ou relance com contexto (como o <code>IllegalStateException</code> acima, que leva a causa junto).</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">No Java 17, a <code>NullPointerException</code> diz <strong>o que</strong> era null (recurso que chegou no 14 e virou padrão no 15): algo como <code>Cannot invoke "Produto.nome()" because "p" is null</code>. Leia a mensagem inteira antes de sair colocando <code>if (x != null)</code> pelo código.</div></div>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Checked ou unchecked?" data-sub="Clique numa carta e depois no balde.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="chk"><span class="cl-balde-nome">📜 Checked (compilador obriga)</span></div>
+          <div class="cl-balde" data-b="unc"><span class="cl-balde-nome">💥 Unchecked (RuntimeException)</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="chk" data-porque="problema externo de entrada e saída: o compilador obriga a tratar." data-dica="O arquivo pode sumir mesmo com código perfeito.">IOException</button>
+          <button class="cl-carta" data-b="chk" data-porque="o banco pode cair: problema externo, checked." data-dica="Depende de algo fora do seu código.">SQLException</button>
+          <button class="cl-carta" data-b="chk" data-porque="é filha de IOException, então também é checked." data-dica="Quem é a mãe dela?">FileNotFoundException</button>
+          <button class="cl-carta" data-b="unc" data-porque="chamar método em algo null é erro de programação." data-dica="O compilador obriga você a tratar isso em todo lugar?">NullPointerException</button>
+          <button class="cl-carta" data-b="unc" data-porque="argumento inválido: erro de quem chamou, RuntimeException." data-dica="É falha externa ou uso errado do método?">IllegalArgumentException</button>
+          <button class="cl-carta" data-b="unc" data-porque="dividir inteiro por zero é erro de lógica." data-dica="Dá para evitar só com código certo?">ArithmeticException (divisão por zero)</button>
+          <button class="cl-carta" data-b="unc" data-porque="filha de IllegalArgumentException, logo RuntimeException." data-dica="Integer.parseInt(&quot;abc&quot;) obriga try/catch?">NumberFormatException</button>
+          <button class="cl-carta" data-b="unc" data-porque="foi declarada extends RuntimeException: unchecked por escolha." data-dica="Olhe o extends no código acima.">ProdutoNaoEncontradoException</button>
+        </div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Checked são as que o compilador obriga a tratar ou declarar, para falhas externas como IOException. Unchecked herdam de RuntimeException e não são obrigadas, como NullPointerException. Na prática, nas regras de negócio do meu projeto de estudo eu criei exceções próprias unchecked, como ProdutoNaoEncontradoException, e tratei todas num lugar só para devolver uma resposta de erro padronizada, em vez de espalhar try/catch.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> diferença correta + decisão de projeto. O "tratar num lugar só" puxa a conversa para o <code>@RestControllerAdvice</code> do Spring, que você vê no Cap 03.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 14. OPTIONAL ══════════════ -->
+  <section class="step-section" id="optional">
+    <div class="step-header">
+      <div class="step-number sn-yellow">14</div>
+      <div>
+        <div class="step-title">Optional: o retorno que pode vir vazio</div>
+        <div class="step-sub">obrigar quem chama a pensar no "não achei"</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a caixa do correio com etiqueta "pode estar vazia"</div>
+        <p>Se o carteiro às vezes entrega um envelope e às vezes não entrega nada, você só descobre o "nada" quando enfia a mão e não encontra. Agora imagine que toda entrega vem numa <strong>caixa</strong> com a etiqueta "pode estar vazia": antes de usar, você <strong>tem</strong> que olhar dentro.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é</div>
+        <p><code>Optional&lt;T&gt;</code> (Java 8) é essa caixa: pode conter um valor ou estar vazia. Ele aparece como <strong>tipo de retorno</strong> de métodos que podem não achar nada, como o <code>findById</code> dos repositórios do Spring Data (Cap 03). Assim o "pode não existir" fica escrito no tipo, em vez de virar um <code>null</code> surpresa e uma <code>NullPointerException</code> lá na frente.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">usando bem o Optional</span><span class="lang-badge js">Java</span></div>
+<pre><span class="tp">Optional</span>&lt;<span class="tp">Produto</span>&gt; talvez <span class="op">=</span> repositorio.<span class="fn">findById</span>(<span class="num">7L</span>);   <span class="cm">// pode vir vazio</span>
+
+<span class="tp">String</span> nome <span class="op">=</span> talvez.<span class="fn">map</span>(<span class="tp">Produto</span>::getNome)       <span class="cm">// se tiver, pega o nome (entidade: classe com getter)</span>
+                    .<span class="fn">orElse</span>(<span class="st">"sem nome"</span>);           <span class="cm">// se não, um valor padrão</span>
+
+<span class="tp">Produto</span> p <span class="op">=</span> repositorio.<span class="fn">findById</span>(<span class="num">7L</span>)
+    .<span class="fn">orElseThrow</span>(() <span class="op">-&gt;</span> <span class="kw">new</span> <span class="tp">ProdutoNaoEncontradoException</span>(<span class="num">7L</span>));  <span class="cm">// vazio vira erro de negócio</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Usos que derrotam o propósito:</strong> (1) chamar <code>talvez.get()</code> sem checar: se estiver vazio, dá <code>NoSuchElementException</code>, que é só um NullPointerException com outro nome. (2) <code>if (talvez.isPresent()) { talvez.get() }</code> funciona, mas é o null-check antigo com mais passos; prefira <code>map</code>, <code>orElse</code>, <code>orElseThrow</code>, <code>ifPresent</code>. (3) Usar Optional como atributo de classe ou parâmetro de método: ele foi pensado para retorno.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Detalhe que impressiona:</strong> <code>orElse(x)</code> calcula o <code>x</code> <em>sempre</em>, mesmo quando o Optional tem valor. <code>orElseGet(() -&gt; x)</code> só calcula se estiver vazio. Se o valor padrão for caro (uma consulta ao banco, por exemplo), use <code>orElseGet</code>.</div></div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Optional acaba com o NullPointerException?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Pergunta-armadilha: o "sim" empolgado é a resposta fraca.</p>
+          <div class="talk-box" style="margin-bottom:0"><div class="talk-title">🎤 Fale assim</div><div class="talk-quote">Não acaba, mas deixa explícito onde pode faltar valor. Se eu chamar get sem checar, troco um NullPointerException por um NoSuchElementException. Eu uso Optional como retorno de busca e resolvo na hora com orElseThrow ou orElse, e não uso como campo nem como parâmetro.</div></div>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O <code>findById</code> devolve <code>Optional&lt;Produto&gt;</code>. Se o produto não existir, a API deve responder "não encontrado". Qual o jeito mais limpo?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)"><code>findById(id).get()</code> e um try/catch em volta</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)"><code>findById(id).orElseThrow(() -&gt; new ProdutoNaoEncontradoException(id))</code></button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Trocar o retorno por <code>null</code> e checar com if</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Boa!" data-wrong="Quase!" data-explain="orElseThrow transforma o vazio num erro com nome de negócio, numa linha. Depois, um tratador central converte essa exceção em resposta 404."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Optional é um tipo de retorno que deixa claro que o valor pode não existir. Na prática, no meu projeto de estudo o findById do repositório devolve Optional, e no service eu faço orElseThrow com uma exceção de produto não encontrado, que vira resposta 404. Assim nenhum null escapa do service.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conecta Optional, exceção própria e o resultado na API. Mostra que você enxerga o fluxo, não só o recurso isolado.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 15. IMUTABILIDADE ══════════════ -->
+  <section class="step-section" id="imutabilidade">
+    <div class="step-header">
+      <div class="step-number sn-main">15</div>
+      <div>
+        <div class="step-title">Imutabilidade: o fio que liga o capítulo</div>
+        <div class="step-sub">String, record, List.of e o mal-entendido do final</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o documento assinado</div>
+        <p>Um contrato assinado não é editado: se algo muda, faz-se um aditivo, um documento novo. Por isso todo mundo pode confiar numa cópia dele sem medo de que alguém tenha mexido no meio do caminho.</p>
+      </div>
+      <p>Repare quantas vezes a mesma ideia apareceu: <strong>String</strong> não muda (devolve outra), <strong>record</strong> não tem setter, <strong>List.of</strong> e <strong>toList()</strong> devolvem listas que não aceitam <code>add</code>, o Stream não altera a fonte. Um objeto <strong>imutável</strong> é aquele cujo estado não muda depois de criado.</p>
+      <div class="concept">
+        <div class="concept-title">📘 Por que o Java moderno empurra para isso</div>
+        <ul>
+          <li><strong>Sem surpresa:</strong> ninguém altera o dado "no meio do caminho" entre o controller e o service.</li>
+          <li><strong>Seguro entre threads:</strong> várias threads podem ler o mesmo objeto sem sincronizar nada, porque ninguém escreve.</li>
+          <li><strong>Chave confiável:</strong> o hashCode nunca muda, então o objeto nunca se perde dentro de um HashMap.</li>
+        </ul>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">final não é imutável</span><span class="lang-badge js">Java</span></div>
+<pre><span class="kw">final</span> <span class="tp">List</span>&lt;<span class="tp">String</span>&gt; nomes <span class="op">=</span> <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+nomes.<span class="fn">add</span>(<span class="st">"Ana"</span>);              <span class="cm">// ✅ compila! final trava a VARIÁVEL, não a lista</span>
+nomes <span class="op">=</span> <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();     <span class="cm">// ❌ não compila: não pode apontar para outra lista</span>
+
+<span class="tp">List</span>&lt;<span class="tp">String</span>&gt; fixa <span class="op">=</span> <span class="tp">List</span>.<span class="fn">of</span>(<span class="st">"Ana"</span>, <span class="st">"Bia"</span>);
+fixa.<span class="fn">add</span>(<span class="st">"Caio"</span>);              <span class="cm">// 💥 UnsupportedOperationException</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>O mal-entendido mais comum:</strong> achar que <code>final</code> deixa o objeto imutável. <code>final</code> só impede a variável de apontar para outro objeto; o objeto em si continua mudando se tiver métodos que mudam. Imutável de verdade = campos <code>final</code> + nenhum método que altere + cópia defensiva de listas recebidas.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu prefiro objetos imutáveis sempre que dá: records para os dados, List.of para listas fixas, e cópia defensiva quando recebo uma lista de fora. Na prática isso me poupou bug de lista alterada em outro ponto do código. E sei que final na variável não basta: ele trava a referência, não o objeto.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> liga vários recursos numa ideia só (visão de conjunto) e ainda desfaz o mal-entendido do <code>final</code> sem ninguém pedir.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 16. ENTREVISTA SIMULADA ══════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-purple">16</div>
+      <div>
+        <div class="step-title">📹 Entrevista simulada: "Pra que serve um record?"</div>
+        <div class="step-sub">a mesma pergunta, respondida mal e bem</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead, o Beto é o candidato e o Tico pausa a chamada para explicar. Repare que a primeira resposta do Beto <strong>não está errada</strong>: o problema é outro.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-java-record" aria-labelledby="v-entrevista-java-record"><video controls preload="none" playsinline poster="video/entrevista-java-record-capa.jpg" width="1920" height="1080"><source src="video/entrevista-java-record.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-java-record"><b>📹 Entrevista simulada · Entrevista simulada · record no Java 17</b> (1 min 29 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato, e eu pauso quando precisar.</li><li><strong>Lia (tech lead):</strong> Beto, me conta: pra que serve um record no Java?</li><li><strong>Beto (candidato):</strong> Record é uma classe imutável, introduzida como preview no Java 14 e finalizada no 16.</li><li><strong>Beto (candidato):</strong> Ela gera equals, hashCode e toString automaticamente.</li><li><strong>Tico (narrador):</strong> Pausa! Tecnicamente está certo, mas parece leitura de documentação.</li><li><strong>Tico (narrador):</strong> Ele não disse pra que usa, nem onde já usou. A Lia não descobre se ele sabe aplicar.</li><li><strong>Beto (candidato):</strong> Uso record pra carregar dados, como um DTO. No meu projeto de estudo, uma API de produtos, o ProdutoResponse virou uma linha.</li><li><strong>Beto (candidato):</strong> E como ele é imutável, ninguém altera o dado no meio do caminho por acidente. O código ficou menor e mais seguro.</li><li><strong>Tico (narrador):</strong> Agora sim! Ele disse pra que usa, deu um exemplo honesto do projeto de estudo e fechou com o resultado.</li><li><strong>Lia (tech lead):</strong> Boa! E numa entidade do JPA, você usaria record?</li><li><strong>Beto (candidato):</strong> Não. O JPA precisa de construtor vazio e de campos que mudam. Na entidade eu fico com classe; o record fica no DTO.</li><li><strong>Tico (narrador):</strong> A regra: conceito em uma frase, exemplo do que você fez, e o resultado. Isso é a técnica da ponte.</li></ol></details></figure>
+      <div class="duas-col analise-video">
+        <div><h4>❌ Tentativa 1: decoreba</h4><ul><li>Abriu com histórico de versão ("preview no 14, final no 16"): dado que o entrevistador não pediu.</li><li>Listou o que o record gera, como quem lê a documentação.</li><li>Não disse <strong>pra que usa</strong> nem <strong>onde usou</strong>. A Lia não descobre se ele sabe aplicar.</li></ul></div>
+        <div><h4>✅ Tentativa 2: técnica da ponte</h4><ul><li><strong>Conceito em uma frase:</strong> "uso record pra carregar dados, como um DTO".</li><li><strong>Na prática:</strong> um exemplo honesto do projeto de estudo (o ProdutoResponse virou uma linha).</li><li><strong>Resultado:</strong> código menor e imutável. E, na pergunta extra, o limite com o motivo (o JPA precisa de construtor vazio e campos que mudam).</li></ul></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>E se você nunca usou record?</strong> Não finja. Diga: "Ainda não usei em projeto, mas estudei: é uma classe de dados imutável que o Java gera para mim. Eu usaria nos DTOs da API; na entidade JPA, não, porque o Hibernate precisa de construtor vazio." Honestidade + raciocínio é uma resposta boa.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 17. PERGUNTAS ══════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-yellow">17</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>🟢 básica · 🟡 intermediária · 🔴 avançada/diferencial. As respostas usam a técnica da ponte; troque o exemplo pelo seu.</p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Qual a diferença entre JDK, JRE e JVM?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">A JVM executa o bytecode; o JRE é a JVM mais as bibliotecas, só para rodar; o JDK é tudo isso mais o compilador javac e as ferramentas de desenvolvimento. Na prática eu instalo o JDK 17 na minha máquina e fixo a versão no pom.xml, para o build e o servidor falarem a mesma versão de bytecode.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Por que o Java é "multiplataforma"?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Porque o javac não gera código de um sistema específico, gera bytecode, e cada sistema tem a sua JVM para executar esse bytecode. Na prática, o mesmo .jar que eu rodo no meu notebook roda num container Linux sem recompilar; o que eu preciso garantir é que a versão da JVM de lá seja igual ou maior que a do build.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Qual a diferença entre == e equals?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">O == compara referência, se é o mesmo objeto na memória; o equals compara o conteúdo. Com String isso engana por causa do String pool, que às vezes faz o == dar true. Na prática eu comparo objetos sempre com equals e, se um lado pode ser null, começo pela constante.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> Por que a String é imutável?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Porque ela é compartilhada demais: o String pool reaproveita o mesmo objeto em vários lugares, então ninguém pode alterá-lo. Isso também a torna segura entre threads e confiável como chave de HashMap. O cuidado é não concatenar em laço grande com +; ali eu uso StringBuilder.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟢</span> List, Set e Map: quando usar cada um?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">List quando a ordem importa e pode repetir; Set quando não pode repetir; Map quando preciso achar um valor por uma chave. Na prática, num exercício eu troquei uma busca que percorria a List inteira por um Map indexado pelo código do produto, e a busca ficou direta.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Interface ou classe abstrata?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Interface define um contrato sem estado e uma classe pode implementar várias; classe abstrata pode ter estado e código comum, mas só se herda de uma. Na prática eu começo por interface, como um Notificador com implementação de e-mail, e só uso classe abstrata quando há código comum de verdade entre as filhas.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Herança ou composição?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Prefiro composição. Herança acopla a filha a tudo da mãe, inclusive ao que ela não deveria expor; composição pega só o que precisa. O exemplo que eu gosto: um carrinho que estende ArrayList herda o clear e o add sem regra; um carrinho que tem uma lista privada controla tudo pelos próprios métodos.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Como o HashMap funciona por dentro?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Ele guarda os pares num array de buckets. O hashCode da chave escolhe o bucket; colisões ficam no mesmo bucket, e o equals acha a chave certa lá dentro. Por isso objetos iguais pelo equals precisam ter o mesmo hashCode. Quando preciso de uma chave composta, uso um record, que gera os dois coerentes. Se perguntarem mais fundo: desde o Java 8, um bucket com muitas colisões vira uma árvore balanceada.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Checked ou unchecked? Quando criar uma exceção própria?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Checked o compilador obriga a tratar, para falhas externas como IOException; unchecked herdam de RuntimeException. Crio exceção própria quando o erro tem significado de negócio, como produto não encontrado, e faço unchecked, tratando num ponto central da API para devolver um erro padronizado.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> Stream ou for: qual você usa?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Depende da leitura. Para transformar coleção, filtrar, mapear, agrupar, uso Stream, que fica declarativo e não altera a fonte. Para lógica com muitos ifs, que precisa parar no meio ou usar o índice, um for é mais claro. Eu escolho o que o próximo dev vai entender mais rápido.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🟡</span> O que é Optional e quando você NÃO usa?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">É um retorno que pode vir vazio, para deixar isso explícito no tipo. Uso como retorno de busca e resolvo com orElseThrow ou orElse. Não uso como atributo nem como parâmetro, e evito get sem checar, que só troca o NullPointerException por NoSuchElementException.</div></div></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span><span class="nivel">🔴</span> O que são sealed classes? E o que mudou do 17 para o 21?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><div class="talk-box"><div class="talk-title">🎤 Resposta-modelo</div><div class="talk-quote">Sealed fecha uma hierarquia: a interface diz quem pode implementá-la com permits, como Pagamento permitindo só Pix, Cartão e Boleto. No Java 21 isso combina com o switch por tipo, que ficou estável, e o compilador avisa se faltar um caso. O 21 também trouxe as virtual threads. Eu estudei esses recursos em exemplos pequenos; no dia a dia trabalho com o que o 17 oferece.</div></div><p class="text-dim" style="font-size:.85rem">Repare na última frase: ela separa com honestidade o que é estudo e o que é prática.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 18. LIGA FINAL ══════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-purple">18</div>
+      <div>
+        <div class="step-title">🔗 Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">as ligações que faltam: memória e biblioteca</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>As pontes das paradas anteriores ficaram guardadas. Agora complete o tabuleiro: quem libera a memória e de onde vêm as coleções que você usou o capítulo inteiro.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP02" data-cap="cap02" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 19. REVISÃO ══════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-green">19</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">responda de cabeça, depois vire a carta</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">Quem transforma .java em .class?</div><div class="flip-v">O <strong>javac</strong>, compilador que vem no JDK. O .class tem bytecode, a língua da JVM.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que significa LTS e por que o 17?</div><div class="flip-v">Long-Term Support: correções por anos. Empresas ficam em LTS, e o 17 juntou records, switch novo, text blocks e sealed.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">== ou equals para comparar Strings?</div><div class="flip-v"><strong>equals</strong>. O == compara referência e só "funciona" às vezes, por causa do String pool.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que o record gera? E o que não gera?</div><div class="flip-v">Gera construtor, acessores sem "get", equals, hashCode e toString. <strong>Não</strong> gera setter: é imutável.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Sobrescrevi equals. E agora?</div><div class="flip-v">Sobrescreva <strong>hashCode</strong> com os mesmos campos. Iguais pelo equals precisam ter o mesmo hashCode, senão o HashMap se perde.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que faz o Stream andar?</div><div class="flip-v">Uma <strong>operação final</strong> (toList, collect, count, forEach). filter e map sozinhos não rodam: o Stream é lazy.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Checked × unchecked em uma frase?</div><div class="flip-v">Checked o compilador obriga a tratar ou declarar (IOException). Unchecked herda de RuntimeException e não obriga.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">final na variável deixa a lista imutável?</div><div class="flip-v"><strong>Não.</strong> Trava só a referência. Para lista imutável: <code>List.of</code> ou <code>List.copyOf</code>.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 20. CHECKLIST ══════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-mint">20</div>
+      <div>
+        <div class="step-title">✅ Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você já fala sem ler</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap02">
+        <li><label><input type="checkbox"> Sei explicar JDK, JRE e JVM e o caminho do .java até a execução.</label></li>
+        <li><label><input type="checkbox"> Sei explicar por que as empresas usam versões LTS como o Java 17.</label></li>
+        <li><label><input type="checkbox"> Sei explicar encapsulamento, composição × herança e polimorfismo com um exemplo meu.</label></li>
+        <li><label><input type="checkbox"> Sei responder a diferença entre == e equals, incluindo a pegadinha do String pool.</label></li>
+        <li><label><input type="checkbox"> Sei explicar o que um record gera, quando uso e por que não serve para entidade JPA.</label></li>
+        <li><label><input type="checkbox"> Sei mostrar a vantagem da switch expression e explicar sealed classes em uma frase.</label></li>
+        <li><label><input type="checkbox"> Sei explicar como o HashMap funciona e o contrato equals/hashCode.</label></li>
+        <li><label><input type="checkbox"> Sei montar um Stream com filter, map e toList e dizer quando prefiro um for.</label></li>
+        <li><label><input type="checkbox"> Sei responder checked × unchecked e como uso Optional sem cair nas armadilhas.</label></li>
+      </ul>
+      <div class="chapter-nav">
+        <a href="../01-guia-entrevista/index.html"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 01 · O jogo da entrevista</span></a>
+        <a class="next" href="../03-spring-boot-apis-rest/index.html"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 03 · Spring Boot e APIs REST</span></a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga02.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="TypeScript e Angular 17 do zero: tipos, SPA, componentes standalone, control flow, signals, serviços, HttpClient, rotas e como falar disso numa entrevista.">
+<title>Cap 07 · TypeScript e Angular 17 | Preparatório Vagas · Programa AI</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/styles.css">
+<link rel="stylesheet" href="../../shared/components.css">
+<link rel="stylesheet" href="../../shared/animations.css">
+<link rel="stylesheet" href="../../shared/interview.css">
+<link rel="stylesheet" href="../../shared/liga-pontos.css">
+<link rel="stylesheet" href="../../shared/prep.css">
+<style>
+  /* Ligaduras desligadas também no terminal e nos chips de sintaxe deste capítulo */
+  .terminal, .terminal *, .sintaxe{
+    font-variant-ligatures:none;
+    font-feature-settings:"liga" 0,"clig" 0,"calt" 0;
+  }
+  .lang-badge.ts{background:rgba(49,120,198,.2);color:var(--ts-l)}
+  .sintaxe{font-family:'JetBrains Mono',monospace;font-size:.84rem;background:rgba(0,0,0,.3);padding:2px 7px;border-radius:6px;white-space:nowrap}
+  .versao{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;border:1px solid var(--angular-l);color:var(--angular-l);margin-left:4px;vertical-align:middle}
+  .nivel{font-size:.78rem;font-weight:900;margin-right:6px}
+  .dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.dupla{grid-template-columns:1fr}}
+  .passos-num{counter-reset:p;list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:8px}
+  .passos-num li{counter-increment:p;position:relative;padding:10px 12px 10px 46px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:.93rem}
+  .passos-num li::before{content:counter(p);position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--angular);color:#fff;font-weight:900;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="progress-track"><div class="progress-bar"></div></div>
+
+<button class="menu-toggle" onclick="openSidebar()" aria-label="Abrir menu">☰</button>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<nav class="sidebar-nav">
+  <button class="sidebar-close" onclick="closeSidebar()" aria-label="Fechar menu">✕</button>
+  <div class="sidebar-header">
+    <div class="sidebar-logo"><span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span></div>
+    <h3>🅰️ Cap 07 · TypeScript e Angular 17</h3>
+    <a class="sidebar-back" href="../../index.html">← Mapa do preparatório</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-group-title">Neste capítulo</div>
+    <a class="sidebar-link" onclick="goTo('por-que')"><span class="dot" style="background:var(--accent5)"></span> Por que cai na entrevista</a>
+    <a class="sidebar-link" onclick="goTo('typescript')"><span class="dot" style="background:var(--ts)"></span> TypeScript: JS com etiquetas</a>
+    <a class="sidebar-link" onclick="goTo('tipos')"><span class="dot" style="background:var(--ts-l)"></span> Os tipos que mais caem</a>
+    <a class="sidebar-link" onclick="goTo('spa')"><span class="dot" style="background:var(--angular)"></span> SPA, framework e CLI</a>
+    <a class="sidebar-link" onclick="goTo('componentes')"><span class="dot" style="background:var(--angular-l)"></span> Componentes e data binding</a>
+    <a class="sidebar-link" onclick="goTo('control-flow')"><span class="dot" style="background:var(--accent5)"></span> @if, @for e @switch</a>
+    <a class="sidebar-link" onclick="goTo('signals')"><span class="dot" style="background:var(--gen)"></span> Signals</a>
+    <a class="sidebar-link" onclick="goTo('servicos')"><span class="dot" style="background:var(--accent6)"></span> Serviços e inject()</a>
+    <a class="sidebar-link" onclick="goTo('http')"><span class="dot" style="background:var(--accent4)"></span> HttpClient e Observable</a>
+    <a class="sidebar-link" onclick="goTo('liga-1')"><span class="dot" style="background:var(--accent7)"></span> Liga Pontos · parada 1</a>
+    <a class="sidebar-link" onclick="goTo('rotas')"><span class="dot" style="background:var(--accent3)"></span> Rotas e lazy loading</a>
+    <a class="sidebar-link" onclick="goTo('input-output')"><span class="dot" style="background:var(--accent5)"></span> input() e output()</a>
+    <a class="sidebar-link" onclick="goTo('liga-2')"><span class="dot" style="background:var(--accent7)"></span> Liga Pontos · parada 2</a>
+    <a class="sidebar-link" onclick="goTo('forms-defer')"><span class="dot" style="background:var(--accent2)"></span> Formulários e @defer</a>
+    <a class="sidebar-link" onclick="goTo('quadro')"><span class="dot" style="background:var(--angular)"></span> O quadro inteiro (vídeo)</a>
+    <a class="sidebar-link" onclick="goTo('entrevista')"><span class="dot" style="background:var(--accent6)"></span> Entrevista simulada</a>
+    <a class="sidebar-link" onclick="goTo('perguntas')"><span class="dot" style="background:var(--accent)"></span> Perguntas que costumam cair</a>
+    <a class="sidebar-link" onclick="goTo('revisao')"><span class="dot" style="background:var(--accent4)"></span> Revisão relâmpago</a>
+    <a class="sidebar-link" onclick="goTo('liga-final')"><span class="dot" style="background:var(--accent7)"></span> Liga Pontos · tabuleiro final</a>
+    <a class="sidebar-link" onclick="goTo('checklist')"><span class="dot" style="background:var(--accent7)"></span> Checklist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-icons" data-motion="float">🅰️ 🟦 🚦</div>
+  <span class="hero-badge">Cap 07 · Preparatório Vagas</span>
+  <h1>TypeScript e Angular 17</h1>
+  <p class="subtitle">Entenda como uma tela Angular moderna funciona, da etiqueta de tipo até a lista que chega da API, e saiba explicar cada peça na entrevista.</p>
+  <div class="vaga-pede"><span>TypeScript</span><span>Angular 17</span><span>Componentes standalone</span><span>Signals</span><span>HttpClient + RxJS</span><span class="dif">Lazy loading (diferencial)</span></div>
+</section>
+
+<div class="container">
+
+  <div class="tldr-box">
+    <div class="tldr-title">⏱️ Se você só tiver 60 segundos</div>
+    <ul>
+      <li><strong>TypeScript</strong> é JavaScript com tipos: o editor aponta o erro <em>antes</em> de rodar. Os tipos somem no build; o navegador recebe JavaScript comum.</li>
+      <li><strong>Angular</strong> é um framework para <strong>SPA</strong> (aplicação de página única): o app carrega uma vez e troca só o miolo da tela.</li>
+      <li>No <strong>Angular 17</strong>, componentes são <strong>standalone</strong> (sem NgModule), o template ganhou <code>@if</code> / <code>@for</code> (com <code>track</code>) / <code>@switch</code>, e o estado da tela pode ficar em <strong>signals</strong> (<code>signal</code>, <code>computed</code>, <code>effect</code>).</li>
+      <li>Componente cuida da tela; <strong>serviço</strong> cuida da lógica e dos dados, entregue por <code>inject()</code>. O <strong>HttpClient</strong> fala com a API e devolve um <strong>Observable</strong> (RxJS).</li>
+      <li><strong>Rotas</strong> com <code>provideRouter</code> e <code>loadComponent</code> (lazy loading); pai e filho conversam por <strong>input/output</strong>.</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════ 1. POR QUE CAI ══════════════ -->
+  <section class="step-section" id="por-que">
+    <div class="step-header">
+      <div class="step-number sn-main">1</div>
+      <div>
+        <div class="step-title">🎯 Por que isso cai na entrevista</div>
+        <div class="step-sub">o que o entrevistador quer descobrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Numa vaga full stack Java + Angular, a parte de front costuma ser avaliada com perguntas curtas, mas que separam bem quem <strong>usou</strong> de quem só <strong>leu</strong>. O entrevistador quer descobrir quatro coisas:</p>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🟦</span><span class="kw-name">Você entende o TypeScript</span><span class="kw-desc">sabe o que ele resolve e o que ele NÃO resolve (não é "Java no navegador")</span></div>
+        <div class="keyword-chip"><span class="emoji">🅰️</span><span class="kw-name">Você conhece o Angular atual</span><span class="kw-desc">standalone, novo control flow e signals, e não só tutoriais antigos com NgModule e *ngIf</span></div>
+        <div class="keyword-chip"><span class="emoji">🔌</span><span class="kw-name">Você liga front e back</span><span class="kw-desc">serviço + HttpClient + Observable chamando a API Spring do Cap 03</span></div>
+        <div class="keyword-chip"><span class="emoji">⚖️</span><span class="kw-name">Você tem critério</span><span class="kw-desc">sabe quando usar signal e quando usar RxJS, quando vale lazy loading</span></div>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Estudou por tutorial antigo?</strong> Não tem problema. Muitos projetos em produção ainda usam NgModule e <code>*ngIf</code>. Na entrevista, mostrar que você conhece <strong>os dois jeitos</strong> e sabe por que o novo veio vale mais do que fingir que só conhece o novo.</div></div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Sobre os exemplos 🎤 deste capítulo.</strong> Eles falam de um "catálogo de produtos" em Angular consumindo uma API: é o mini-projeto que você consegue montar seguindo este capítulo e o Cap 03. Use a frase só se você <strong>fez</strong>. Se não fez, troque pelo que fez de verdade (faculdade, curso, estágio) ou diga com honestidade como você faria.</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 2. TYPESCRIPT ══════════════ -->
+  <section class="step-section" id="typescript">
+    <div class="step-header">
+      <div class="step-number sn-blue">2</div>
+      <div>
+        <div class="step-title">TypeScript: JavaScript com etiquetas</div>
+        <div class="step-sub">o erro aparece no editor, não na tela do usuário</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: caixas de mudança</div>
+        <p>Numa mudança, você pode encaixotar tudo sem escrever nada nas caixas. Funciona... até alguém empilhar a caixa de louça embaixo da caixa de livros. Você só descobre o problema <strong>quando abre a caixa</strong>, já com o prato quebrado. Se cada caixa tiver uma <strong>etiqueta</strong> ("LOUÇA · FRÁGIL"), quem carrega percebe o erro <strong>antes</strong> de empilhar. O JavaScript é a mudança sem etiquetas. O TypeScript é a mudança com etiquetas e um conferente que lê todas elas antes do caminhão sair.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>JavaScript (JS)</strong> é a linguagem que o navegador executa. Ele tem <strong>tipagem dinâmica</strong>: uma variável pode guardar um número agora e um texto depois, e ninguém reclama. Os erros de tipo só aparecem <strong>quando o código roda</strong>, muitas vezes no navegador do usuário.</p>
+        <p><strong>TypeScript (TS)</strong> é o JavaScript <strong>com tipos</strong>, criado pela Microsoft. Você escreve <code>.ts</code>, o <strong>compilador</strong> (<code>tsc</code>) confere os tipos e gera <code>.js</code> comum. No Angular você nem chama o <code>tsc</code> na mão: o <code>ng serve</code> e o <code>ng build</code> fazem isso.</p>
+      </div>
+      <div class="dupla">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">soma.js</span><span class="lang-badge js">JavaScript</span></div>
+<pre><span class="kw">function</span> <span class="fn">soma</span><span class="punc">(</span>a<span class="punc">,</span> b<span class="punc">)</span> <span class="punc">{</span>
+  <span class="kw">return</span> a <span class="op">+</span> b<span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">soma</span><span class="punc">(</span><span class="st">"10"</span><span class="punc">,</span> <span class="num">5</span><span class="punc">);</span>
+<span class="cm">// "105"  😱 juntou como texto.</span>
+<span class="cm">// Ninguém avisou: o bug vai</span>
+<span class="cm">// para a tela do usuário.</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">soma.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">function</span> <span class="fn">soma</span><span class="punc">(</span>a<span class="punc">:</span> <span class="tp">number</span><span class="punc">,</span> b<span class="punc">:</span> <span class="tp">number</span><span class="punc">):</span> <span class="tp">number</span> <span class="punc">{</span>
+  <span class="kw">return</span> a <span class="op">+</span> b<span class="punc">;</span>
+<span class="punc">}</span>
+
+<span class="fn">soma</span><span class="punc">(</span><span class="st">"10"</span><span class="punc">,</span> <span class="num">5</span><span class="punc">);</span>
+<span class="cm">// ❌ sublinhado vermelho no editor:</span>
+<span class="cm">// Argument of type 'string' is not</span>
+<span class="cm">// assignable to parameter of type 'number'.</span></pre>
+        </div>
+      </div>
+      <p>O caminho do código, passo a passo:</p>
+      <ol class="passos-num">
+        <li>Você escreve <code>produto.service.ts</code> com tipos (<code>: number</code>, <code>: string</code>...).</li>
+        <li>O editor e o compilador conferem cada uso. Errou um tipo? Sublinhado vermelho e o build falha.</li>
+        <li>O compilador <strong>apaga os tipos</strong> e gera JavaScript comum.</li>
+        <li>O navegador recebe e executa só o JavaScript. Ele nunca vê um tipo.</li>
+      </ol>
+      <p>Você nem sempre precisa escrever o tipo: o TS <strong>infere</strong>. Em <code>let nome = "Ana";</code> ele já sabe que <code>nome</code> é <code>string</code>, e <code>nome = 42;</code> vira erro. Projetos Angular novos vêm com o modo <code>strict</code> ligado no <code>tsconfig.json</code>, que deixa o conferente mais rigoroso (por exemplo, obriga você a tratar valores que podem ser <code>undefined</code>).</p>
+
+      <p>Uma sintaxe que aparece o tempo todo no Angular é a <strong>arrow function</strong> (função seta), um jeito curto de escrever função:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">arrow.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="cm">// as duas linhas fazem a mesma coisa</span>
+<span class="kw">function</span> <span class="fn">dobro</span><span class="punc">(</span>n<span class="punc">:</span> <span class="tp">number</span><span class="punc">):</span> <span class="tp">number</span> <span class="punc">{</span> <span class="kw">return</span> n <span class="op">*</span> <span class="num">2</span><span class="punc">;</span> <span class="punc">}</span>
+<span class="kw">const</span> <span class="fn">dobro2</span> <span class="op">=</span> <span class="punc">(</span>n<span class="punc">:</span> <span class="tp">number</span><span class="punc">):</span> <span class="tp">number</span> <span class="op">=&gt;</span> n <span class="op">*</span> <span class="num">2</span><span class="punc">;</span>
+
+<span class="cm">// muito usada como parâmetro: "para cada p, devolva p.nome"</span>
+<span class="kw">const</span> nomes <span class="op">=</span> produtos<span class="punc">.</span><span class="fn">map</span><span class="punc">(</span>p <span class="op">=&gt;</span> p<span class="punc">.</span>nome<span class="punc">);</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>A seta é dois caracteres: <code>=</code> seguido de <code>&gt;</code>.</strong> No VS Code ou no WebStorm, a fonte do editor pode desenhar <code>=&gt;</code> como uma seta só (⇒). É só desenho: no teclado você digita <strong>igual</strong> e depois <strong>maior que</strong>. Se tentar colar o símbolo ⇒, o código não compila.</div></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Onde a analogia não é literal (e isso cai!):</strong> as etiquetas existem só <strong>antes</strong> de rodar. Se a API mandar <code>"preco": "150"</code> (texto) em vez de <code>150</code> (número), o TypeScript <strong>não percebe</strong>, porque ele confiou na sua interface e os tipos já sumiram. Tipo em TS é promessa conferida no código, não checagem dos dados que chegam pela rede. Para validar dados externos em tempo de execução, é preciso código de validação.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">TypeScript é JavaScript com tipos: o erro aparece no editor, antes de rodar. No catálogo que fiz em Angular para estudar, eu criei uma interface Produto espelhando o DTO da minha API Spring. Quando mudei o nome de um campo no back, o compilador me mostrou todos os lugares do front que quebrariam, e eu corrigi antes de abrir o navegador.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito em uma frase, um caso concreto de estudo e o resultado (erro achado cedo). E liga com o back, que é o que uma vaga full stack quer ouvir.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"TypeScript é o Java do front-end, deixa o código mais rápido."</div></div>
+      <p class="text-dim" style="font-size:.9rem">Duas falhas: TS não é Java (é JavaScript com tipos, a sintaxe e o modelo são do JS) e não deixa nada mais rápido, porque os tipos somem antes de rodar. O ganho é <strong>segurança e manutenção</strong>, não desempenho.</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 3. TIPOS ══════════════ -->
+  <section class="step-section" id="tipos">
+    <div class="step-header">
+      <div class="step-number sn-purple">3</div>
+      <div>
+        <div class="step-title">Os tipos que mais caem: interface, type, union, generics, any × unknown</div>
+        <div class="step-sub">um por vez, cada um com o porquê</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>3.1 · <code>interface</code>: o formato de um objeto</h3>
+      <p>Pense numa <strong>ficha cadastral</strong> impressa: ela diz quais campos existem e o que vai em cada um. Uma <strong>interface</strong> é essa ficha para objetos. No front, ela costuma espelhar o JSON que a API devolve (o DTO do Cap 03).</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produto.model.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export interface</span> <span class="tp">Produto</span> <span class="punc">{</span>
+  id<span class="punc">:</span> <span class="tp">number</span><span class="punc">;</span>
+  nome<span class="punc">:</span> <span class="tp">string</span><span class="punc">;</span>
+  preco<span class="punc">:</span> <span class="tp">number</span><span class="punc">;</span>
+  descricao<span class="op">?</span><span class="punc">:</span> <span class="tp">string</span><span class="punc">;</span>      <span class="cm">// ? = opcional: pode não vir</span>
+<span class="punc">}</span>
+
+<span class="kw">const</span> p<span class="punc">:</span> <span class="tp">Produto</span> <span class="op">=</span> <span class="punc">{</span> id<span class="punc">:</span> <span class="num">1</span><span class="punc">,</span> nome<span class="punc">:</span> <span class="st">"Teclado"</span><span class="punc">,</span> preco<span class="punc">:</span> <span class="num">150</span> <span class="punc">};</span>   <span class="cm">// ✅</span>
+<span class="kw">const</span> q<span class="punc">:</span> <span class="tp">Produto</span> <span class="op">=</span> <span class="punc">{</span> id<span class="punc">:</span> <span class="num">2</span><span class="punc">,</span> nome<span class="punc">:</span> <span class="st">"Mouse"</span> <span class="punc">};</span>
+<span class="cm">// ❌ Property 'preco' is missing in type ... but required in type 'Produto'.</span></pre>
+      </div>
+
+      <h3>3.2 · <code>type</code> e union: "um destes, e só estes"</h3>
+      <p>Um <strong>type alias</strong> dá nome a qualquer tipo. O uso mais comum é a <strong>union</strong> (união, escrita com <code>|</code>): o valor pode ser <em>um destes</em>. Pense num formulário com caixinhas de marcar: só vale o que está impresso.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">status.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">type</span> <span class="tp">Status</span> <span class="op">=</span> <span class="st">'ativo'</span> <span class="op">|</span> <span class="st">'esgotado'</span> <span class="op">|</span> <span class="st">'descontinuado'</span><span class="punc">;</span>
+<span class="kw">type</span> <span class="tp">Id</span> <span class="op">=</span> <span class="tp">number</span> <span class="op">|</span> <span class="tp">string</span><span class="punc">;</span>
+
+<span class="kw">let</span> s<span class="punc">:</span> <span class="tp">Status</span> <span class="op">=</span> <span class="st">'ativo'</span><span class="punc">;</span>   <span class="cm">// ✅</span>
+s <span class="op">=</span> <span class="st">'vendido'</span><span class="punc">;</span>              <span class="cm">// ❌ Type '"vendido"' is not assignable to type 'Status'.</span></pre>
+      </div>
+      <p><strong>interface × type</strong>, a pergunta clássica. Os dois descrevem formato de objeto e, na maioria dos casos, tanto faz. A diferença prática:</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>interface</th><th>type</th></tr>
+        <tr><td>Serve para</td><td>formato de objeto (e de classe, com <code>implements</code>)</td><td>qualquer tipo: union, tupla, apelido de primitivo, objeto</td></tr>
+        <tr><td>Estender</td><td><code>interface B extends A</code></td><td><code>type B = A &amp; { ... }</code> (interseção)</td></tr>
+        <tr><td>Reabrir</td><td>pode ser declarada de novo e os campos se somam</td><td>não pode ser redeclarada</td></tr>
+        <tr><td>Regra que eu uso</td><td>modelos e DTOs (<code>Produto</code>)</td><td>unions e combinações (<code>Status</code>)</td></tr>
+      </table></div>
+
+      <h3>3.3 · Generics: o pote com etiqueta em branco</h3>
+      <p>Imagine um pote com a etiqueta "pote de ____". O pote funciona igual para arroz ou feijão; você só preenche a etiqueta na hora de usar. <strong>Generics</strong> são isso: um tipo com uma "lacuna" (<code>T</code>) preenchida depois. Você já vai ver vários no Angular: <code>Observable&lt;Produto[]&gt;</code>, <code>signal&lt;number&gt;</code>, <code>http.get&lt;Produto[]&gt;</code>.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">generics.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="cm">// T é a lacuna: "uma lista de T devolve um T (ou nada)"</span>
+<span class="kw">function</span> <span class="fn">primeiro</span><span class="punc">&lt;</span><span class="tp">T</span><span class="punc">&gt;(</span>lista<span class="punc">:</span> <span class="tp">T</span><span class="punc">[]):</span> <span class="tp">T</span> <span class="op">|</span> <span class="tp">undefined</span> <span class="punc">{</span>
+  <span class="kw">return</span> lista<span class="punc">[</span><span class="num">0</span><span class="punc">];</span>
+<span class="punc">}</span>
+
+<span class="kw">const</span> p <span class="op">=</span> <span class="fn">primeiro</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">&gt;(</span>produtos<span class="punc">);</span>  <span class="cm">// p: Produto | undefined</span>
+<span class="kw">const</span> n <span class="op">=</span> <span class="fn">primeiro</span><span class="punc">([</span><span class="num">10</span><span class="punc">,</span> <span class="num">20</span><span class="punc">]);</span>         <span class="cm">// T inferido: number</span></pre>
+      </div>
+
+      <h3>3.4 · <code>any</code> × <code>unknown</code></h3>
+      <p><code>any</code> é <strong>arrancar a etiqueta</strong>: o TS para de conferir aquele valor. <code>unknown</code> é a etiqueta <strong>"conteúdo desconhecido: confira antes de usar"</strong>: o TS deixa guardar qualquer coisa, mas só deixa usar depois que você prova o que é.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">any-unknown.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">let</span> a<span class="punc">:</span> <span class="tp">any</span> <span class="op">=</span> <span class="st">"texto"</span><span class="punc">;</span>
+a<span class="punc">.</span><span class="fn">toFixed</span><span class="punc">(</span><span class="num">2</span><span class="punc">);</span>     <span class="cm">// compila... e quebra quando roda (texto não tem toFixed)</span>
+
+<span class="kw">let</span> u<span class="punc">:</span> <span class="tp">unknown</span> <span class="op">=</span> <span class="st">"texto"</span><span class="punc">;</span>
+u<span class="punc">.</span><span class="fn">toFixed</span><span class="punc">(</span><span class="num">2</span><span class="punc">);</span>     <span class="cm">// ❌ 'u' is of type 'unknown'.</span>
+<span class="kw">if</span> <span class="punc">(</span><span class="kw">typeof</span> u <span class="op">===</span> <span class="st">"number"</span><span class="punc">)</span> <span class="punc">{</span>
+  u<span class="punc">.</span><span class="fn">toFixed</span><span class="punc">(</span><span class="num">2</span><span class="punc">);</span>   <span class="cm">// ✅ aqui dentro o TS sabe que é number</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Erro previsível de quem está começando:</strong> o compilador reclama, a pessoa põe <code>: any</code> e o erro "some". Ele não sumiu: só deixou de ser avisado. Em revisão de código (e em ferramentas como o SonarQube, Cap 09), <code>any</code> espalhado é sinal de alerta.</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> A resposta de uma biblioteca externa chega sem tipo definido. Qual escolha mantém o TypeScript te protegendo?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Declarar como any, porque aceita qualquer coisa</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Declarar como unknown e conferir o tipo antes de usar</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Não declarar nada: o TypeScript valida a resposta em tempo de execução</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="unknown aceita qualquer valor mas obriga você a conferir (typeof, validação) antes de usar. any desliga a conferência. E lembre: o TS não valida nada em tempo de execução, os tipos somem no build."></div>
+      </div>
+
+      <div class="iq-card">
+        <div class="iq-q"><span class="iq-avatar">🧑‍💼</span> "Quando você usa interface e quando usa type?"</div>
+        <div class="iq-body"><p class="text-dim" style="font-size:0.9rem">Não precisa de regra absoluta. Mostre que conhece a diferença e que tem um critério.</p>
+          <div class="talk-box" style="margin-bottom:0">
+            <div class="talk-title">🎤 Na entrevista, fale assim</div>
+            <div class="talk-quote">Para formato de objeto os dois funcionam. Eu uso interface para os modelos que espelham a API, como Produto, porque dá para estender e fica claro que é um contrato. E uso type quando preciso de union, como o status do produto, que só pode ser 'ativo', 'esgotado' ou 'descontinuado'. Assim o compilador não deixa ninguém escrever um status que não existe.</div>
+            <div class="talk-why"><strong>Por que funciona:</strong> reconhece que a diferença é pequena (honesto), dá um critério e um exemplo onde o tipo evita bug real.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 4. SPA E CLI ══════════════ -->
+  <section class="step-section" id="spa">
+    <div class="step-header">
+      <div class="step-number sn-red">4</div>
+      <div>
+        <div class="step-title">SPA, framework e o Angular CLI</div>
+        <div class="step-sub">a página que não recarrega</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: trocar a revista × trocar a página do app</div>
+        <p>Um site tradicional é como uma <strong>banca de revistas</strong>: cada vez que você quer outro assunto, o jornaleiro te entrega <strong>outra revista inteira</strong>, com capa, índice e tudo. Um app de celular é diferente: você abre <strong>uma vez</strong>, a moldura (menu, cabeçalho) fica, e só o <strong>miolo</strong> muda quando você toca em outra aba. Se precisa de informação nova, o app busca <strong>só os dados</strong>, não um app novo.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>SPA</strong> (<em>Single Page Application</em>, aplicação de página única) é um site que o navegador carrega <strong>uma vez</strong> (um <code>index.html</code> + o JavaScript do app). Depois disso, a navegação acontece <strong>dentro do navegador</strong>: o JavaScript troca os pedaços da tela, e só <strong>dados em JSON</strong> viajam até a API.</p>
+        <p><strong>Framework</strong> é uma estrutura pronta que <strong>chama o seu código</strong> nos momentos certos (a mesma "inversão de controle" do Spring no Cap 03). O <strong>Angular</strong>, mantido pelo Google, é um framework completo: já traz roteador, cliente HTTP, formulários, testes e uma ferramenta de linha de comando, o <strong>Angular CLI</strong>.</p>
+      </div>
+
+      <div class="filme" data-filme data-titulo="🎬 Site tradicional × SPA">
+        <div class="filme-palco" style="height:320px">
+          <div class="ator caixa" data-x="16" data-y="45" data-troca="4:🅰️<b>Navegador</b><small>SPA Angular</small>" data-treme="2,3" data-brilha="5,7">🖥️<b>Navegador</b><small>site tradicional</small></div>
+          <div class="ator caixa" data-x="84" data-y="45">🗄️<b>Servidor</b><small>back-end</small></div>
+          <div class="ator pacote azul" data-passos="1" data-x="50" data-y="22">GET /produtos</div>
+          <div class="ator pacote" data-passos="2" data-x="80" data-y="72" data-pos="2:24,72">📄 HTML inteiro</div>
+          <div class="ator pacote" data-passos="3" data-x="80" data-y="72" data-pos="3:24,72">📄 outra página</div>
+          <div class="ator pacote roxo" data-passos="4" data-x="80" data-y="72" data-pos="4:24,72">index.html + JS</div>
+          <div class="ator caixa" data-passos="5-7" data-x="16" data-y="82" data-brilha="5">🧭<b>Router</b></div>
+          <div class="ator pacote azul" data-passos="6" data-x="24" data-y="22" data-pos="6:74,22">GET /api/produtos</div>
+          <div class="ator pacote verde" data-passos="7" data-x="80" data-y="72" data-pos="7:30,72">200 · JSON</div>
+          <div class="ator rotulo" data-x="50" data-y="94" data-troca="2:a tela pisca e recarrega tudo;3:de novo: página inteira;4:SPA: baixa o app uma vez;5:troca de tela sem ir ao servidor;6:só dados viajam;7:só a lista muda">pedindo uma página</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Site tradicional: o usuário clica em <b>Produtos</b> e o navegador pede a página <code>/produtos</code> ao servidor.</li>
+          <li>O servidor monta e devolve a <b>página inteira</b> em HTML. A tela pisca, tudo é desenhado de novo.</li>
+          <li>Clicou em "Detalhes"? <b>Outra página inteira</b>. Cada clique repete a viagem completa.</li>
+          <li>Agora uma <b>SPA</b>: na primeira visita, o navegador baixa <b>uma vez</b> o <code>index.html</code> e o JavaScript do Angular.</li>
+          <li>Clicou em Produtos? O <b>Router</b> do Angular troca o componente ali mesmo, <b>sem pedir página</b> ao servidor.</li>
+          <li>Precisa de dados? Só vai um pedido de <b>dados</b> para a API: <code>GET /api/produtos</code>.</li>
+          <li>Volta só <b>JSON</b>, e o Angular atualiza só a lista. Menu e cabeçalho nem se mexem.</li>
+        </ol>
+      </div>
+
+      <h3>O Angular CLI: o canivete do dia a dia</h3>
+      <p>O <strong>CLI</strong> (<em>Command Line Interface</em>, interface de linha de comando) cria o projeto, sobe o servidor de desenvolvimento e gera arquivos no padrão certo. Ele roda em cima do <strong>Node.js</strong> (o porquê disso fica para o Cap 08).</p>
+      <div class="terminal">
+        <div class="terminal-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">terminal</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> npm install -g @angular/cli@17<br><span class="prompt">$</span> ng new catalogo<br><span class="out">? Which stylesheet format would you like to use? CSS</span><br><span class="out">? Do you want to enable Server-Side Rendering (SSR) and Static Site Generation (SSG/Prerendering)? No</span><br><span class="prompt">$</span> cd catalogo<br><span class="prompt">$</span> ng serve<br><span class="out">Application bundle generation complete.</span><br><span class="out">  ➜  Local:   http://localhost:4200/</span><br><span class="prompt">$</span> ng generate component produtos<br><span class="out">CREATE src/app/produtos/produtos.component.html</span><br><span class="out">CREATE src/app/produtos/produtos.component.spec.ts</span><br><span class="out">CREATE src/app/produtos/produtos.component.ts</span><br><span class="out">CREATE src/app/produtos/produtos.component.css</span><br><span class="prompt">$</span> ng g s produtos/produto<span class="out">   # atalho de "generate service"</span></div>
+      </div>
+      <p>O que cada comando fez: <code>ng new</code> criou o projeto (já com componentes standalone, padrão no 17); <code>ng serve</code> compilou e subiu o app em <code>http://localhost:4200</code>, recompilando a cada arquivo salvo; <code>ng generate component</code> criou os quatro arquivos de um componente (template, teste, classe e estilo). A estrutura principal de um projeto 17:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">estrutura do projeto</span><span class="lang-badge terminal">pastas</span></div>
+<pre>src/
+├── main.ts                <span class="cm">// liga o app: bootstrapApplication(AppComponent, appConfig)</span>
+├── index.html             <span class="cm">// a única página: tem a tag &lt;app-root&gt;</span>
+└── app/
+    ├── app.config.ts      <span class="cm">// providers globais: rotas, HttpClient...</span>
+    ├── app.routes.ts      <span class="cm">// a tabela de rotas</span>
+    └── app.component.ts   <span class="cm">// o componente raiz (a moldura do app)</span></pre>
+      </div>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> <code>ng: command not found</code>. O CLI não foi instalado globalmente (ou o Node não está instalado). Alternativa sem instalar: <code>npx @angular/cli@17 new catalogo</code>. E se a porta 4200 estiver ocupada, <code>ng serve --port 4300</code>.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Uma SPA carrega o app uma vez e depois troca só os pedaços da tela no navegador; o servidor passa a mandar só dados em JSON. No meu catálogo de estudo isso ficou bem claro: a API Spring não sabe nada de HTML, só devolve produtos, e o Angular cuida de toda a navegação. Eu criei o projeto e os componentes pelo Angular CLI, com ng new e ng generate.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> define SPA pela diferença prática (o que viaja na rede) e mostra a divisão de responsabilidade front × back.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 5. COMPONENTES ══════════════ -->
+  <section class="step-section" id="componentes">
+    <div class="step-header">
+      <div class="step-number sn-red">5</div>
+      <div>
+        <div class="step-title">Componentes standalone e data binding</div>
+        <div class="step-sub">a peça de Lego que traz o próprio manual</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: peças de Lego</div>
+        <p>Uma tela é montada com <strong>peças</strong>: cabeçalho, lista, card de produto, botão do carrinho. Cada peça tem <strong>aparência</strong> (como ela é), <strong>comportamento</strong> (o que ela faz quando você mexe) e <strong>estilo</strong> (cor, tamanho). Antigamente, toda peça precisava ser registrada num <strong>catálogo central</strong> da caixa antes de ser usada. Hoje cada peça vem <strong>com o próprio manual</strong>: diz sozinha de quais outras peças precisa.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>componente</strong> é uma classe TypeScript marcada com o decorator <code>@Component</code>, ligada a um <strong>template</strong> (o HTML) e a um estilo (CSS). O "catálogo central" da analogia era o <strong>NgModule</strong>: até pouco tempo, todo componente precisava ser declarado num módulo. Um componente <strong>standalone</strong> não precisa: ele lista no próprio <code>imports</code> o que o template usa. No Angular 17, o <code>ng new</code> já cria tudo standalone.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produto-card.component.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">import</span> <span class="punc">{</span> <span class="tp">Component</span> <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular/core'</span><span class="punc">;</span>
+<span class="kw">import</span> <span class="punc">{</span> <span class="tp">CurrencyPipe</span> <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular/common'</span><span class="punc">;</span>
+
+<span class="dec">@Component</span><span class="punc">({</span>
+  selector<span class="punc">:</span> <span class="st">'app-produto-card'</span><span class="punc">,</span>   <span class="cm">// a "tag" que usa esta peça</span>
+  standalone<span class="punc">:</span> <span class="kw">true</span><span class="punc">,</span>               <span class="cm">// não precisa de NgModule</span>
+  imports<span class="punc">:</span> <span class="punc">[</span><span class="tp">CurrencyPipe</span><span class="punc">],</span>         <span class="cm">// o que o template usa</span>
+  templateUrl<span class="punc">:</span> <span class="st">'./produto-card.component.html'</span><span class="punc">,</span>
+  styleUrl<span class="punc">:</span> <span class="st">'./produto-card.component.css'</span><span class="punc">,</span>  <span class="cm">// styleUrl no singular: novidade do 17</span>
+<span class="punc">})</span>
+<span class="kw">export class</span> <span class="tp">ProdutoCardComponent</span> <span class="punc">{</span>
+  nome <span class="op">=</span> <span class="st">'Teclado mecânico'</span><span class="punc">;</span>
+  preco <span class="op">=</span> <span class="num">249.9</span><span class="punc">;</span>
+  semEstoque <span class="op">=</span> <span class="kw">false</span><span class="punc">;</span>
+  <span class="fn">comprar</span><span class="punc">()</span> <span class="punc">{</span> console<span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="st">'comprou'</span><span class="punc">,</span> <span class="kw">this</span><span class="punc">.</span>nome<span class="punc">);</span> <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">No Angular 17 você ainda escreve <code>standalone: true</code>. Ele só passou a ser o padrão implícito (sem escrever) em versões posteriores. Em entrevista, saber disso mostra que você acompanhou a evolução.</div></div>
+
+      <h3>Data binding: os fios entre a classe e a tela</h3>
+      <p>A classe guarda os dados; o template mostra. <strong>Data binding</strong> (ligação de dados) são os "fios" entre os dois. Existem quatro, e o símbolo diz a direção:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produto-card.component.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="cm">&lt;!-- 1. interpolação: classe → texto na tela --&gt;</span>
+<span class="kw">&lt;h3&gt;</span>{{ nome }}<span class="kw">&lt;/h3&gt;</span>
+<span class="kw">&lt;p&gt;</span>{{ preco | currency:'BRL' }}<span class="kw">&lt;/p&gt;</span>   <span class="cm">&lt;!-- | = pipe: formata na exibição --&gt;</span>
+
+<span class="cm">&lt;!-- 2. property binding [ ]: classe → propriedade do elemento --&gt;</span>
+<span class="cm">&lt;!-- 3. event binding ( ): tela → método da classe --&gt;</span>
+<span class="kw">&lt;button</span> <span class="var">[disabled]</span>=<span class="st">"semEstoque"</span> <span class="var">(click)</span>=<span class="st">"comprar()"</span><span class="kw">&gt;</span>Comprar<span class="kw">&lt;/button&gt;</span>
+
+<span class="cm">&lt;!-- 4. two-way [( )]: nos dois sentidos (precisa de FormsModule) --&gt;</span>
+<span class="kw">&lt;input</span> <span class="var">[(ngModel)]</span>=<span class="st">"busca"</span> <span class="var">placeholder</span>=<span class="st">"Buscar..."</span><span class="kw">&gt;</span></pre>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Sintaxe</th><th>Nome</th><th>Direção</th><th>Exemplo de uso</th></tr>
+        <tr><td><span class="sintaxe">{{ x }}</span></td><td>interpolação</td><td>classe → tela</td><td>mostrar o nome do produto</td></tr>
+        <tr><td><span class="sintaxe">[prop]="x"</span></td><td>property binding</td><td>classe → elemento</td><td>desabilitar botão, trocar <code>src</code> da imagem</td></tr>
+        <tr><td><span class="sintaxe">(evento)="f()"</span></td><td>event binding</td><td>tela → classe</td><td>clique, digitação, envio de formulário</td></tr>
+        <tr><td><span class="sintaxe">[(ngModel)]="x"</span></td><td>two-way binding</td><td>nos dois sentidos</td><td>campo de busca sincronizado</td></tr>
+      </table></div>
+      <p>Truque para decorar o <code>[( )]</code>: é a "<strong>banana na caixa</strong>". A caixa <code>[ ]</code> (dado entra) com a banana <code>( )</code> dentro (evento sai).</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> usar <code>[(ngModel)]</code> sem colocar <code>FormsModule</code> no <code>imports</code> do componente. O build falha com <code>Can't bind to 'ngModel' since it isn't a known property of 'input'.</code> Num componente standalone, <strong>tudo</strong> que o template usa (pipes, diretivas, outros componentes) precisa estar no <code>imports</code>.</div></div>
+
+      <div class="liga2" data-liga2 data-titulo="🔌 Ligue cada sintaxe ao que ela faz" data-sub="Clique à esquerda e depois no par à direita.">
+        <ul class="liga2-esq">
+          <li data-par="a" data-porque="Chaves duplas pegam o valor da classe e escrevem como texto.">{{ nome }}</li>
+          <li data-par="b" data-porque="Colchetes levam um valor da classe para uma propriedade do elemento.">[disabled]="semEstoque"</li>
+          <li data-par="c" data-porque="Parênteses escutam um evento da tela e chamam a classe.">(click)="comprar()"</li>
+          <li data-par="d" data-porque="Banana na caixa: dado entra e evento sai, sincronizando os dois lados.">[(ngModel)]="busca"</li>
+          <li data-par="e" data-porque="O pipe formata só na exibição; o valor na classe continua número.">{{ preco | currency:'BRL' }}</li>
+        </ul>
+        <ul class="liga2-dir">
+          <li data-par="a">mostra um valor da classe como texto</li>
+          <li data-par="b">liga um valor da classe a uma propriedade do elemento</li>
+          <li data-par="c">chama um método quando o usuário age</li>
+          <li data-par="d">mantém campo e propriedade iguais nos dois sentidos</li>
+          <li data-par="e">formata o valor na hora de exibir</li>
+        </ul>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">No Angular 17 eu trabalho com componentes standalone: cada componente declara no próprio imports o que o template usa, sem NgModule. Já peguei o erro clássico de usar ngModel sem importar o FormsModule, e foi aí que entendi que o componente standalone é responsável pelas próprias dependências.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> conceito + um erro real que você resolveu. Contar um tropeço e o que aprendeu soa como quem mexeu de verdade (desde que tenha acontecido mesmo).</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 6. CONTROL FLOW ══════════════ -->
+  <section class="step-section" id="control-flow">
+    <div class="step-header">
+      <div class="step-number sn-yellow">6</div>
+      <div>
+        <div class="step-title">O novo control flow: @if, @for e @switch</div>
+        <div class="step-sub">decisões e repetições direto no template</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a receita com instruções</div>
+        <p>Uma receita diz: "<strong>se</strong> tiver ovo, faça omelete; senão, faça torrada", "<strong>para cada</strong> convidado, separe um prato", "<strong>conforme</strong> o dia da semana, escolha o cardápio". O template também precisa disso: mostrar uma mensagem <em>se</em> a lista estiver vazia, desenhar um card <em>para cada</em> produto, escolher o selo <em>conforme</em> o status.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O Angular 17 trouxe o <strong>control flow nativo</strong> (fluxo de controle embutido): blocos <code>@if</code>, <code>@for</code> e <code>@switch</code> escritos direto no template. Eles substituem as antigas diretivas estruturais <code>*ngIf</code>, <code>*ngFor</code> e <code>[ngSwitch]</code>, que continuam funcionando. Vantagens: não precisa importar nada, lê-se como código comum, tem <code>@empty</code> para lista vazia e o <code>track</code> é obrigatório (melhor desempenho). <span class="versao">17: developer preview · estável no 18</span></p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produtos.component.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="dec">@if</span> (carregando()) {
+  <span class="kw">&lt;p&gt;</span>Carregando...<span class="kw">&lt;/p&gt;</span>
+} <span class="dec">@else if</span> (erro()) {
+  <span class="kw">&lt;p</span> <span class="var">class</span>=<span class="st">"erro"</span><span class="kw">&gt;</span>{{ erro() }}<span class="kw">&lt;/p&gt;</span>
+} <span class="dec">@else</span> {
+  <span class="kw">&lt;ul&gt;</span>
+    <span class="dec">@for</span> (p of produtos(); <span class="dec">track</span> p.id) {
+      <span class="kw">&lt;li&gt;</span>{{ $index + 1 }}. {{ p.nome }}<span class="kw">&lt;/li&gt;</span>
+    } <span class="dec">@empty</span> {
+      <span class="kw">&lt;li&gt;</span>Nenhum produto encontrado.<span class="kw">&lt;/li&gt;</span>
+    }
+  <span class="kw">&lt;/ul&gt;</span>
+}</pre>
+      </div>
+      <p>Repare nos parênteses em <code>produtos()</code> e <code>erro()</code>: eles são <strong>signals</strong>, que você vai conhecer na próxima seção. E o <code>@switch</code>:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">selo-status.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="dec">@switch</span> (p.status) {
+  <span class="dec">@case</span> ('ativo')    { <span class="kw">&lt;span&gt;</span>Disponível<span class="kw">&lt;/span&gt;</span> }
+  <span class="dec">@case</span> ('esgotado') { <span class="kw">&lt;span&gt;</span>Esgotado<span class="kw">&lt;/span&gt;</span> }
+  <span class="dec">@default</span>          { <span class="kw">&lt;span&gt;</span>Indisponível<span class="kw">&lt;/span&gt;</span> }
+}</pre>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Antes (ainda funciona)</th><th>Angular 17</th></tr>
+        <tr><td><code>&lt;p *ngIf="vazio; else lista"&gt;</code> + <code>&lt;ng-template #lista&gt;</code></td><td><code>@if (vazio) { ... } @else { ... }</code></td></tr>
+        <tr><td><code>&lt;li *ngFor="let p of produtos; trackBy: porId"&gt;</code></td><td><code>@for (p of produtos(); track p.id) { ... }</code></td></tr>
+        <tr><td><code>[ngSwitch]</code> + <code>*ngSwitchCase</code></td><td><code>@switch</code> + <code>@case</code> + <code>@default</code></td></tr>
+        <tr><td>precisava importar <code>NgIf</code>, <code>NgFor</code> (ou <code>CommonModule</code>)</td><td>embutido, nada a importar</td></tr>
+      </table></div>
+
+      <h3>Por que o <code>track</code> é obrigatório</h3>
+      <p>Pense num <strong>crachá</strong>. Se 500 pessoas estão numa sala e uma troca de cadeira, com crachá você sabe exatamente quem mudou. Sem crachá, você teria que reorganizar a sala inteira. O <code>track p.id</code> é o crachá: quando a lista muda, o Angular reaproveita os elementos que já existem e mexe <strong>só</strong> no que mudou. Use um identificador único (o <code>id</code>); <code>track $index</code> só quando a lista não tem id e não muda de ordem.</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> esquecer o <code>track</code>. No <code>*ngFor</code> antigo o <code>trackBy</code> era opcional; no <code>@for</code> o build falha com <code>@for loop must have a "track" expression</code>. Outras variáveis prontas dentro do <code>@for</code>: <code>$index</code>, <code>$first</code>, <code>$last</code>, <code>$even</code>, <code>$odd</code>, <code>$count</code>.</div></div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Projeto antigo com <code>*ngIf</code> e <code>*ngFor</code>? O próprio Angular traz uma migração automática: <code>ng generate @angular/core:control-flow</code>. Bom de citar quando perguntarem "como você atualizaria um projeto legado".</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Uma lista de 500 produtos redesenha todos os itens quando só um preço muda. O que resolve?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Trocar o @for por um @if para cada item</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Usar track $index numa lista que muda de ordem</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Usar track p.id, um identificador único de cada produto</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Com track pelo id, o Angular sabe qual elemento corresponde a qual produto e atualiza só o que mudou. track $index engana quando a ordem muda, porque o índice deixa de identificar o item."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">No 17 eu uso o control flow nativo: @if, @for e @switch. O que mais me chamou atenção foi o track obrigatório no @for: ele diz ao Angular como identificar cada item, então numa lista grande ele atualiza só o que mudou. No meu catálogo eu uso track p.id e o @empty para a mensagem de "nenhum produto". Conheço também o *ngIf e o *ngFor, que ainda aparecem bastante em projetos existentes.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra o novo, explica o porquê do <code>track</code> (desempenho) e deixa claro que você lida com código legado.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 7. SIGNALS ══════════════ -->
+  <section class="step-section" id="signals">
+    <div class="step-header">
+      <div class="step-number sn-green">7</div>
+      <div>
+        <div class="step-title">Signals: signal, computed e effect</div>
+        <div class="step-sub">o valor que avisa quando muda</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a planilha</div>
+        <p>Numa planilha, a célula <strong>B1</strong> tem o preço, <strong>B2</strong> a quantidade e <strong>B3</strong> a fórmula <code>=B1*B2</code>. Você muda B1 e B3 se recalcula <strong>sozinha</strong>. O gráfico que usa B3 também se atualiza, e as outras 300 células da planilha nem são tocadas, porque a planilha sabe <strong>quem depende de quem</strong>. E se você tiver uma macro "quando B3 mudar, mande um e-mail", ela dispara sozinha também.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>signal</strong> é um valor <strong>reativo</strong>: um "embrulho" em volta de um valor que avisa quem o lê quando ele muda. Os três tipos batem com a planilha:</p>
+      </div>
+      <div class="keyword-grid">
+        <div class="keyword-chip"><span class="emoji">🟩</span><span class="kw-name">signal()</span><span class="kw-desc">a célula com valor. Lê com <code>itens()</code>, muda com <code>.set(v)</code> ou <code>.update(fn)</code></span></div>
+        <div class="keyword-chip"><span class="emoji">🧮</span><span class="kw-name">computed()</span><span class="kw-desc">a célula com fórmula: valor derivado de outros signals, recalculado só quando eles mudam</span></div>
+        <div class="keyword-chip"><span class="emoji">📣</span><span class="kw-name">effect()</span><span class="kw-desc">a macro: roda um efeito colateral (salvar, logar) quando os signals que ele lê mudam</span></div>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">carrinho.component.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">import</span> <span class="punc">{</span> <span class="tp">Component</span><span class="punc">,</span> signal<span class="punc">,</span> computed<span class="punc">,</span> effect <span class="punc">}</span> <span class="kw">from</span> <span class="st">'@angular/core'</span><span class="punc">;</span>
+
+<span class="kw">export class</span> <span class="tp">CarrinhoComponent</span> <span class="punc">{</span>
+  itens <span class="op">=</span> <span class="fn">signal</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">[]&gt;([]);</span>                  <span class="cm">// célula com valor</span>
+  total <span class="op">=</span> <span class="fn">computed</span><span class="punc">(()</span> <span class="op">=&gt;</span>                          <span class="cm">// célula com fórmula</span>
+    <span class="kw">this</span><span class="punc">.</span><span class="fn">itens</span><span class="punc">().</span><span class="fn">reduce</span><span class="punc">((</span>soma<span class="punc">,</span> p<span class="punc">)</span> <span class="op">=&gt;</span> soma <span class="op">+</span> p<span class="punc">.</span>preco<span class="punc">,</span> <span class="num">0</span><span class="punc">));</span>
+
+  <span class="kw">constructor</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="fn">effect</span><span class="punc">(()</span> <span class="op">=&gt;</span> <span class="punc">{</span>                                  <span class="cm">// a "macro"</span>
+      localStorage<span class="punc">.</span><span class="fn">setItem</span><span class="punc">(</span><span class="st">'carrinho'</span><span class="punc">,</span> JSON<span class="punc">.</span><span class="fn">stringify</span><span class="punc">(</span><span class="kw">this</span><span class="punc">.</span><span class="fn">itens</span><span class="punc">()));</span>
+    <span class="punc">});</span>
+  <span class="punc">}</span>
+
+  <span class="fn">adicionar</span><span class="punc">(</span>p<span class="punc">:</span> <span class="tp">Produto</span><span class="punc">)</span> <span class="punc">{</span>
+    <span class="kw">this</span><span class="punc">.</span>itens<span class="punc">.</span><span class="fn">update</span><span class="punc">(</span>lista <span class="op">=&gt;</span> <span class="punc">[...</span>lista<span class="punc">,</span> p<span class="punc">]);</span>        <span class="cm">// lista NOVA</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p>No template, o signal é lido <strong>chamando</strong>: <code>Total: {{ total() | currency:'BRL' }}</code>. Esqueceu os parênteses? Aparece na tela algo como <code>[Signal: 0]</code> em vez do valor.</p>
+
+      <div class="filme" data-filme data-titulo="🎬 Um clique, um signal, só o necessário atualiza">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="13" data-y="22" data-brilha="2">🖱️<b>Botão</b><small>Adicionar</small></div>
+          <div class="ator caixa" data-x="42" data-y="22" data-brilha="3" data-troca="3:🟩<b>itens</b><small>[Teclado]</small>">🟩<b>itens</b><small>[ ]</small></div>
+          <div class="ator caixa" data-x="72" data-y="22" data-brilha="4,5" data-troca="5:🧮<b>total</b><small>R$ 249,90</small>">🧮<b>total</b><small>R$ 0,00</small></div>
+          <div class="ator caixa" data-x="72" data-y="66" data-brilha="5" data-troca="5:🖥️<b>Tela</b><small>Total: R$ 249,90</small>">🖥️<b>Tela</b><small>Total: R$ 0,00</small></div>
+          <div class="ator caixa" data-x="30" data-y="66" data-passos="6-7" data-brilha="6">📣<b>effect</b><small>salva no navegador</small></div>
+          <div class="ator caixa" data-x="90" data-y="88" data-passos="7" data-apaga="7">🧭<b>Menu</b><small>nem foi tocado</small></div>
+          <div class="ator pacote azul" data-passos="2" data-x="13" data-y="44" data-pos="2:38,44">(click)</div>
+          <div class="ator pacote roxo" data-passos="4" data-x="45" data-y="44" data-pos="4:70,44">mudei!</div>
+          <div class="ator pacote verde" data-passos="6" data-x="42" data-y="44" data-pos="6:32,48">salvar</div>
+          <div class="ator rotulo" data-x="40" data-y="93" data-troca="2:event binding chama adicionar();3:update cria uma lista NOVA;4:o computed fica marcado: precisa recalcular;5:o template lê total() e só esse texto muda;6:o effect roda porque leu itens();7:sem varrer a página inteira">estado inicial</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>Estado inicial: <b>itens</b> é um signal com lista vazia, <b>total</b> é um computed que vale R$ 0,00, e a tela mostra isso.</li>
+          <li>O usuário clica em <b>Adicionar</b>. O event binding <code>(click)</code> chama <code>adicionar(teclado)</code>.</li>
+          <li><code>itens.update(...)</code> cria uma <b>lista nova</b> com o teclado. O signal percebe que o valor mudou.</li>
+          <li>O signal <b>avisa quem depende dele</b>: o <code>total</code> fica marcado como "precisa recalcular".</li>
+          <li>O template lê <code>total()</code>, que recalcula para <b>R$ 249,90</b>. Só aquele texto da tela muda.</li>
+          <li>O <b>effect</b> também leu <code>itens()</code>, então roda de novo e salva o carrinho no <code>localStorage</code>.</li>
+          <li>O menu e o resto da página <b>não dependem</b> desses signals: ficam quietos. É a planilha que sabe quem depende de quem.</li>
+        </ol>
+      </div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>O erro mais comum com signals:</strong> <code>this.itens().push(p)</code>. O <code>push</code> altera a lista <strong>por dentro</strong>, mas o signal continua apontando para a <strong>mesma</strong> lista, então ele acha que nada mudou: o total não recalcula e a tela não atualiza. Sempre gere um valor novo: <code>update(lista =&gt; [...lista, p])</code>. (Tutoriais da versão 16 mostram <code>.mutate()</code>; ele foi removido no 17.)</div></div>
+
+      <h3>Por que os signals vieram?</h3>
+      <p>Antes, o Angular usava uma biblioteca chamada <strong>Zone.js</strong> para descobrir que "alguma coisa <em>pode</em> ter mudado" (depois de um clique, um timer, uma resposta HTTP) e então <strong>conferia a árvore de componentes</strong> procurando o que mudou. Isso é a <strong>detecção de mudanças</strong> (<em>change detection</em>). Funciona, mas é um "chute": ele não sabe <em>o que</em> mudou, só que algo pode ter mudado. Com signals, o Angular sabe <strong>exatamente</strong> qual valor mudou e quem depende dele. O ganho: atualizações mais precisas, código mais explícito e o caminho para, no futuro, apps sem Zone.js (isso veio depois do 17, de forma experimental).</p>
+      <div class="concept">
+        <div class="concept-title">📘 Status no Angular 17</div>
+        <p><code>signal</code> e <code>computed</code> são <strong>estáveis</strong> no 17. O <code>effect</code> ainda é <strong>developer preview</strong> (API que pode mudar). Use <code>effect</code> para efeitos colaterais (salvar, logar, sincronizar com algo fora do Angular), <strong>não</strong> para calcular valores: para isso existe o <code>computed</code>.</p>
+      </div>
+
+      <h3>Signals × RxJS</h3>
+      <p><strong>RxJS</strong> é a biblioteca de programação reativa que o Angular usa há anos, baseada em <strong>Observables</strong> (você vai ver na seção do HttpClient). Signals <strong>não</strong> substituem o RxJS: cada um é bom numa coisa.</p>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>Signal</th><th>Observable (RxJS)</th></tr>
+        <tr><td>É</td><td>um valor que existe agora e pode mudar</td><td>um fluxo de valores ao longo do tempo</td></tr>
+        <tr><td>Ler</td><td>síncrono: <code>total()</code> sempre tem valor</td><td>assíncrono: você assina (<code>subscribe</code>) e espera</td></tr>
+        <tr><td>Melhor para</td><td>estado da tela (lista, filtro, carrinho, total)</td><td>eventos e assincronia: HTTP, digitação com espera, WebSocket, cancelar pedido antigo</td></tr>
+        <tr><td>Ponte</td><td colspan="2"><code>toSignal(observable)</code> e <code>toObservable(signal)</code>, de <code>@angular/core/rxjs-interop</code> (developer preview no 17)</td></tr>
+      </table></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> O código faz <code>this.itens().push(novo)</code> e o total na tela não muda. Por quê?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque computed só recalcula quando a página recarrega</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">Porque push altera a mesma lista e o signal não percebe mudança; tem que criar uma lista nova com update</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">Porque faltou um effect para atualizar a tela</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="O signal compara o valor novo com o antigo; se é a mesma lista (mesma referência), não há aviso. update(lista =&gt; [...lista, novo]) cria outra lista e dispara o computed. effect não serve para atualizar a tela."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Signal é um valor reativo: quando ele muda, o Angular sabe exatamente quem depende dele e atualiza só aquilo. No meu catálogo, o carrinho é um signal e o total é um computed, então eu nunca escrevo código para "lembrar de recalcular". Mas eu não troquei tudo por signal: a chamada HTTP continua com Observable, porque é assíncrona, e eu converto para a tela com toSignal.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> definição curta, exemplo concreto e o <strong>limite</strong> (onde signal não serve). Saber o limite é o que mais impressiona nessa pergunta.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Signals vieram para substituir o RxJS. Agora nem precisa mais de Observable."</div></div>
+      <p class="text-dim" style="font-size:.9rem">Errado com confiança é pior do que "não sei". No 17, o HttpClient, o Router e os formulários reativos continuam expondo Observables. Signals cuidam de <strong>estado</strong>; RxJS cuida de <strong>fluxos assíncronos</strong>.</p>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> explique para o entrevistador o que são signal, computed e effect, por que os signals vieram e quando você ainda usaria RxJS.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"Signal é um valor reativo que avisa quem depende dele quando muda. Computed é um valor derivado, como uma fórmula de planilha: o total do carrinho depende dos itens e se recalcula sozinho. Effect é para efeito colateral, como salvar no localStorage quando o carrinho muda. Eles vieram porque, antes, o Angular usava o Zone.js para desconfiar que algo mudou e conferia a árvore de componentes; com signals ele sabe exatamente o que mudou. Eu ainda uso RxJS para o que é fluxo assíncrono: chamadas HTTP, busca com espera enquanto o usuário digita, cancelar pedido antigo. E faço a ponte com toSignal para mostrar na tela."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 8. SERVIÇOS ══════════════ -->
+  <section class="step-section" id="servicos">
+    <div class="step-header">
+      <div class="step-number sn-purple">8</div>
+      <div>
+        <div class="step-title">Serviços e injeção de dependência com inject()</div>
+        <div class="step-sub">a tomada na parede</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: a tomada na parede</div>
+        <p>Você não constrói uma usina elétrica em cada cômodo da casa. Você pluga o aparelho na <strong>tomada</strong>, e a rede entrega a mesma energia para a sala, a cozinha e o quarto. Um <strong>serviço</strong> é a usina: a lógica e os dados ficam num lugar só. O <strong>injetor</strong> do Angular é a rede elétrica: entrega o serviço para quem pedir. É a mesma ideia de injeção de dependência do Spring, que você viu no Cap 03.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>Um <strong>serviço</strong> é uma classe marcada com <code>@Injectable</code> que guarda o que <strong>não é tela</strong>: chamadas à API, regras de negócio do front, estado compartilhado entre telas. Com <code>providedIn: 'root'</code>, o Angular cria <strong>uma única instância</strong> para o app inteiro (um <em>singleton</em>). Para receber o serviço, o componente usa a função <code>inject()</code> (disponível desde o Angular 14) ou o jeito clássico, pelo construtor.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">carrinho.service.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="dec">@Injectable</span><span class="punc">({</span> providedIn<span class="punc">:</span> <span class="st">'root'</span> <span class="punc">})</span>    <span class="cm">// uma instância para o app todo</span>
+<span class="kw">export class</span> <span class="tp">CarrinhoService</span> <span class="punc">{</span>
+  <span class="kw">private</span> itens <span class="op">=</span> <span class="fn">signal</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">[]&gt;([]);</span>
+  <span class="kw">readonly</span> quantidade <span class="op">=</span> <span class="fn">computed</span><span class="punc">(()</span> <span class="op">=&gt;</span> <span class="kw">this</span><span class="punc">.</span><span class="fn">itens</span><span class="punc">().</span>length<span class="punc">);</span>
+
+  <span class="fn">adicionar</span><span class="punc">(</span>p<span class="punc">:</span> <span class="tp">Produto</span><span class="punc">)</span> <span class="punc">{</span> <span class="kw">this</span><span class="punc">.</span>itens<span class="punc">.</span><span class="fn">update</span><span class="punc">(</span>l <span class="op">=&gt;</span> <span class="punc">[...</span>l<span class="punc">,</span> p<span class="punc">]);</span> <span class="punc">}</span>
+<span class="punc">}</span>
+
+<span class="cm">// cabecalho.component.ts: longe da lista, mas vê o mesmo carrinho</span>
+<span class="kw">export class</span> <span class="tp">CabecalhoComponent</span> <span class="punc">{</span>
+  carrinho <span class="op">=</span> <span class="fn">inject</span><span class="punc">(</span><span class="tp">CarrinhoService</span><span class="punc">);</span>   <span class="cm">// template: 🛒 {{ carrinho.quantidade() }}</span>
+<span class="punc">}</span>
+
+<span class="cm">// o jeito clássico, que também funciona no 17:</span>
+<span class="cm">// constructor(private carrinho: CarrinhoService) {}</span></pre>
+      </div>
+      <p>Por que isso importa: a lista de produtos adiciona ao carrinho e o cabeçalho, em outro canto da tela, mostra a quantidade. Os dois pedem o <code>CarrinhoService</code> e recebem <strong>a mesma instância</strong>, então enxergam o mesmo signal. É o jeito mais simples de componentes distantes compartilharem estado.</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erro previsível:</strong> chamar <code>inject()</code> dentro de um método comum (por exemplo, dentro do <code>comprar()</code>). Dá <code>NG0203: inject() must be called from an injection context</code>. Ele só funciona na criação da classe: na declaração do campo (como acima) ou no construtor. Outro tropeço: fazer <code>new CarrinhoService()</code> na mão. Funciona, mas cria um carrinho <strong>separado</strong>, que ninguém mais vê.</div></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Componente, para mim, cuida da tela; o que é dado ou regra vai para um serviço com @Injectable e providedIn root, que o Angular entrega como singleton. Eu uso a função inject() nos campos, que é o estilo mais atual, mas sei usar a injeção pelo construtor, que é a mesma ideia do Spring. No meu catálogo, o carrinho fica num serviço, e o cabeçalho e a lista enxergam o mesmo estado sem passar dados de um para o outro.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> separa responsabilidades (o que a pergunta realmente avalia), conecta com o back (Spring) e dá um caso de uso concreto do singleton.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 9. HTTP ══════════════ -->
+  <section class="step-section" id="http">
+    <div class="step-header">
+      <div class="step-number sn-blue">9</div>
+      <div>
+        <div class="step-title">HttpClient e Observable: a tela conversando com a API</div>
+        <div class="step-sub">subscribe, pipe, map e Observable × Promise</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: senha do balcão × assinatura</div>
+        <p>Uma <strong>Promise</strong> é a senha do balcão da padaria: você faz o pedido, ele <strong>começa na hora</strong>, e você recebe <strong>uma</strong> resposta (o pão ou "acabou"). Fim. Um <strong>Observable</strong> é uma <strong>assinatura</strong> de um canal: nada chega enquanto você não assina; depois de assinar, podem chegar <strong>vários</strong> episódios ao longo do tempo; e você pode <strong>cancelar</strong> a assinatura quando quiser. Onde a analogia não é literal: a chamada do HttpClient é um canal que entrega <strong>um episódio só</strong> (a resposta) e encerra, mas continua tendo os outros dois traços: só começa quando alguém assina e pode ser cancelada.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O <strong>HttpClient</strong> é o cliente HTTP do Angular. Ele faz <code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code> para a API, converte o JSON e devolve um <strong>Observable</strong> do RxJS. Para ele existir no app, é preciso registrá-lo com <code>provideHttpClient()</code> no <code>app.config.ts</code> (é o "ligar a energia" da tomada).</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">app.config.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export const</span> appConfig<span class="punc">:</span> <span class="tp">ApplicationConfig</span> <span class="op">=</span> <span class="punc">{</span>
+  providers<span class="punc">:</span> <span class="punc">[</span>
+    <span class="fn">provideRouter</span><span class="punc">(</span>routes<span class="punc">),</span>
+    <span class="fn">provideHttpClient</span><span class="punc">(),</span>     <span class="cm">// sem isto: NullInjectorError</span>
+  <span class="punc">],</span>
+<span class="punc">};</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produto.service.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="dec">@Injectable</span><span class="punc">({</span> providedIn<span class="punc">:</span> <span class="st">'root'</span> <span class="punc">})</span>
+<span class="kw">export class</span> <span class="tp">ProdutoService</span> <span class="punc">{</span>
+  <span class="kw">private</span> http <span class="op">=</span> <span class="fn">inject</span><span class="punc">(</span><span class="tp">HttpClient</span><span class="punc">);</span>
+  <span class="kw">private</span> url <span class="op">=</span> <span class="st">'http://localhost:8080/api/produtos'</span><span class="punc">;</span>   <span class="cm">// a API do Cap 03</span>
+
+  <span class="fn">listar</span><span class="punc">():</span> <span class="tp">Observable</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">[]&gt;</span> <span class="punc">{</span>
+    <span class="kw">return</span> <span class="kw">this</span><span class="punc">.</span>http<span class="punc">.</span><span class="fn">get</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">[]&gt;(</span><span class="kw">this</span><span class="punc">.</span>url<span class="punc">).</span><span class="fn">pipe</span><span class="punc">(</span>
+      <span class="fn">map</span><span class="punc">(</span>lista <span class="op">=&gt;</span> lista<span class="punc">.</span><span class="fn">filter</span><span class="punc">(</span>p <span class="op">=&gt;</span> p<span class="punc">.</span>preco <span class="op">&gt;</span> <span class="num">0</span><span class="punc">))</span>   <span class="cm">// transforma no caminho</span>
+    <span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <p><code>pipe</code> é o "cano" por onde os valores passam, e <code>map</code> transforma cada valor que passa (aqui, filtra produtos sem preço). Nada disso dispara a requisição ainda. Quem dispara é o <code>subscribe</code>, no componente:</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produtos.component.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export class</span> <span class="tp">ProdutosComponent</span> <span class="kw">implements</span> <span class="tp">OnInit</span> <span class="punc">{</span>
+  <span class="kw">private</span> service <span class="op">=</span> <span class="fn">inject</span><span class="punc">(</span><span class="tp">ProdutoService</span><span class="punc">);</span>
+  produtos <span class="op">=</span> <span class="fn">signal</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">[]&gt;([]);</span>
+  erro <span class="op">=</span> <span class="fn">signal</span><span class="punc">(</span><span class="st">''</span><span class="punc">);</span>
+
+  <span class="fn">ngOnInit</span><span class="punc">()</span> <span class="punc">{</span>                              <span class="cm">// roda quando o componente nasce</span>
+    <span class="kw">this</span><span class="punc">.</span>service<span class="punc">.</span><span class="fn">listar</span><span class="punc">().</span><span class="fn">subscribe</span><span class="punc">({</span>         <span class="cm">// AGORA a requisição sai</span>
+      next<span class="punc">:</span> lista <span class="op">=&gt;</span> <span class="kw">this</span><span class="punc">.</span>produtos<span class="punc">.</span><span class="fn">set</span><span class="punc">(</span>lista<span class="punc">),</span>
+      error<span class="punc">:</span> <span class="punc">()</span> <span class="op">=&gt;</span> <span class="kw">this</span><span class="punc">.</span>erro<span class="punc">.</span><span class="fn">set</span><span class="punc">(</span><span class="st">'Não foi possível carregar.'</span><span class="punc">),</span>
+    <span class="punc">});</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>Dois atalhos que valem citar:</strong> o <code>async</code> pipe no template (<code>produtos$ | async</code>) assina e cancela sozinho; e <code>toSignal(this.service.listar(), { initialValue: [] })</code> transforma o Observable num signal direto, sem <code>subscribe</code> manual.</div></div>
+
+      <div class="filme" data-filme data-titulo="🎬 A viagem da lista: do componente à API e de volta">
+        <div class="filme-palco" style="height:330px">
+          <div class="ator caixa" data-x="12" data-y="30" data-brilha="1,6">🅰️<b>Componente</b><small>ngOnInit</small></div>
+          <div class="ator caixa" data-x="38" data-y="30" data-brilha="2">🧰<b>Serviço</b><small>listar()</small></div>
+          <div class="ator caixa" data-x="64" data-y="30" data-brilha="3">📡<b>HttpClient</b></div>
+          <div class="ator caixa" data-x="89" data-y="30" data-brilha="4">🍃<b>API</b><small>Spring</small></div>
+          <div class="ator caixa" data-x="12" data-y="78" data-passos="6-7" data-brilha="7" data-troca="7:🖥️<b>Tela</b><small>12 produtos</small>">🖥️<b>Tela</b><small>Carregando...</small></div>
+          <div class="ator pacote roxo" data-passos="2" data-x="14" data-y="52" data-pos="2:36,52">listar()</div>
+          <div class="ator pacote roxo" data-passos="3" data-x="38" data-y="52" data-pos="3:60,52">Observable</div>
+          <div class="ator pacote azul" data-passos="4" data-x="64" data-y="52" data-pos="4:86,52">GET /api/produtos</div>
+          <div class="ator pacote verde" data-passos="5" data-x="88" data-y="52" data-pos="5:62,52">200 · JSON</div>
+          <div class="ator pacote verde" data-passos="6" data-x="62" data-y="52" data-pos="6:18,52">next(lista)</div>
+          <div class="ator pacote vermelho" data-passos="1" data-x="50" data-y="58">sem subscribe = nada sai</div>
+          <div class="ator rotulo" data-x="50" data-y="94" data-troca="2:o serviço só MONTA o pedido;3:ainda nada na rede;4:subscribe: agora sim a requisição sai;5:pipe(map) filtra no caminho;6:produtos.set(lista);7:o @for desenha os cards">o componente nasce</div>
+        </div>
+        <ol class="filme-legendas">
+          <li>O componente nasce e o <code>ngOnInit</code> roda. Lembre: um Observable sem <code>subscribe</code> <b>não faz nada</b>.</li>
+          <li>O componente chama <code>service.listar()</code>. O serviço <b>monta</b> o pedido, mas ainda não envia.</li>
+          <li>O serviço devolve um <b>Observable</b> vindo do HttpClient: a "assinatura" está pronta, esperando alguém assinar.</li>
+          <li>O componente chama <code>.subscribe(...)</code>. Só <b>agora</b> o HttpClient manda o <code>GET /api/produtos</code> para a API.</li>
+          <li>A API responde <b>200 com JSON</b>. No caminho de volta, o <code>pipe(map(...))</code> do serviço filtra a lista.</li>
+          <li>O <code>next</code> do subscribe recebe a lista e faz <code>produtos.set(lista)</code>.</li>
+          <li>O signal mudou: o <code>@for</code> do template desenha os produtos. A tela sai de "Carregando..." para a lista.</li>
+        </ol>
+      </div>
+
+      <h3>Observable × Promise, lado a lado</h3>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th></th><th>Promise</th><th>Observable</th></tr>
+        <tr><td>Quantos valores</td><td>um</td><td>zero, um ou vários ao longo do tempo</td></tr>
+        <tr><td>Quando começa</td><td>na hora em que é criada (ansiosa)</td><td>só quando alguém assina (preguiçoso, <em>lazy</em>)</td></tr>
+        <tr><td>Cancelar</td><td>não dá</td><td><code>unsubscribe()</code></td></tr>
+        <tr><td>Transformar</td><td><code>.then()</code></td><td><code>pipe(map, filter, switchMap, debounceTime...)</code></td></tr>
+        <tr><td>Converter</td><td colspan="2"><code>firstValueFrom(obs)</code> transforma um Observable numa Promise quando precisa</td></tr>
+      </table></div>
+
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Três erros previsíveis:</strong><br>
+        1) Esqueceu o <code>provideHttpClient()</code>: tela branca e, no console, <code>NullInjectorError: No provider for HttpClient!</code><br>
+        2) Esqueceu o <code>subscribe</code> (ou o <code>async</code> pipe, ou o <code>toSignal</code>): <strong>nenhum erro</strong>, e nenhuma requisição aparece na aba Network do DevTools. O Observable é preguiçoso.<br>
+        3) A requisição sai, mas o console mostra <code>blocked by CORS policy</code>: o navegador bloqueou porque o front (porta 4200) e a API (porta 8080) são origens diferentes. Quem libera é o back (configuração de CORS no Spring) ou um <code>proxy.conf.json</code> no <code>ng serve</code>.</div></div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu deixo as chamadas HTTP num serviço com HttpClient, registrado com provideHttpClient no app.config. O HttpClient devolve um Observable, que é preguiçoso: só dispara quando alguém assina. No meu catálogo, a primeira vez que integrei com a API Spring nada aparecia na aba Network, e era justamente porque eu tinha esquecido o subscribe. Hoje eu uso toSignal ou o async pipe, que também cuidam de cancelar a assinatura.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra o fluxo completo (serviço, provider, Observable, assinatura) e um aprendizado concreto. Troque o tropeço pelo seu, se tiver outro.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA PONTOS 1 ══════════════ -->
+  <section class="step-section lp-secao" id="liga-1">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 1: componente, serviço e API</div>
+        <div class="step-sub">quem conversa com quem, e por meio de quê</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lp-porque"><strong>Por que este jogo existe.</strong> Em entrevista, quem enxerga como as peças se ligam (o componente pede ao serviço, o serviço fala com a API) passa a imagem de quem já montou uma tela de verdade, e não de quem decorou definições soltas. Aqui você treina exatamente isso.</div>
+      <ol class="steps"><li>Leia a <strong>missão</strong>, ande com o boneco até um ponto e <strong>pegue o cabo</strong>.</li><li><strong>Leve o cabo</strong> até o ponto que conversa com o primeiro.</li><li>Escolha <strong>a peça</strong> que faz a ligação.</li></ol>
+      <div class="lp-area" data-liga3d="LIGA_CAP07" data-cap="cap07" data-so="comp-servico,servico-api,comp-estado"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 10. ROTAS ══════════════ -->
+  <section class="step-section" id="rotas">
+    <div class="step-header">
+      <div class="step-number sn-mint">10</div>
+      <div>
+        <div class="step-title">Rotas e lazy loading</div>
+        <div class="step-sub">provideRouter, routerLink e loadComponent</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: o mapa do shopping</div>
+        <p>No shopping, a placa diz: "Piso 2, corredor B: livraria". O <strong>Router</strong> é essa placa: o endereço <code>/produtos</code> leva ao componente de produtos. E o <strong>lazy loading</strong> (carregamento preguiçoso) é a loja que só monta o estande quando alguém entra naquele corredor: quem nunca vai à livraria não paga o custo de montá-la.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p>O Router lê a URL e desenha o componente correspondente dentro do <code>&lt;router-outlet&gt;</code>, sem recarregar a página. As rotas são um array registrado com <code>provideRouter(routes)</code> no <code>app.config.ts</code>. Com <code>loadComponent</code>, o código daquela tela vira um <strong>pedaço separado</strong> (um <em>chunk</em>), baixado só quando alguém navega até ela: o primeiro carregamento do app fica menor.</p>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">app.routes.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export const</span> routes<span class="punc">:</span> <span class="tp">Routes</span> <span class="op">=</span> <span class="punc">[</span>
+  <span class="punc">{</span> path<span class="punc">:</span> <span class="st">''</span><span class="punc">,</span> redirectTo<span class="punc">:</span> <span class="st">'produtos'</span><span class="punc">,</span> pathMatch<span class="punc">:</span> <span class="st">'full'</span> <span class="punc">},</span>
+  <span class="punc">{</span> path<span class="punc">:</span> <span class="st">'produtos'</span><span class="punc">,</span> component<span class="punc">:</span> <span class="tp">ProdutosComponent</span> <span class="punc">},</span>   <span class="cm">// vai junto no início</span>
+  <span class="punc">{</span>
+    path<span class="punc">:</span> <span class="st">'produtos/:id'</span><span class="punc">,</span>                                <span class="cm">// :id = parâmetro</span>
+    loadComponent<span class="punc">:</span> <span class="punc">()</span> <span class="op">=&gt;</span>                                <span class="cm">// lazy: baixa quando entrar</span>
+      <span class="fn">import</span><span class="punc">(</span><span class="st">'./detalhe/detalhe.component'</span><span class="punc">).</span><span class="fn">then</span><span class="punc">(</span>m <span class="op">=&gt;</span> m<span class="punc">.</span><span class="tp">DetalheComponent</span><span class="punc">),</span>
+  <span class="punc">},</span>
+  <span class="punc">{</span> path<span class="punc">:</span> <span class="st">'**'</span><span class="punc">,</span> component<span class="punc">:</span> <span class="tp">NaoEncontradoComponent</span> <span class="punc">},</span>     <span class="cm">// sempre por último</span>
+<span class="punc">];</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">app.component.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="kw">&lt;nav&gt;</span>
+  <span class="kw">&lt;a</span> <span class="var">routerLink</span>=<span class="st">"/produtos"</span> <span class="var">routerLinkActive</span>=<span class="st">"ativo"</span><span class="kw">&gt;</span>Produtos<span class="kw">&lt;/a&gt;</span>
+<span class="kw">&lt;/nav&gt;</span>
+<span class="cm">&lt;!-- aqui o Router desenha o componente da rota atual --&gt;</span>
+<span class="kw">&lt;router-outlet</span> <span class="kw">/&gt;</span></pre>
+      </div>
+      <p>Para usar <code>routerLink</code> e <code>&lt;router-outlet&gt;</code>, o <code>AppComponent</code> coloca <code>RouterLink</code>, <code>RouterLinkActive</code> e <code>RouterOutlet</code> no seu <code>imports</code>. Na tela de detalhe, o <code>:id</code> é lido com <code>inject(ActivatedRoute).snapshot.paramMap.get('id')</code>. Para proteger rotas (só logado entra), existem os <strong>guards</strong>, hoje escritos como funções: <code>canActivate: [authGuard]</code>.</p>
+      <div class="bug-box"><span class="bug-icon">🐛</span><div class="bug-content"><strong>Erros previsíveis:</strong> usar <code>href="/produtos"</code> no lugar de <code>routerLink</code> faz o navegador <strong>recarregar a página inteira</strong> (o app reinicia e o carrinho em memória zera). E colocar a rota <code>'**'</code> antes das outras: como o Router usa a primeira que combina, tudo cai no "não encontrado".</div></div>
+
+      <div class="quiz">
+        <div class="quiz-q"><span class="q-emoji">🧠</span> Qual é o principal ganho de usar <code>loadComponent</code> numa rota?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">A tela passa a ser renderizada no servidor</button>
+          <button class="quiz-opt" data-correct="true" onclick="checkQuiz(this,true)">O código daquela tela só é baixado quando alguém navega até ela, e o carregamento inicial fica menor</button>
+          <button class="quiz-opt" onclick="checkQuiz(this,false)">O componente deixa de precisar de template</button>
+        </div>
+        <div class="quiz-feedback" data-correct="Isso!" data-wrong="Quase!" data-explain="Lazy loading divide o app em pedaços. O usuário baixa primeiro só o necessário para a tela inicial; o resto vem sob demanda."></div>
+      </div>
+
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Eu configuro as rotas com provideRouter no app.config e uso loadComponent para as telas que nem todo usuário abre, como a de detalhe ou uma área administrativa. Assim o código delas só é baixado quando alguém entra, e o carregamento inicial fica menor. Nos links eu uso routerLink, para a navegação acontecer dentro da SPA sem recarregar.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> fala a API atual (<code>provideRouter</code>, <code>loadComponent</code>), dá o critério de quando aplicar e o benefício mensurável (bundle inicial menor).</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 11. INPUT / OUTPUT ══════════════ -->
+  <section class="step-section" id="input-output">
+    <div class="step-header">
+      <div class="step-number sn-yellow">11</div>
+      <div>
+        <div class="step-title">Comunicação entre componentes: input e output</div>
+        <div class="step-sub">dados descem, eventos sobem</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="analogy">
+        <div class="analogy-title">💡 Analogia: pai, filho e a mochila</div>
+        <p>O pai arruma a <strong>mochila</strong> e entrega ao filho (o filho usa o que recebeu, mas não decide o que vai nela). Quando acontece algo na escola, o filho <strong>avisa</strong>: "pai, perdi o lápis!", e o pai decide o que fazer. No Angular, a lista (pai) entrega o produto ao card (filho) pelo <strong>input</strong>; o card avisa "clicaram em Comprar" pelo <strong>output</strong>.</p>
+      </div>
+      <div class="concept">
+        <div class="concept-title">📘 O que é, de verdade</div>
+        <p><strong>Input</strong> é uma propriedade do filho que o pai preenche pelo template (<code>[produto]="p"</code>). <strong>Output</strong> é um evento do filho que o pai escuta (<code>(comprar)="..."</code>). Existem dois jeitos de escrever, e os dois aparecem em projetos 17:</p>
+      </div>
+      <div class="dupla">
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">decorators (todo o 17)</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export class</span> <span class="tp">ProdutoCardComponent</span> <span class="punc">{</span>
+  <span class="dec">@Input</span><span class="punc">({</span> required<span class="punc">:</span> <span class="kw">true</span> <span class="punc">})</span> produto<span class="op">!</span><span class="punc">:</span> <span class="tp">Produto</span><span class="punc">;</span>
+  <span class="dec">@Output</span><span class="punc">()</span> comprar <span class="op">=</span> <span class="kw">new</span> <span class="tp">EventEmitter</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">&gt;();</span>
+
+  <span class="fn">clicou</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">this</span><span class="punc">.</span>comprar<span class="punc">.</span><span class="fn">emit</span><span class="punc">(</span><span class="kw">this</span><span class="punc">.</span>produto<span class="punc">);</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">funções (17.1+ e 17.3+)</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="kw">export class</span> <span class="tp">ProdutoCardComponent</span> <span class="punc">{</span>
+  produto <span class="op">=</span> input<span class="punc">.</span><span class="fn">required</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">&gt;();</span>  <span class="cm">// 17.1+</span>
+  comprar <span class="op">=</span> <span class="fn">output</span><span class="punc">&lt;</span><span class="tp">Produto</span><span class="punc">&gt;();</span>          <span class="cm">// 17.3+</span>
+
+  <span class="fn">clicou</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">this</span><span class="punc">.</span>comprar<span class="punc">.</span><span class="fn">emit</span><span class="punc">(</span><span class="kw">this</span><span class="punc">.</span><span class="fn">produto</span><span class="punc">());</span> <span class="cm">// input é signal: ()</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">produtos.component.html (o pai)</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="dec">@for</span> (p of produtos(); <span class="dec">track</span> p.id) {
+  <span class="kw">&lt;app-produto-card</span>
+    <span class="var">[produto]</span>=<span class="st">"p"</span>                            <span class="cm">&lt;!-- desce: input --&gt;</span>
+    <span class="var">(comprar)</span>=<span class="st">"carrinho.adicionar($event)"</span> <span class="kw">/&gt;</span>  <span class="cm">&lt;!-- sobe: output --&gt;</span>
+}</pre>
+      </div>
+      <div class="warning"><span class="warning-icon">⚠️</span><div class="warning-content"><strong>Atenção à versão.</strong> No Angular <strong>17.0</strong> só existem os decorators <code>@Input</code>/<code>@Output</code>. A função <code>input()</code> chegou no <strong>17.1</strong>, <code>model()</code> (two-way com signal) no <strong>17.2</strong> e <code>output()</code> no <strong>17.3</strong>, todas como developer preview. Se a entrevista disser "Angular 17", mencione os dois jeitos. O <code>$event</code> no template do pai é o valor que o filho mandou no <code>emit</code>.</div></div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>Quem fala com quem</th><th>Como</th></tr>
+        <tr><td>pai → filho</td><td>input (<code>[produto]="p"</code>)</td></tr>
+        <tr><td>filho → pai</td><td>output (<code>(comprar)="..."</code>)</td></tr>
+        <tr><td>componentes distantes (cabeçalho e lista)</td><td>um serviço com signal, como o <code>CarrinhoService</code> da seção 8</td></tr>
+      </table></div>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Entre pai e filho eu uso input para os dados descerem e output para os eventos subirem: o card de produto recebe o produto e só avisa que clicaram em comprar; quem decide o que fazer é a lista. Para componentes que não têm relação direta, como o cabeçalho e a lista, eu uso um serviço com um signal compartilhado. Conheço os decorators @Input e @Output e as funções input() e output(), que chegaram nas versões 17.1 e 17.3.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> mostra a regra (dados descem, eventos sobem), sabe a alternativa para componentes distantes e conhece a linha do tempo das versões, sem chutar.</div>
+      </div>
+      <div class="robot-box"><div class="robot-title">🤖 Como NÃO responder</div><div class="robot-quote">"Eu deixo uma variável global no window e todo componente lê de lá."</div></div>
+      <p class="text-dim" style="font-size:.9rem">Funciona num exemplo de cinco minutos, mas ninguém sabe quem mudou o valor, a tela não fica sabendo da mudança e testar vira pesadelo. O entrevistador ouve "não conheço as ferramentas do framework".</p>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA PONTOS 2 ══════════════ -->
+  <section class="step-section lp-secao" id="liga-2">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · parada 2: rotas e componentes</div>
+        <div class="step-sub">do endereço até o card</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Agora as ligações da navegação e da conversa entre componentes. As pontes da parada 1 ficam guardadas.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP07" data-cap="cap07" data-so="nav-router,router-comp,comp-filho"></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 12. FORMS E DEFER ══════════════ -->
+  <section class="step-section" id="forms-defer">
+    <div class="step-header">
+      <div class="step-number sn-red">12</div>
+      <div>
+        <div class="step-title">Formulários reativos e @defer (em noção)</div>
+        <div class="step-sub">o suficiente para não travar na pergunta</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Formulários reativos</h3>
+      <p>O Angular tem dois jeitos de fazer formulário. O <strong>template-driven</strong> usa <code>[(ngModel)]</code> no HTML: bom para formulário pequeno. O <strong>reativo</strong> descreve o formulário <strong>na classe</strong>, com campos, valores iniciais e validações: fica mais fácil de testar e de validar regras. Pense numa ficha que já vem com o conferente embutido: cada campo sabe se está válido.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">cadastro.component.ts</span><span class="lang-badge ts">TypeScript</span></div>
+<pre><span class="cm">// no @Component: imports: [ReactiveFormsModule]</span>
+<span class="kw">export class</span> <span class="tp">CadastroComponent</span> <span class="punc">{</span>
+  <span class="kw">private</span> fb <span class="op">=</span> <span class="fn">inject</span><span class="punc">(</span><span class="tp">FormBuilder</span><span class="punc">);</span>
+  form <span class="op">=</span> <span class="kw">this</span><span class="punc">.</span>fb<span class="punc">.</span><span class="fn">group</span><span class="punc">({</span>
+    nome<span class="punc">:</span>  <span class="punc">[</span><span class="st">''</span><span class="punc">,</span> <span class="punc">[</span><span class="tp">Validators</span><span class="punc">.</span>required<span class="punc">,</span> <span class="tp">Validators</span><span class="punc">.</span><span class="fn">minLength</span><span class="punc">(</span><span class="num">3</span><span class="punc">)]],</span>
+    preco<span class="punc">:</span> <span class="punc">[</span><span class="num">0</span><span class="punc">,</span>  <span class="punc">[</span><span class="tp">Validators</span><span class="punc">.</span>required<span class="punc">,</span> <span class="tp">Validators</span><span class="punc">.</span><span class="fn">min</span><span class="punc">(</span><span class="num">0.01</span><span class="punc">)]],</span>
+  <span class="punc">});</span>
+
+  <span class="fn">salvar</span><span class="punc">()</span> <span class="punc">{</span>
+    <span class="kw">if</span> <span class="punc">(</span><span class="kw">this</span><span class="punc">.</span>form<span class="punc">.</span>invalid<span class="punc">)</span> <span class="kw">return</span><span class="punc">;</span>
+    console<span class="punc">.</span><span class="fn">log</span><span class="punc">(</span><span class="kw">this</span><span class="punc">.</span>form<span class="punc">.</span>value<span class="punc">);</span>   <span class="cm">// { nome: '...', preco: ... }</span>
+  <span class="punc">}</span>
+<span class="punc">}</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">cadastro.component.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="kw">&lt;form</span> <span class="var">[formGroup]</span>=<span class="st">"form"</span> <span class="var">(ngSubmit)</span>=<span class="st">"salvar()"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;input</span> <span class="var">formControlName</span>=<span class="st">"nome"</span><span class="kw">&gt;</span>
+  <span class="dec">@if</span> (form.controls.nome.invalid <span class="op">&amp;&amp;</span> form.controls.nome.touched) {
+    <span class="kw">&lt;small&gt;</span>O nome precisa de pelo menos 3 letras.<span class="kw">&lt;/small&gt;</span>
+  }
+  <span class="kw">&lt;button</span> <span class="var">[disabled]</span>=<span class="st">"form.invalid"</span><span class="kw">&gt;</span>Salvar<span class="kw">&lt;/button&gt;</span>
+<span class="kw">&lt;/form&gt;</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content">Validação no front é para a <strong>experiência do usuário</strong> (avisar cedo). A validação que <strong>protege</strong> os dados continua no back (o <code>@Valid</code> do Cap 03), porque qualquer um pode chamar a API sem passar pela tela.</div></div>
+
+      <h3>@defer: carregar um pedaço da tela só quando precisar</h3>
+      <p>O <code>@defer</code> é o lazy loading <strong>dentro do template</strong>: um pedaço da tela (e o código dos componentes dentro dele) só é carregado quando uma condição acontece, por exemplo quando o usuário rola até ele. <span class="versao">17: developer preview · estável no 18</span></p>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span class="filename">detalhe.component.html</span><span class="lang-badge html">HTML</span></div>
+<pre><span class="dec">@defer</span> (on viewport) {
+  <span class="kw">&lt;app-avaliacoes</span> <span class="var">[produtoId]</span>=<span class="st">"id"</span> <span class="kw">/&gt;</span>       <span class="cm">&lt;!-- baixado só quando aparecer na tela --&gt;</span>
+} <span class="dec">@placeholder</span> {
+  <span class="kw">&lt;p&gt;</span>Role para ver as avaliações<span class="kw">&lt;/p&gt;</span>
+} <span class="dec">@loading</span> (minimum 500ms) {
+  <span class="kw">&lt;p&gt;</span>Carregando avaliações...<span class="kw">&lt;/p&gt;</span>
+}</pre>
+      </div>
+      <p>Outros gatilhos: <code>on idle</code> (padrão: quando o navegador fica ocioso), <code>on interaction</code>, <code>on hover</code>, <code>on timer(2s)</code> e <code>when condicao</code>. Para funcionar, o componente dentro do bloco precisa ser standalone.</p>
+      <div class="talk-box">
+        <div class="talk-title">🎤 Na entrevista, fale assim</div>
+        <div class="talk-quote">Para formulário com validação eu prefiro o reativo: monto com FormBuilder e Validators na classe, e no template mostro a mensagem só quando o campo foi tocado e está inválido. Mas a validação de verdade eu mantenho também na API, com Bean Validation. O @defer eu estudei, mas ainda não usei num projeto: entendo que ele adia o carregamento de um trecho do template, por exemplo as avaliações só quando o usuário rolar até elas.</div>
+        <div class="talk-why"><strong>Por que funciona:</strong> fala do que usou com segurança e separa com honestidade o que só estudou. "Estudei, ainda não usei, e entendo que..." é uma resposta forte quando é verdade.</div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 13. QUADRO INTEIRO ══════════════ -->
+  <section class="step-section" id="quadro">
+    <div class="step-header">
+      <div class="step-number sn-main">13</div>
+      <div>
+        <div class="step-title">O quadro inteiro: uma tela Angular, peça por peça</div>
+        <div class="step-sub">todas as peças se ligando</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Você já conheceu cada peça separada. Agora veja o caminho completo, do clique no menu até a lista aparecer:</p>
+      <ol class="passos-num">
+        <li>O usuário clica em <strong>Produtos</strong> (um <code>routerLink</code>). O <strong>Router</strong> lê <code>/produtos</code>.</li>
+        <li>O Router desenha o <strong>ProdutosComponent</strong> no <code>&lt;router-outlet&gt;</code> (baixando o código antes, se a rota for lazy).</li>
+        <li>O componente pede a lista ao <strong>ProdutoService</strong>, entregue por <code>inject()</code>.</li>
+        <li>O serviço usa o <strong>HttpClient</strong> (registrado com <code>provideHttpClient()</code>) e devolve um <strong>Observable</strong>.</li>
+        <li>A assinatura dispara o <code>GET</code>; a <strong>API Spring</strong> responde JSON.</li>
+        <li>A lista vai para um <strong>signal</strong>; o <strong>template</strong> com <code>@for ... track p.id</code> desenha um card por produto.</li>
+        <li>Cada <strong>card</strong> recebe o produto por <strong>input</strong> e avisa a compra por <strong>output</strong>.</li>
+      </ol>
+      <p>O vídeo monta esse quadro, peça por peça, com o Tico, a Lia e o Beto (que esquece uma peça no caminho):</p>
+      <figure class="video-8bit" data-video-pronto="pecas-angular" aria-labelledby="v-pecas-angular"><video controls preload="none" playsinline poster="video/pecas-angular-capa.jpg" width="1920" height="1080"><source src="video/pecas-angular.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-pecas-angular"><b>🧩 Peça por peça · Uma tela Angular, peça por peça</b> (1 min 55 s, com som). Aperte play: as peças entram uma a uma e se ligam.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico:</strong> Uma tela em Angular parece mágica, mas tem poucas peças. Vamos montar uma, peça por peça.</li><li><strong>Tico:</strong> Tudo roda no navegador, que baixa o app uma vez só. Por isso o nome: SPA, aplicação de página única.</li><li><strong>Lia:</strong> E quando eu clico em Produtos, quem decide o que aparece na tela?</li><li><strong>Tico:</strong> O Router. Ele lê o endereço, carrega o componente certo e não recarrega a página.</li><li><strong>Tico:</strong> O componente é a peça central: uma classe TypeScript que controla um pedaço da tela.</li><li><strong>Tico:</strong> Junto dele vem o template: o HTML com {{ }}, @if e @for.</li><li><strong>Beto:</strong> E a lista de produtos fica guardada onde? Numa variável comum?</li><li><strong>Tico:</strong> Num signal. Quando ele muda, o Angular sabe exatamente que pedaço da tela atualizar.</li><li><strong>Lia:</strong> E quem busca os produtos? O próprio componente chama a API?</li><li><strong>Tico:</strong> Melhor não. Ele pede a um serviço, entregue pelo inject(). O serviço pode atender várias telas.</li><li><strong>Tico:</strong> O serviço usa o HttpClient, que manda o GET para a API Spring e devolve um Observable.</li><li><strong>Beto:</strong> Eu fiz isso e a tela ficou branca. No console: No provider for HttpClient!</li><li><strong>Tico:</strong> Faltou o provideHttpClient() no app.config. Sem ele, o Angular não sabe como entregar o HttpClient.</li><li><strong>Tico:</strong> Agora a API responde com JSON, o serviço entrega, e o componente guarda a lista no signal.</li><li><strong>Lia:</strong> E a tela se atualiza sozinha, só no pedaço que mudou!</li><li><strong>Tico:</strong> Navegador, rota, componente, template, signal, serviço, HttpClient e API: oito peças, uma conversa só.</li></ol></details></figure>
+
+      <div class="classifica" data-classifica data-titulo="🗂️ Onde mora cada coisa?" data-sub="Clique numa carta e depois no arquivo onde ela costuma ficar.">
+        <div class="cl-baldes">
+          <div class="cl-balde" data-b="tpl"><span class="cl-balde-nome">📄 Template (.html)</span></div>
+          <div class="cl-balde" data-b="comp"><span class="cl-balde-nome">🅰️ Componente (.ts)</span></div>
+          <div class="cl-balde" data-b="serv"><span class="cl-balde-nome">🧰 Serviço</span></div>
+          <div class="cl-balde" data-b="config"><span class="cl-balde-nome">⚙️ app.config.ts</span></div>
+        </div>
+        <div class="cl-cartas">
+          <button class="cl-carta" data-b="tpl" data-porque="interpolação é sintaxe de template." data-dica="As chaves duplas aparecem no HTML.">{{ p.nome }}</button>
+          <button class="cl-carta" data-b="tpl" data-porque="control flow é escrito no template." data-dica="Blocos com @ desenham a tela.">@for (p of produtos(); track p.id)</button>
+          <button class="cl-carta" data-b="tpl" data-porque="event binding fica no elemento do HTML." data-dica="Parênteses escutam um evento de um elemento.">(click)="comprar(p)"</button>
+          <button class="cl-carta" data-b="serv" data-porque="chamada HTTP fica no serviço, não na tela." data-dica="Quem conversa com a API para várias telas?">http.get&lt;Produto[]&gt;(url)</button>
+          <button class="cl-carta" data-b="serv" data-porque="regra usada por várias telas mora num lugar só." data-dica="Três telas usam a mesma regra.">cálculo de frete usado em 3 telas</button>
+          <button class="cl-carta" data-b="serv" data-porque="é o decorator que marca a classe como serviço injetável." data-dica="Esse decorator não é de componente.">@Injectable({ providedIn: 'root' })</button>
+          <button class="cl-carta" data-b="comp" data-porque="estado que só essa tela usa pode ficar no componente." data-dica="Só esta tela precisa saber se o menu está aberto.">menuAberto = signal(false)</button>
+          <button class="cl-carta" data-b="comp" data-porque="o componente pede o serviço com inject()." data-dica="Quem precisa receber o serviço?">service = inject(ProdutoService)</button>
+          <button class="cl-carta" data-b="config" data-porque="providers globais do app ficam no app.config." data-dica="Registra o HttpClient para o app inteiro.">provideHttpClient()</button>
+          <button class="cl-carta" data-b="config" data-porque="as rotas são registradas uma vez, para o app todo." data-dica="Registra a tabela de rotas.">provideRouter(routes)</button>
+        </div>
+      </div>
+
+      <div class="relampago" data-min="2">
+        <p><strong>Em voz alta, 2 minutos:</strong> o entrevistador pergunta "o que acontece desde o clique em Produtos até a lista aparecer na tela?". Responda citando as peças na ordem.</p>
+        <div class="toggler">
+          <div class="toggler-header" onclick="toggleSection(this)"><span>👀 Ver uma resposta-modelo</span><span class="toggler-arrow">▼</span></div>
+          <div class="toggler-body"><p>"O link usa routerLink, então o Router do Angular troca a tela sem recarregar a página: ele lê /produtos e desenha o ProdutosComponent no router-outlet; se a rota usa loadComponent, o código da tela é baixado nessa hora. O componente pede a lista ao ProdutoService, que recebe por inject. O serviço usa o HttpClient, registrado com provideHttpClient, e devolve um Observable. Quando o componente assina, sai o GET para a API Spring, que responde JSON. Eu guardo a lista num signal, e o template, com @for e track pelo id, desenha um card por produto. Cada card recebe o produto por input e avisa a compra por output."</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 14. ENTREVISTA SIMULADA ══════════════ -->
+  <section class="step-section" id="entrevista">
+    <div class="step-header">
+      <div class="step-number sn-purple">14</div>
+      <div>
+        <div class="step-title">📹 Entrevista simulada: "O que são signals e por que vieram?"</div>
+        <div class="step-sub">a resposta errada com confiança e a resposta que convence</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>A Lia faz a tech lead e pergunta sobre signals, o assunto que mais aparece quando a vaga cita Angular 17. Na primeira tentativa, o Beto responde com <strong>muita segurança</strong> e o conceito <strong>errado</strong>. O Tico pausa, explica, e o Beto tenta de novo.</p>
+      <figure class="video-8bit" data-video-pronto="entrevista-angular" aria-labelledby="v-entrevista-angular"><video controls preload="none" playsinline poster="video/entrevista-angular-capa.jpg" width="1920" height="1080"><source src="video/entrevista-angular.mp4" type="video/mp4">Seu navegador não reproduz vídeo. Use a transcrição abaixo.</video><figcaption id="v-entrevista-angular"><b>📹 Entrevista simulada · Entrevista simulada · signals no Angular 17</b> (1 min 38 s, com som). A Lia faz a tech lead, o Beto é o candidato e o Tico pausa para explicar.</figcaption><details><summary>Transcrição do vídeo</summary><ol class="transcricao"><li><strong>Tico (narrador):</strong> Entrevista simulada! A Lia faz a tech lead, o Beto é o candidato a uma vaga com Angular.</li><li><strong>Lia (tech lead):</strong> Beto, vi que você estudou Angular 17. O que são signals e por que eles vieram?</li><li><strong>Beto (candidato):</strong> Signals vieram pra substituir o RxJS. Agora não precisa mais de Observable em nada.</li><li><strong>Beto (candidato):</strong> Até o HttpClient já devolve signal. Então é só usar signal pra tudo e esquecer o resto.</li><li><strong>Tico (narrador):</strong> Pausa! Ele falou com muita segurança, mas errou o conceito. Signals não aposentam o RxJS.</li><li><strong>Tico (narrador):</strong> No Angular 17, o HttpClient continua devolvendo Observable. E ele nem disse o que é um signal.</li><li><strong>Beto (candidato):</strong> Signal é um valor reativo: quando ele muda, o Angular sabe quem depende dele e atualiza só aquilo.</li><li><strong>Beto (candidato):</strong> No meu projeto de estudo, o carrinho virou um signal e o total, um computed. O total se recalcula sozinho.</li><li><strong>Beto (candidato):</strong> Já a busca na API continua com Observable, porque é um fluxo assíncrono. Pra mostrar na tela, eu uso toSignal.</li><li><strong>Tico (narrador):</strong> Agora sim! Definição em uma frase, um exemplo honesto do projeto dele e o limite: signal não aposenta o RxJS.</li><li><strong>Lia (tech lead):</strong> Gostei. E o effect, quando você usaria?</li><li><strong>Tico (narrador):</strong> A regra: em tecnologia nova, diga o que é, onde você usou e onde ela não serve. Segurança sem conceito derruba.</li></ol></details></figure>
+
+      <h3>O que aconteceu (para quem está sem som)</h3>
+      <div class="dupla">
+        <div class="robot-box"><div class="robot-title">🤖 Tentativa 1: errou com segurança</div><div class="robot-quote">"Signals vieram pra substituir o RxJS. Agora não precisa mais de Observable em nada. Até o HttpClient já devolve signal."</div></div>
+        <div class="talk-box" style="margin:18px 0">
+          <div class="talk-title">🎤 Tentativa 2: conceito, exemplo e limite</div>
+          <div class="talk-quote">Signal é um valor reativo: quando ele muda, o Angular sabe quem depende dele e atualiza só aquilo. No meu projeto de estudo, o carrinho virou um signal e o total, um computed: ele se recalcula sozinho. Já a busca na API continua com Observable, porque é um fluxo assíncrono; para mostrar na tela, eu uso toSignal.</div>
+          <div class="talk-why"><strong>Por que funciona:</strong> definição em uma frase, exemplo honesto e o limite da ferramenta.</div>
+        </div>
+      </div>
+      <div class="tabela-wrap"><table class="tabela">
+        <tr><th>❌ O que a tentativa 1 errou</th><th>✅ O que a tentativa 2 acertou</th></tr>
+        <tr><td>Afirmou com segurança algo falso: signals <strong>não</strong> aposentam o RxJS.</td><td>Definiu signal em uma frase, pelo que ele faz (avisa quem depende dele).</td></tr>
+        <tr><td>Disse que o HttpClient devolve signal. No Angular 17 ele devolve <strong>Observable</strong>.</td><td>Deu um exemplo real de estudo: carrinho com <code>signal</code> e total com <code>computed</code>.</td></tr>
+        <tr><td>Nem chegou a dizer o que é um signal nem por que ele veio.</td><td>Mostrou o limite: HTTP segue com Observable, e a ponte é o <code>toSignal</code>.</td></tr>
+      </table></div>
+      <p>No fim, a Lia aprofunda: <strong>"E o effect, quando você usaria?"</strong>. Uma boa resposta: "Para efeito colateral, quando algo fora do Angular precisa reagir a um signal: salvar o carrinho no localStorage, mandar um log. Para calcular valor eu uso computed, não effect. E lembro que no 17 o effect ainda era developer preview."</p>
+      <div class="tip"><span class="tip-icon">💡</span><div class="tip-content"><strong>A regra do vídeo:</strong> em tecnologia nova, diga <strong>o que é</strong>, <strong>onde você usou</strong> e <strong>onde ela não serve</strong>. Segurança sem conceito derruba: se não tiver certeza, "pelo que estudei..." é muito melhor do que afirmar errado. (Versões posteriores ao 17 trouxeram APIs experimentais que juntam HTTP e signals, mas o HttpClient continua devolvendo Observable.)</div></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 15. PERGUNTAS ══════════════ -->
+  <section class="step-section" id="perguntas">
+    <div class="step-header">
+      <div class="step-number sn-blue">15</div>
+      <div>
+        <div class="step-title">📋 Perguntas que costumam cair</div>
+        <div class="step-sub">tente responder em voz alta antes de abrir</div>
+      </div>
+    </div>
+    <div class="card">
+      <p><span class="nivel">🟢 básica</span> <span class="nivel">🟡 intermediária</span> <span class="nivel">🔴 avançada / diferencial</span></p>
+
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 Por que usar TypeScript em vez de JavaScript?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"TypeScript é JavaScript com tipos: o erro aparece no editor, antes de rodar, e não na tela do usuário. Na prática, quando eu criei a interface Produto espelhando o DTO da API, uma mudança de nome no back virou erro de compilação em todos os lugares do front que usavam o campo. O resultado é refatorar com segurança. Lembrando que os tipos somem no build: dado que chega da API não é validado em tempo de execução."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 Qual a diferença entre interface e type?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Para formato de objeto os dois servem. Interface pode ser estendida com extends e reaberta; type aceita qualquer tipo, inclusive union e tupla. Na prática, eu uso interface para os modelos que vêm da API e type para unions, como o status 'ativo' | 'esgotado'. Assim o compilador barra valores que não existem."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 any ou unknown?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"any desliga a checagem de tipos para aquele valor; unknown aceita qualquer valor, mas obriga a conferir antes de usar. Na prática, quando recebo algo sem tipo, como o resultado de um JSON.parse, eu prefiro unknown e confiro com typeof ou uma validação. Evito any porque ele esconde bugs, e ferramentas de qualidade apontam isso."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 O que é uma SPA?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Single Page Application: o navegador baixa o app uma vez e depois a navegação acontece no próprio navegador, trocando só os pedaços da tela. O servidor passa a mandar só dados em JSON. No meu catálogo, a API Spring não sabe nada de HTML; o Angular cuida das telas e das rotas. O resultado é navegação sem recarregar a página."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟢 Quais são os tipos de data binding no Angular?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Quatro: interpolação com chaves duplas, da classe para o texto; property binding com colchetes, da classe para uma propriedade do elemento; event binding com parênteses, da tela para a classe; e two-way com [(ngModel)], nos dois sentidos, que precisa do FormsModule. Por exemplo, no card de produto eu desabilito o botão com [disabled] quando não há estoque e chamo comprar() com (click)."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 O que mudou no Angular 17? O que é componente standalone?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Os destaques são: projetos novos standalone por padrão, sem NgModule, com cada componente declarando os próprios imports; o control flow nativo, @if, @for com track obrigatório e @switch; o @defer para carregar partes do template sob demanda; signal e computed estáveis; e um build novo mais rápido, com esbuild e Vite. Na prática, eu criei meu catálogo já assim, com app.config.ts no lugar do AppModule. Também conheço o jeito antigo, que ainda aparece muito em projetos existentes."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Para que serve o track no @for?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"O track diz ao Angular como identificar cada item da lista. Quando a lista muda, ele reaproveita os elementos que já existem e mexe só no que mudou, em vez de redesenhar tudo. Eu uso um identificador único, como track p.id; track $index só quando a lista não tem id e não muda de ordem. No @for ele é obrigatório: sem ele, nem compila."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 O que são signals? Diferença entre signal, computed e effect?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Signal é um valor reativo que avisa quem depende dele quando muda. Computed é um valor derivado, recalculado só quando os signals que ele lê mudam. Effect executa um efeito colateral quando os signals que ele lê mudam. No meu carrinho, itens é signal, total é computed, e um effect salva no localStorage. Vieram para o Angular saber exatamente o que mudou, em vez de depender do Zone.js para conferir a árvore de componentes."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Observable ou Promise? Qual a diferença?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Promise entrega um valor e começa na hora em que é criada. Observable pode entregar vários valores ao longo do tempo, só começa quando alguém assina e pode ser cancelado. Tem também os operadores do RxJS, como map, filter e switchMap. O HttpClient do Angular devolve Observable; no meu serviço eu uso pipe com map para ajustar a resposta e, no componente, assino ou converto com toSignal."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🟡 Como componentes se comunicam no Angular?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Pai para filho, por input; filho para pai, por output com emit. Para componentes sem relação direta, um serviço injetado com estado compartilhado, hoje normalmente um signal. No meu catálogo, o card recebe o produto por input e emite comprar; o cabeçalho e a lista compartilham o CarrinhoService. Uso os decorators @Input/@Output e sei que as funções input() e output() chegaram no 17.1 e no 17.3."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 O que é lazy loading e como você faz no Angular 17?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Lazy loading é baixar o código de uma parte do app só quando ela é necessária, deixando o carregamento inicial menor. No 17, em rota, eu uso loadComponent com import dinâmico do componente standalone; dentro do template, o @defer adia um trecho, por exemplo com on viewport. Eu aplico em telas que nem todo usuário abre, como detalhe ou área administrativa. Para medir, olho o tamanho dos arquivos que o ng build gera."</p></div>
+      </div>
+      <div class="toggler">
+        <div class="toggler-header" onclick="toggleSection(this)"><span>🔴 Como evitar vazamento de memória com subscribe?</span><span class="toggler-arrow">▼</span></div>
+        <div class="toggler-body"><p>"Uma assinatura que nunca termina continua viva depois que o componente some, e o callback segue rodando. A chamada do HttpClient encerra sozinha depois da resposta, então o risco maior é em fluxos longos, como um intervalo ou eventos de formulário. Eu prefiro não assinar na mão: uso o async pipe ou o toSignal, que cancelam sozinhos. Quando preciso do subscribe, uso takeUntilDestroyed, do rxjs-interop, que cancela quando o componente é destruído."</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ 16. REVISÃO ══════════════ -->
+  <section class="step-section" id="revisao">
+    <div class="step-header">
+      <div class="step-number sn-green">16</div>
+      <div>
+        <div class="step-title">🃏 Revisão relâmpago</div>
+        <div class="step-sub">responda antes de virar</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flips">
+        <button class="flip"><div class="flip-in"><div class="flip-f">O TypeScript valida o JSON que chega da API?</div><div class="flip-v">Não. Os tipos somem no build. Ele confere o seu código, não os dados em tempo de execução.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">any × unknown em uma frase?</div><div class="flip-v">any desliga a checagem; unknown aceita tudo mas obriga a conferir antes de usar.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que um componente standalone dispensa?</div><div class="flip-v">O NgModule. Ele lista no próprio imports o que o template usa.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">O que acontece se o @for não tiver track?</div><div class="flip-v">Não compila. O track identifica cada item para o Angular atualizar só o que mudou.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">signal, computed, effect: qual é a "fórmula da planilha"?</div><div class="flip-v">computed: valor derivado, recalculado quando os signals que ele lê mudam.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">Por que itens().push(p) não atualiza a tela?</div><div class="flip-v">É a mesma lista: o signal não percebe mudança. Use update(l =&gt; [...l, p]).</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">"No provider for HttpClient!" O que faltou?</div><div class="flip-v">provideHttpClient() nos providers do app.config.ts.</div></div></button>
+        <button class="flip"><div class="flip-in"><div class="flip-f">input() e output() existem no Angular 17.0?</div><div class="flip-v">Não: input() chegou no 17.1 e output() no 17.3. No 17.0, @Input e @Output.</div></div></button>
+      </div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ LIGA FINAL ══════════════ -->
+  <section class="step-section lp-secao" id="liga-final">
+    <div class="step-header">
+      <div class="step-number sn-mint">🔗</div>
+      <div>
+        <div class="step-title">Liga Pontos · tabuleiro final</div>
+        <div class="step-sub">a tela Angular inteira, ligada</div>
+      </div>
+    </div>
+    <div class="card">
+      <p>Faltam as ligações do template: data binding, o <code>@for</code> lendo o signal e o resto que você ainda não fez. Feche o tabuleiro.</p>
+      <div class="lp-area" data-liga3d="LIGA_CAP07" data-cap="cap07" data-final></div>
+    </div>
+  </section>
+  <div class="section-connector"><div class="line"></div></div>
+
+  <!-- ══════════════ CHECKLIST ══════════════ -->
+  <section class="step-section" id="checklist">
+    <div class="step-header">
+      <div class="step-number sn-green">✅</div>
+      <div>
+        <div class="step-title">Checklist do capítulo</div>
+        <div class="step-sub">marque só o que você consegue falar em voz alta</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist" data-cap="cap07">
+        <li><label><input type="checkbox"> Sei explicar o que o TypeScript resolve e o que ele não resolve (dados em tempo de execução).</label></li>
+        <li><label><input type="checkbox"> Sei responder interface × type, union, generics e any × unknown com um exemplo.</label></li>
+        <li><label><input type="checkbox"> Sei explicar o que é uma SPA e o que o Angular CLI faz (ng new, ng serve, ng generate).</label></li>
+        <li><label><input type="checkbox"> Sei explicar componente standalone e os quatro tipos de data binding.</label></li>
+        <li><label><input type="checkbox"> Sei usar e explicar @if, @for com track e @switch, e como era com *ngIf e *ngFor.</label></li>
+        <li><label><input type="checkbox"> Sei explicar signal, computed e effect, por que os signals vieram e onde o RxJS continua.</label></li>
+        <li><label><input type="checkbox"> Sei explicar serviço com @Injectable, inject() e por que a lógica não fica no componente.</label></li>
+        <li><label><input type="checkbox"> Sei responder Observable × Promise e montar um serviço com HttpClient, pipe e map.</label></li>
+        <li><label><input type="checkbox"> Sei explicar rotas com provideRouter e lazy loading com loadComponent.</label></li>
+        <li><label><input type="checkbox"> Sei explicar input e output (e em que versão chegaram as funções input() e output()).</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="chapter-nav">
+    <a href="../06-microsservicos-mensageria/" class="prev"><span class="cn-label">← Anterior</span><span class="cn-title">Cap 06 · Microsserviços e mensageria</span></a>
+    <a href="../08-node-micro-frontend/" class="next"><span class="cn-label">Próximo →</span><span class="cn-title">Cap 08 · Node.js e Micro Front-end</span></a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="pa-logo mini"><img src="../../assets/logo-full.svg" alt="Programa AI"></span><br>
+  Preparatório Vagas · material de apoio da <strong>Programa AI</strong> · Prof. Kelson Almeida
+</footer>
+
+<script src="../../shared/scripts.js" defer></script>
+<script src="../../shared/liga-pontos-local.js" defer></script>
+<script src="../../shared/liga-pontos.js" defer></script>
+<script src="./liga07.js" defer></script>
+<script src="../../shared/prep.js" defer></script>
+<script type="module" src="../../shared/motion-fx.js"></script>
+</body>
+</html>

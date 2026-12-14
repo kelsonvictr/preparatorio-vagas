@@ -1,0 +1,100 @@
+{
+  "01": [
+    {
+      "role": "LLM",
+      "text": "Uma entrega não começa no código nem termina no deploy. Vamos montar o caminho inteiro, peça por peça."
+    }
+  ],
+  "02": [
+    {
+      "role": "LLM",
+      "text": "Tudo começa numa história de usuário, com critérios de aceite combinados no refinamento."
+    }
+  ],
+  "03": [
+    {
+      "role": "LIA",
+      "text": "E quem pega essa história pra fazer?"
+    }
+  ],
+  "04": [
+    {
+      "role": "LLM",
+      "text": "O dev. Antes de codar, ele desenha a solução: o contrato da á pê í, as tabelas, o que muda.",
+      "legenda": "O dev. Antes de codar, ele desenha a solução: o contrato da API, as tabelas, o que muda."
+    }
+  ],
+  "05": [
+    {
+      "role": "BETO",
+      "text": "E eu posso pedir ajuda pro assistente de í á?",
+      "legenda": "E eu posso pedir ajuda pro assistente de IA?"
+    }
+  ],
+  "06": [
+    {
+      "role": "LLM",
+      "text": "Pode. Com um prompt claro e sem nenhum segredo. Mas tudo o que ele sugere, você lê e testa."
+    }
+  ],
+  "07": [
+    {
+      "role": "LLM",
+      "text": "O código vai pro repositório numa branch, e o dev abre um pull request."
+    }
+  ],
+  "08": [
+    {
+      "role": "LIA",
+      "text": "E quem confere esse código antes de entrar?"
+    }
+  ],
+  "09": [
+    {
+      "role": "LLM",
+      "text": "Um colega, no code review. E a pipeline: build, testes e análise de qualidade a cada push."
+    }
+  ],
+  "10": [
+    {
+      "role": "BETO",
+      "text": "Opa! Um teste falhou!"
+    }
+  ],
+  "11": [
+    {
+      "role": "LLM",
+      "text": "Ótimo que falhou aqui, e não na mão do usuário. O Beto corrige, sobe de novo, e agora passa."
+    }
+  ],
+  "12": [
+    {
+      "role": "LLM",
+      "text": "Aprovado, o deploy leva a nova versão pra produção, na nuvem."
+    }
+  ],
+  "13": [
+    {
+      "role": "LIA",
+      "text": "Pronto, então acabou?"
+    }
+  ],
+  "14": [
+    {
+      "role": "LLM",
+      "text": "Ainda não. O monitoramento mostra logs, métricas e alertas: a feature funciona de verdade?"
+    }
+  ],
+  "15": [
+    {
+      "role": "LLM",
+      "text": "E o usuário usa, reclama, elogia. Esse feedback vira uma nova história no backlog."
+    }
+  ],
+  "16": [
+    {
+      "role": "LLM",
+      "text": "Isso é visão de ponta a ponta: do refinamento ao monitoramento, e de volta ao começo."
+    }
+  ]
+}
